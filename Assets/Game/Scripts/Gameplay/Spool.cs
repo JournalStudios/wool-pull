@@ -29,7 +29,7 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Yarn coils around the waist, TOP coil first. They show one by one as cubes land (all get the wound-yarn material). Children of the spinning part.")]
         [SerializeField] private Renderer[] _coils;
 
-        [Tooltip("Where the thread meets the spool. Moved by code onto the coil being wound (in front of it).")]
+        [Tooltip("Spool axis point at the height of the coil being wound (moved by code). The thread touches that coil on the side it comes from.")]
         [SerializeField] private Transform _pullPoint;
 
         [Tooltip("Collider used for taps. Disabled while the spool is not in the tray.")]
@@ -45,9 +45,6 @@ namespace ThreadPuzzle.Gameplay
 
         [Tooltip("Seconds a new coil takes to pull in tight.")]
         [SerializeField, Min(0.01f)] private float _coilAppearDuration = 0.14f;
-
-        [Tooltip("How far in front of the spool axis (metres, toward the camera) the thread meets the coil being wound.")]
-        [SerializeField, Min(0f)] private float _pullFrontOffset = 0.27f;
 
         [Header("Winding")]
         [Tooltip("Seconds per full turn while yarn winds on.")]
@@ -308,7 +305,7 @@ namespace ThreadPuzzle.Gameplay
             {
                 _pullCoil = active;
                 float y = _spinRoot.localPosition.y + _coils[active].transform.localPosition.y;
-                _pullPoint.localPosition = new Vector3(0f, y, -_pullFrontOffset);
+                _pullPoint.SetLocalPositionAndRotation(new Vector3(0f, y, 0f), Quaternion.identity);
             }
         }
 

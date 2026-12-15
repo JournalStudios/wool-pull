@@ -6,7 +6,8 @@ namespace ThreadPuzzle.Gameplay
     /// <summary>
     /// One spool's yarn thread, drawn as a real round 3D tube (lit by the yarn shader, so it has volume and shading
     /// like spun yarn - not a flat ribbon). Stays attached while the spool pulls cube after cube (Retarget), leaves
-    /// the cube through its open side, bends, drops into the spool, its twist rolling toward the spool, then snaps
+    /// the cube through its open side, sags, then runs straight into the spool, slipping in behind the top disc onto the
+    /// coil being wound, its twist rolling toward the spool, then snaps
     /// back into the spool when the spool stops. The mesh is rebuilt in place every frame (no allocation) and only
     /// while the thread is visible.
     /// </summary>
@@ -43,8 +44,11 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("How far (fraction of thread length) the thread sags down right after leaving the figure.")]
         [SerializeField, Range(0f, 1f)] private float _dropFromFigure = 0.15f;
 
-        [Tooltip("How far (fraction of thread length) the thread comes straight down into the top of the spool.")]
+        [Tooltip("How far (fraction of thread length) the last part of the thread runs in a straight line into the spool. Bigger = straighter, no bend at the spool.")]
         [SerializeField, Range(0f, 1f)] private float _dropIntoSpool = 0.35f;
+
+        [Tooltip("Metres from the spool axis where the thread touches the coil being wound, on the side the thread comes from (the far side, so the top disc hides the join). About the coil's outer radius (0.205).")]
+        [SerializeField, Min(0f)] private float _spoolEntryRadius = 0.2f;
 
         [Tooltip("Gentle sideways sway, metres per metre of thread. Keep tiny so it hangs like yarn, not a snake.")]
         [SerializeField, Min(0f)] private float _sway = 0.025f;
@@ -85,6 +89,7 @@ namespace ThreadPuzzle.Gameplay
         private Vector3 _lastFrom;
         private Vector3 _lastExit = Vector3.back;
         private Vector3 _looseExit = Vector3.back;
+        private Vector3 _entryDir = Vector3.forward;
         private Transform _space;
         private Vector3 _endLocal;
         private Vector3 _exitLocal;
@@ -242,15 +247,20 @@ namespace ThreadPuzzle.Gameplay
             _mesh.RecalculateBounds();
         }
 
-        /// <summary>Centre line: out of the cube's open side, sag, then down into the spool top (cubic Bezier).</summary>
+        /// <summary>
+        /// Centre line: out of the cube's open side, sag, then straight into the spool (cubic Bezier). It touches the
+        /// coil being wound on the side it comes from, so it slips in behind the top disc with no bend - like real yarn
+        /// pulled taut onto a bobbin.
+        /// </summary>
         private void ComputeCurve()
         {
-            Vector3 end = _to.position;
             Vector3 start;
             Vector3 exit;
             float reach = _exitReach;
+            Vector3 end;
             if (_phase == Phase.Retracting)
             {
+                end = EntryPoint();
                 float t = Mathf.Clamp01(_elapsed / _retractDuration);
                 start = Vector3.Lerp(_looseEnd, end, t * t);
                 exit = _looseExit;
@@ -261,27 +271,39 @@ namespace ThreadPuzzle.Gameplay
                 FollowCube();
                 start = _lastFrom;
                 exit = _lastExit;
+                AimEntry(start);
+                end = EntryPoint();
             }
 
             float length = Vector3.Distance(start, end);
             float sway = Mathf.Sin(((Time.time * _swaySpeed) + _seed) * TwoPi) * _sway * length;
             Vector3 c1 = start + (exit * (reach * length)) + (Vector3.down * (_dropFromFigure * length)) + (Vector3.right * sway);
-            Vector3 c2 = end + (Vector3.up * (_dropIntoSpool * length)) - (Vector3.right * sway);
+            Vector3 c2 = Vector3.Lerp(end, start, _dropIntoSpool) - (Vector3.right * sway);
 
-            float travelled = 0f;
             for (int i = 0; i <= _segments; i++)
             {
                 float t = (float)i / _segments;
                 float a = 1f - t;
-                Vector3 point = (a * a * a * start) + (3f * a * a * t * c1) + (3f * a * t * t * c2) + (t * t * t * end);
-                if (i > 0)
-                {
-                    travelled += Vector3.Distance(point, _centres[i - 1]);
-                }
-
-                _centres[i] = point;
-                _distances[i] = travelled;
+                SetCentre(i, (a * a * a * start) + (3f * a * a * t * c1) + (3f * a * t * t * c2) + (t * t * t * end));
             }
+        }
+
+        /// <summary>The thread touches the coil on the side it comes from (flat direction around the spool axis).</summary>
+        private void AimEntry(Vector3 start)
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(start - _to.position, _to.up);
+            if (flat.sqrMagnitude > MinLength)
+            {
+                _entryDir = flat.normalized;
+            }
+        }
+
+        private Vector3 EntryPoint() => _to.position + (_entryDir * _spoolEntryRadius);
+
+        private void SetCentre(int index, Vector3 point)
+        {
+            _distances[index] = index > 0 ? _distances[index - 1] + Vector3.Distance(point, _centres[index - 1]) : 0f;
+            _centres[index] = point;
         }
 
         /// <summary>
