@@ -14,13 +14,18 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Cubes this spool pulls before it leaves. All spools of a colour must add up to that colour's cube count.")]
         [SerializeField, Min(1)] private int _count;
 
+        [Tooltip("Mystery spool: hidden under a dark '?' cover (colour and count unknown) until it reaches the FRONT of its column, then the cover flies off. A mystery that starts at the front is shown at once.")]
+        [SerializeField] private bool _mystery;
+
         public int Color => _color;
         public int Count => _count;
+        public bool Mystery => _mystery;
 
-        public SpoolEntry(int color, int count)
+        public SpoolEntry(int color, int count, bool mystery = false)
         {
             _color = color;
             _count = count;
+            _mystery = mystery;
         }
     }
 

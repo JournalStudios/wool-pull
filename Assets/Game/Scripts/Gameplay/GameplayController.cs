@@ -11,7 +11,7 @@ namespace ThreadPuzzle.Gameplay
     /// Core loop: tap a front spool -> it flies to a free rack slot -> it pulls exposed cubes of its colour
     /// until full -> it leaves and frees the slot. Win = figure empty. Fail = rack full and nobody can pull.
     /// </summary>
-    public sealed class GameplayController : MonoBehaviour
+    public sealed partial class GameplayController : MonoBehaviour
     {
         [Header("Data")]
         [Tooltip("Global rules and feel values.")]
@@ -77,6 +77,7 @@ namespace ThreadPuzzle.Gameplay
         private Action<YarnCube> _onCubeArrived;
         private Action<ThreadLine> _onThreadDone;
         private Action<ThreadLine> _onThreadHooked;
+        private Action<Spool> _onMysteryRevealed;
         private LevelHandler _level;
         private Quaternion _rackSpoolRotation;
         private float _scanTimer;
@@ -97,6 +98,9 @@ namespace ThreadPuzzle.Gameplay
 
         /// <summary>A spool's thread has just shot down from the figure and hooked onto it.</summary>
         public event Action<Spool> ThreadHooked;
+
+        /// <summary>A mystery spool reached the front of its column and its "?" cover flew off.</summary>
+        public event Action<Spool> MysteryRevealed;
         public event Action<Spool> SpoolPopped;
         public event Action RackSlotAdded;
 
@@ -118,6 +122,7 @@ namespace ThreadPuzzle.Gameplay
             _onCubeArrived = OnCubeArrived;
             _onThreadDone = OnThreadDone;
             _onThreadHooked = OnThreadHooked;
+            _onMysteryRevealed = OnMysteryRevealed;
         }
 
         /// <summary>Auto-turns the figure and, while racked spools wait, re-checks for cubes turned toward the player.</summary>
@@ -317,7 +322,7 @@ namespace ThreadPuzzle.Gameplay
                 return;
             }
 
-            _tray.TakeFront(spool, _config.TrayShiftDuration);
+            _tray.TakeFront(spool, _config.TrayShiftDuration, _onMysteryRevealed);
             _rack.Place(slot, spool);
             spool.State = SpoolState.MovingToRack;
             spool.SetTappable(false);
@@ -414,17 +419,15 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>The thread reached its spool: punch the spool and tell feedback (haptic) listeners.</summary>
         private void OnThreadHooked(ThreadLine thread)
         {
-            for (int slot = 0; slot < _rack.SlotCount; slot++)
+            Spool spool = _rack.FindByThread(thread);
+            if (spool != null)
             {
-                Spool spool = _rack.Get(slot);
-                if (spool != null && spool.Thread == thread)
-                {
-                    spool.PlayThreadHook(_config.ThreadHookPunch, _config.ThreadHookPunchDuration);
-                    ThreadHooked?.Invoke(spool);
-                    return;
-                }
+                spool.PlayThreadHook(_config.ThreadHookPunch, _config.ThreadHookPunchDuration);
+                ThreadHooked?.Invoke(spool);
             }
         }
+
+        private void OnMysteryRevealed(Spool spool) => MysteryRevealed?.Invoke(spool);
 
         private void OnThreadDone(ThreadLine thread)
         {

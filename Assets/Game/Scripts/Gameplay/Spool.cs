@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -34,6 +35,16 @@ namespace ThreadPuzzle.Gameplay
 
         [Tooltip("Collider used for taps. Disabled while the spool is not in the tray.")]
         [SerializeField] private Collider _tapCollider;
+
+        [Header("Mystery")]
+        [Tooltip("Dark '?' cover shown over mystery spools until they reach the front of their column (child of the spool root). Empty = this spool can't be a mystery.")]
+        [SerializeField] private MysteryCover _mysteryCover;
+
+        [Tooltip("Scale punch on the spool the moment its mystery cover flies off (the reveal pop).")]
+        [SerializeField, Min(0f)] private float _revealPunch = 0.15f;
+
+        [Tooltip("Seconds the reveal punch lasts.")]
+        [SerializeField, Min(0.01f)] private float _revealPunchDuration = 0.25f;
 
         [Header("Badge")]
         [Tooltip("Count label lying on the top disc. Child of the spool root (not the spinning part), so it tilts with the spool but never spins. Move / rotate / resize it in the Spool prefab.")]
@@ -73,6 +84,8 @@ namespace ThreadPuzzle.Gameplay
         private int _shownCoils = -1;
         private int _pullCoil = -1;
         private bool _isDimmed;
+        private TweenCallback _onRevealStart;
+        private Action<Spool> _onRevealed;
 
         public int ColorIndex { get; private set; }
 
@@ -89,6 +102,9 @@ namespace ThreadPuzzle.Gameplay
         public int TrayColumn { get; set; }
         public int RackSlot { get; set; }
 
+        /// <summary>Tray column the spool was picked from (Undo puts it back there). Runtime state.</summary>
+        public int HomeColumn { get; set; } = -1;
+
         /// <summary>The spool's single thread while it is pulling. Runtime state.</summary>
         public ThreadLine Thread { get; set; }
 
@@ -102,14 +118,74 @@ namespace ThreadPuzzle.Gameplay
         public bool IsComplete => Filled >= Capacity;
         public int Remaining => Capacity - Filled;
 
+        /// <summary>Colour and count still hidden under the "?" cover.</summary>
+        public bool IsMystery => _mysteryCover != null && _mysteryCover.IsCovered;
+
         private void Awake()
         {
             _baseScale = transform.localScale;
+            _onRevealStart = ShowRevealed;
         }
 
         private void OnDestroy() => KillTweens();
 
-        public void Setup(int colorIndex, int count, Material plasticMaterial, Material plasticFadeMaterial, Material woundMaterial)
+        /// <summary>Hides (or shows) the colour and count under the "?" cover. Spools without a cover are never mysteries.</summary>
+        public void SetMystery(bool covered)
+        {
+            bool hidden = covered && _mysteryCover != null;
+            if (_mysteryCover != null)
+            {
+                if (hidden)
+                {
+                    _mysteryCover.Cover();
+                }
+                else
+                {
+                    _mysteryCover.Hide();
+                }
+            }
+
+            SetBodyVisible(!hidden);
+        }
+
+        /// <summary>Under the "?" cover the coloured body is switched off, so its see-through plastic can never leak the colour.</summary>
+        private void SetBodyVisible(bool value)
+        {
+            for (int i = 0; i < _colorRenderers.Length; i++)
+            {
+                _colorRenderers[i].enabled = value;
+            }
+
+            if (_countText != null)
+            {
+                _countText.enabled = value;
+            }
+        }
+
+        /// <summary>The spool reached the front: after a delay (let it settle) the cover flies off; onRevealed fires as it lifts.</summary>
+        public void RevealMystery(float delay, Action<Spool> onRevealed)
+        {
+            if (!IsMystery)
+            {
+                return;
+            }
+
+            _onRevealed = onRevealed;
+            _mysteryCover.Reveal(delay, _onRevealStart);
+        }
+
+        private void ShowRevealed()
+        {
+            SetBodyVisible(true);
+
+            PlayPunch(_revealPunch, _revealPunchDuration);
+            Action<Spool> revealed = _onRevealed;
+            _onRevealed = null;
+            revealed?.Invoke(this);
+        }
+
+        public void Setup(int colorIndex, int count, Material plasticMaterial, Material plasticFadeMaterial, Material woundMaterial,
+            bool mystery)
         {
             KillTweens();
             ColorIndex = colorIndex;
@@ -137,6 +213,7 @@ namespace ThreadPuzzle.Gameplay
             _pullCoil = -1;
             RefreshFill();
             SetTappable(true);
+            SetMystery(mystery);
         }
 
         /// <summary>Waiting spools behind the front one keep their colour but turn a little see-through (shared material swap, no allocation).</summary>

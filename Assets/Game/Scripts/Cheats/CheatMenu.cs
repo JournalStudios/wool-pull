@@ -1,4 +1,5 @@
 using DG.Tweening;
+using ThreadPuzzle.Boosters;
 using ThreadPuzzle.Core;
 using ThreadPuzzle.Gameplay;
 using ThreadPuzzle.Levels;
@@ -71,6 +72,9 @@ namespace ThreadPuzzle.Cheats
 
         [Tooltip("The QA auto-play agent.")]
         [SerializeField] private QaAutoPlayer _qa;
+
+        [Tooltip("Power-up buttons controller (the 'Power-ups +3' cheat refills them).")]
+        [SerializeField] private BoosterController _boosters;
 
         private Tween _errorTween;
         private float _timeScaleBeforePause = 1f;
@@ -232,6 +236,20 @@ namespace ThreadPuzzle.Cheats
         {
             _gameplay.CheatAddRackSlot();
             Status("+1 rack slot");
+        }
+
+        /// <summary>QA: +3 of every power-up (saved like real ones).</summary>
+        public void AddBoosters()
+        {
+            const int Amount = 3;
+            if (_boosters == null)
+            {
+                Status("No power-up controller wired");
+                return;
+            }
+
+            _boosters.AddToAll(Amount);
+            Status("Power-ups +3");
         }
 
         public void ToggleAutoRotate()

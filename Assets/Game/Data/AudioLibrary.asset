@@ -53,6 +53,20 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.04
     minInterval: 0
+  _mysteryReveal:
+    clips:
+    - {fileID: 8300000, guid: dbe073c9209c2dd479127a40ec2ef8c2, type: 3}
+    volume: 0.5
+    pitch: 1.25
+    pitchVariance: 0.05
+    minInterval: 0.1
+  _boosterUse:
+    clips:
+    - {fileID: 8300000, guid: 99f72b1f673fa6f479ee1e66b02f4756, type: 3}
+    volume: 0.6
+    pitch: 1.15
+    pitchVariance: 0.03
+    minInterval: 0.1
   _win:
     clips:
     - {fileID: 8300000, guid: 9a360e72b53df9a409f2b5d61bd66b1b, type: 3}

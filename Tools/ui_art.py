@@ -128,3 +128,53 @@ bar=np.maximum(np.abs(u)-52,np.abs(v)-7)
 I.paint(cov(bar-4,1.0),hexc("#FFFFFF")); I.paint(cov(bar,1.0),hexc("#E5262B")); I.save("ui_off_slash")
 I=Img(260,250); star(I,130,132,118,54,"#FFE680","#F5A214",outline=(7,"#B8650A")); 
 d2=None; I.save("ui_star")
+# --- power-up (booster) buttons + icons ---
+rrect_layers("ui_btn_round",170,176,80,[(9,"#FFE27A","#E89B12"),(0,"#9447FF","#5A1CCB")],gloss=(8,0.22),shadow=(8,"#140A30",0.5)).save("ui_btn_round")
+rrect_layers("ui_btn_round_locked",170,176,80,[(9,"#D9D3E6","#A8A0BE"),(0,"#8D84A6","#6B6385")],gloss=(8,0.14),shadow=(8,"#140A30",0.5)).save("ui_btn_round_locked")
+I=Img(64,64); c=32
+I.paint(cov(sd_circle(I.x,I.y,c,c,30)),hexc("#FFFFFF")); I.paint(cov(sd_circle(I.x,I.y,c,c,25)),I.vgrad("#FF5A5F","#D91E2A",7,57)); I.save("ui_badge_count")
+I=Img(64,64); c=32
+I.paint(cov(sd_circle(I.x,I.y,c,c,30)),hexc("#FFFFFF")); I.paint(cov(sd_circle(I.x,I.y,c,c,25)),I.vgrad("#6BFF55","#1ECC2C",7,57))
+plus=np.minimum(sd_rrect(I.x,I.y,c,c,14,4.5,2),sd_rrect(I.x,I.y,c,c,4.5,14,2)); I.paint(cov(plus,1.0),hexc("#FFFFFF")); I.save("ui_badge_plus")
+# padlock
+I=Img(96,96); c=48
+shackle=np.maximum(np.abs(np.hypot(I.x-c,I.y-40)-17)-5.5,I.y-44)
+legs=np.minimum(sd_rrect(I.x,I.y,c-17,48,5.5,8,1),sd_rrect(I.x,I.y,c+17,48,5.5,8,1))
+body=sd_rrect(I.x,I.y,c,64,27,21,7); hole=np.minimum(sd_circle(I.x,I.y,c,60,5.5),sd_rrect(I.x,I.y,c,68,2.5,8,1))
+I.paint(cov(np.minimum(np.minimum(shackle,legs),body),1.0),hexc("#FFFFFF")); I.paint(cov(hole,1.0),hexc("#6B6385")); I.save("ui_icon_lock")
+# +1 slot: rack socket (ellipse ring) with a plus above
+I=Img(96,96); c=48
+ring=np.abs(np.hypot((I.x-c)/34,(I.y-66)/14)-1)*14-4
+I.paint(cov(ring,1.0),hexc("#FFFFFF"))
+plus=np.minimum(sd_rrect(I.x,I.y,c,30,17,6,2.5),sd_rrect(I.x,I.y,c,30,6,17,2.5)); I.paint(cov(plus,1.0),hexc("#FFFFFF")); I.save("ui_icon_slot")
+# undo: upper arc from right to left with an arrowhead pointing down-left at the left end
+I=Img(96,96); c=50; r=np.hypot(I.x-c,I.y-56); a=np.arctan2(I.y-56,I.x-c)
+arc=np.maximum(np.abs(r-24)-6.5,np.where(a<0,0.0,1.0)*(I.y-56)+np.where(a<0,-1.0,0.0))
+arc=np.maximum(np.abs(r-24)-6.5,(I.y-56)-0.0)
+arc=np.maximum(arc,(I.x-(c+24))-6.5)
+I.paint(cov(arc,1.0),hexc("#FFFFFF"))
+tri=[(c-24-16,54),(c-24+16,54),(c-24,76)]
+def sdtri2(p):
+    x,y=I.x,I.y; d=np.full(x.shape,1e9,np.float32); s=None
+    cr=[]
+    for i in range(3):
+        (ax_,ay_),(bx,by)=p[i],p[(i+1)%3]; ex,ey=bx-ax_,by-ay_; wx,wy=x-ax_,y-ay_
+        t=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1); d=np.minimum(d,(wx-ex*t)**2+(wy-ey*t)**2); cr.append(ex*wy-ey*wx)
+    inside=((cr[0]>0)&(cr[1]>0)&(cr[2]>0))|((cr[0]<0)&(cr[1]<0)&(cr[2]<0))
+    return np.where(inside,-1,1)*np.sqrt(d)
+I.paint(cov(sdtri2(tri),1.0),hexc("#FFFFFF")); I.save("ui_icon_undo")
+# shuffle: two crossing arrows (left -> right), heads on the right
+I=Img(96,96)
+def seg(x0,y0,x1,y1,w):
+    ex,ey=x1-x0,y1-y0; wx,wy=I.x-x0,I.y-y0; t=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1)
+    return np.hypot(wx-ex*t,wy-ey*t)-w
+s1=np.minimum(np.minimum(seg(14,30,34,30,5),seg(34,30,62,66,5)),seg(62,66,72,66,5))
+s2=np.minimum(np.minimum(seg(14,66,34,66,5),seg(34,66,62,30,5)),seg(62,30,72,30,5))
+I.paint(cov(np.minimum(s1,s2),1.0),hexc("#FFFFFF"))
+for yy in (30,66): I.paint(cov(sdtri2([(70,yy-14),(70,yy+14),(88,yy)]),1.0),hexc("#FFFFFF"))
+I.save("ui_icon_shuffle")
+# power-up sprites are drawn at the base size above, then scaled down to fit the right-side column without covering the figure / rack
+_small={"ui_btn_round":0.88,"ui_btn_round_locked":0.88,"ui_icon_slot":0.875,"ui_icon_undo":0.875,"ui_icon_shuffle":0.875,"ui_icon_lock":0.75,"ui_badge_count":0.875,"ui_badge_plus":0.875}
+for _n,_k in _small.items():
+    _p=os.path.join(OUT,_n+".png"); _im=cv2.imread(_p,cv2.IMREAD_UNCHANGED)
+    _im=cv2.resize(_im,(round(_im.shape[1]*_k),round(_im.shape[0]*_k)),interpolation=cv2.INTER_AREA); cv2.imwrite(_p,_im); print(_n,"->",_im.shape[1],_im.shape[0])

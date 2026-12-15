@@ -15,7 +15,7 @@ namespace ThreadPuzzle.EditorTools.UI
     /// popups (frame, ribbon header, cream card, glossy buttons) and a new Settings popup (sound / music / vibration +
     /// restart). Each part is skipped when it is already built, so designer tweaks made afterwards are never overwritten.
     /// </summary>
-    public static class CasualUiBuilder
+    public static partial class CasualUiBuilder
     {
         private const string Art = "Assets/Game/Art/UI/";
         private const string FontPath = "Assets/Game/Art/Fonts/LilitaOne SDF.asset";

@@ -70,6 +70,12 @@ namespace ThreadPuzzle.Audio
         [SerializeField, Tooltip("A full spool pops in its socket (plays with the ring burst).")]
         private SoundDef _spoolPop = new();
 
+        [SerializeField, Tooltip("A mystery spool's '?' cover flies off when it reaches the front of its column.")]
+        private SoundDef _mysteryReveal = new();
+
+        [SerializeField, Tooltip("A power-up (+1 Slot / Undo / Shuffle) is used.")]
+        private SoundDef _boosterUse = new();
+
         [Header("Result")]
         [SerializeField, Tooltip("Level complete jingle (plays when the Win screen pops in).")]
         private SoundDef _win = new();
@@ -95,6 +101,8 @@ namespace ThreadPuzzle.Audio
         public SoundDef TapBlocked => _tapBlocked;
         public SoundDef CubeUnravel => _cubeUnravel;
         public SoundDef SpoolPop => _spoolPop;
+        public SoundDef MysteryReveal => _mysteryReveal;
+        public SoundDef BoosterUse => _boosterUse;
         public SoundDef Win => _win;
         public SoundDef Fail => _fail;
         public float ResultMusicDuck => _resultMusicDuck;

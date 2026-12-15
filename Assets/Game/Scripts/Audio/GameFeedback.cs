@@ -1,3 +1,4 @@
+using ThreadPuzzle.Boosters;
 using ThreadPuzzle.Gameplay;
 using ThreadPuzzle.Haptics;
 using ThreadPuzzle.Levels;
@@ -44,6 +45,8 @@ namespace ThreadPuzzle.Audio
         private float _lastBlocked = NoTime;
         private float _lastUnravel = NoTime;
         private float _lastPop = NoTime;
+        private float _lastReveal = NoTime;
+        private float _lastBooster = NoTime;
         private float _lastClick = NoTime;
         private float _lastSlot = NoTime;
         private float _lastCollectHaptic = NoTime;
@@ -64,6 +67,8 @@ namespace ThreadPuzzle.Audio
                 _gameplay.TapRefused += HandleTapRefused;
                 _gameplay.SpoolLanded += HandleSpoolLanded;
                 _gameplay.ThreadHooked += HandleThreadHooked;
+                _gameplay.MysteryRevealed += HandleMysteryRevealed;
+                _gameplay.BoosterUsed += HandleBoosterUsed;
                 _gameplay.CubeUnravelled += HandleCubeUnravelled;
                 _gameplay.SpoolPopped += HandleSpoolPopped;
                 _gameplay.RackSlotAdded += HandleSlotAdded;
@@ -104,6 +109,8 @@ namespace ThreadPuzzle.Audio
                 _gameplay.TapRefused -= HandleTapRefused;
                 _gameplay.SpoolLanded -= HandleSpoolLanded;
                 _gameplay.ThreadHooked -= HandleThreadHooked;
+                _gameplay.MysteryRevealed -= HandleMysteryRevealed;
+                _gameplay.BoosterUsed -= HandleBoosterUsed;
                 _gameplay.CubeUnravelled -= HandleCubeUnravelled;
                 _gameplay.SpoolPopped -= HandleSpoolPopped;
                 _gameplay.RackSlotAdded -= HandleSlotAdded;
@@ -155,6 +162,18 @@ namespace ThreadPuzzle.Audio
             {
                 Vibrate(_haptics.ThreadHook);
             }
+        }
+
+        private void HandleBoosterUsed(BoosterType type)
+        {
+            Play(_library.BoosterUse, ref _lastBooster);
+            Vibrate(_haptics != null ? _haptics.BoosterUse : HapticKind.None);
+        }
+
+        private void HandleMysteryRevealed(Spool spool)
+        {
+            Play(_library.MysteryReveal, ref _lastReveal);
+            Vibrate(_haptics != null ? _haptics.MysteryReveal : HapticKind.None);
         }
 
         private void HandleSpoolLanded(Spool spool)

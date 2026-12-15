@@ -34,6 +34,12 @@ namespace ThreadPuzzle.Haptics
         [Tooltip("A spool's thread shoots down from the figure and hooks onto it (start of pulling).")]
         [SerializeField] private HapticKind _threadHook = HapticKind.Light;
 
+        [Tooltip("A mystery spool's '?' cover flies off (it reached the front of its column).")]
+        [SerializeField] private HapticKind _mysteryReveal = HapticKind.Light;
+
+        [Tooltip("A power-up (+1 Slot / Undo / Shuffle) is used.")]
+        [SerializeField] private HapticKind _boosterUse = HapticKind.Medium;
+
         [Tooltip("A full spool pops in its socket.")]
         [SerializeField] private HapticKind _spoolPop = HapticKind.Medium;
 
@@ -62,6 +68,8 @@ namespace ThreadPuzzle.Haptics
         public HapticKind TapBlocked => _tapBlocked;
         public HapticKind SpoolLand => _spoolLand;
         public HapticKind ThreadHook => _threadHook;
+        public HapticKind MysteryReveal => _mysteryReveal;
+        public HapticKind BoosterUse => _boosterUse;
         public HapticKind SpoolPop => _spoolPop;
         public HapticKind CubeCollect => _cubeCollect;
         public float CollectInterval => _collectInterval;

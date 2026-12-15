@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ThreadPuzzle.Core;
 using ThreadPuzzle.Levels;
@@ -17,6 +18,7 @@ namespace ThreadPuzzle.Gameplay
 
         private readonly ComponentPool<Spool> _spoolPool;
         private readonly List<List<Spool>> _columns = new();
+        private readonly List<Spool> _shuffleBuffer = new();
         private Transform _anchor;
         private Quaternion _spoolRotation;
         private float _columnSpacing;
@@ -56,8 +58,9 @@ namespace ThreadPuzzle.Gameplay
                     }
 
                     Spool spool = _spoolPool.Get(spoolParent);
+                    // A mystery that starts at the front is shown at once: only waiting spools hide their colour.
                     spool.Setup(color, entry.Count, palette.GetPlasticMaterial(color), palette.GetPlasticFadeMaterial(color),
-                        palette.GetWoundMaterial(color));
+                        palette.GetWoundMaterial(color), entry.Mystery && column.Count > Front);
                     spool.TrayColumn = c;
                     spool.SetPose(GetPosition(c, column.Count), _spoolRotation);
                     column.Add(spool);
@@ -81,12 +84,16 @@ namespace ThreadPuzzle.Gameplay
                 && _columns[c].Count > 0 && _columns[c][Front] == spool;
         }
 
-        /// <summary>Removes the front spool of its column and slides the rest forward.</summary>
-        public void TakeFront(Spool spool, float shiftDuration)
+        /// <summary>
+        /// Removes the front spool of its column and slides the rest forward. If the new front spool is a mystery,
+        /// its cover flies off once it has slid into place; onRevealed fires as it lifts.
+        /// </summary>
+        public void TakeFront(Spool spool, float shiftDuration, Action<Spool> onRevealed)
         {
             int columnIndex = spool.TrayColumn;
             List<Spool> column = _columns[columnIndex];
             column.RemoveAt(Front);
+            spool.HomeColumn = columnIndex;
             spool.TrayColumn = -1;
             spool.SetDimmed(false);
             Remaining--;
@@ -97,6 +104,70 @@ namespace ThreadPuzzle.Gameplay
             }
 
             RefreshDim(column);
+            if (column.Count > 0)
+            {
+                column[Front].RevealMystery(shiftDuration, onRevealed);
+            }
+        }
+
+        /// <summary>Undo: puts a spool back at the FRONT of its column (it jumps in, the rest slide one row back).</summary>
+        public void PutBackFront(Spool spool, int columnIndex, float jumpPower, float duration)
+        {
+            List<Spool> column = _columns[columnIndex];
+            column.Insert(Front, spool);
+            spool.TrayColumn = columnIndex;
+            Remaining++;
+            for (int r = 0; r < column.Count; r++)
+            {
+                column[r].MoveTo(GetPosition(columnIndex, r), _spoolRotation, r == Front ? jumpPower : 0f, duration, null);
+            }
+
+            RefreshDim(column);
+        }
+
+        /// <summary>
+        /// Shuffle: deals every tray spool into a new random place (each column keeps its length). Covered mystery
+        /// spools stay covered unless they land at the front, where the cover flies off once they settle.
+        /// </summary>
+        public bool Shuffle(float jumpPower, float duration, Action<Spool> onRevealed)
+        {
+            _shuffleBuffer.Clear();
+            for (int c = 0; c < _columnCount; c++)
+            {
+                _shuffleBuffer.AddRange(_columns[c]);
+            }
+
+            if (_shuffleBuffer.Count < 2)
+            {
+                return false;
+            }
+
+            for (int i = _shuffleBuffer.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (_shuffleBuffer[i], _shuffleBuffer[j]) = (_shuffleBuffer[j], _shuffleBuffer[i]);
+            }
+
+            int next = 0;
+            for (int c = 0; c < _columnCount; c++)
+            {
+                List<Spool> column = _columns[c];
+                for (int r = 0; r < column.Count; r++)
+                {
+                    Spool spool = _shuffleBuffer[next++];
+                    column[r] = spool;
+                    spool.TrayColumn = c;
+                    spool.MoveTo(GetPosition(c, r), _spoolRotation, jumpPower, duration, null);
+                }
+
+                RefreshDim(column);
+                if (column.Count > 0)
+                {
+                    column[Front].RevealMystery(duration, onRevealed);
+                }
+            }
+
+            return true;
         }
 
         /// <summary>Only the front spool of a column is bright; the ones waiting behind it are faded.</summary>

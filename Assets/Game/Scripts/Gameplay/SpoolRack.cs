@@ -31,6 +31,20 @@ namespace ThreadPuzzle.Gameplay
 
         public Spool Get(int slot) => _slots[slot];
 
+        /// <summary>The racked spool whose thread this is, or null.</summary>
+        public Spool FindByThread(ThreadLine thread)
+        {
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (_slots[i] != null && _slots[i].Thread == thread)
+                {
+                    return _slots[i];
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>Adds one slot (revive). Slot positions re-centre, so callers must move racked spools.</summary>
         public void AddSlot()
         {
