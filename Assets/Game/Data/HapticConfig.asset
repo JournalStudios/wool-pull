@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c95b1a41210bf804a920447863579967, type: 3}
+  m_Name: HapticConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Haptics.HapticConfig
+  _spoolPick: 5
+  _tapBlocked: 8
+  _spoolLand: 0
+  _spoolPop: 6
+  _cubeCollect: 1
+  _collectInterval: 0.08
+  _win: 2
+  _fail: 4
+  _uiClick: 1
+  _slotAdded: 2

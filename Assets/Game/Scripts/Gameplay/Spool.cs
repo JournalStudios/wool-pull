@@ -1,0 +1,335 @@
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+namespace ThreadPuzzle.Gameplay
+{
+    public enum SpoolState
+    {
+        InTray,
+        MovingToRack,
+        InRack,
+        Leaving
+    }
+
+    /// <summary>
+    /// Upright yarn bobbin. Its badge shows how many cubes it still has to pull. In the rack it pulls one cube at a
+    /// time through a single thread, spinning while yarn winds on COIL BY COIL (first coil right under the top disc,
+    /// each next coil below it), the thread always meeting the coil being wound. Leaves when the count hits zero.
+    /// </summary>
+    public sealed class Spool : MonoBehaviour
+    {
+        [Header("Parts")]
+        [Tooltip("Visual root that spins around its local up axis while yarn winds on.")]
+        [SerializeField] private Transform _spinRoot;
+
+        [Tooltip("Renderers that get the spool colour's glossy plastic material (flanges / badge disc).")]
+        [SerializeField] private Renderer[] _colorRenderers;
+
+        [Tooltip("Yarn coils around the waist, TOP coil first. They show one by one as cubes land (all get the wound-yarn material). Children of the spinning part.")]
+        [SerializeField] private Renderer[] _coils;
+
+        [Tooltip("Where the thread meets the spool. Moved by code onto the coil being wound (in front of it).")]
+        [SerializeField] private Transform _pullPoint;
+
+        [Tooltip("Collider used for taps. Disabled while the spool is not in the tray.")]
+        [SerializeField] private Collider _tapCollider;
+
+        [Header("Badge")]
+        [Tooltip("Count label lying on the top disc. Child of the spool root (not the spinning part), so it tilts with the spool but never spins. Move / rotate / resize it in the Spool prefab.")]
+        [SerializeField] private TMP_Text _countText;
+
+        [Header("Coils")]
+        [Tooltip("A new coil starts this much wider (X/Z scale) and pulls in tight, like yarn wrapping on. 1 = no motion.")]
+        [SerializeField, Min(1f)] private float _coilAppearScale = 1.25f;
+
+        [Tooltip("Seconds a new coil takes to pull in tight.")]
+        [SerializeField, Min(0.01f)] private float _coilAppearDuration = 0.14f;
+
+        [Tooltip("How far in front of the spool axis (metres, toward the camera) the thread meets the coil being wound.")]
+        [SerializeField, Min(0f)] private float _pullFrontOffset = 0.27f;
+
+        [Header("Winding")]
+        [Tooltip("Seconds per full turn while yarn winds on.")]
+        [SerializeField, Min(0.01f)] private float _spinPeriod = 0.3f;
+
+        [Header("Pop")]
+        [Tooltip("Scale multiplier of the quick swell right before a full spool pops.")]
+        [SerializeField, Min(1f)] private float _popSwell = 1.2f;
+
+        [Header("Waiting (back of tray)")]
+        [Tooltip("Badge text alpha while the spool waits behind the front one (its body uses the palette's see-through plastic of the SAME colour).")]
+        [SerializeField, Range(0f, 1f)] private float _dimTextAlpha = 0.55f;
+
+        private const float FullTurn = 360f;
+        private const float Opaque = 1f;
+
+        private Material _plasticMaterial;
+        private Material _plasticFadeMaterial;
+        private Tween _moveTween;
+        private Tween _feedbackTween;
+        private Tween _spinTween;
+        private Tween _coilTween;
+        private Transform _animatingCoil;
+        private Vector3 _baseScale;
+        private int _shownCount = -1;
+        private int _shownCoils = -1;
+        private int _pullCoil = -1;
+        private bool _isDimmed;
+
+        public int ColorIndex { get; private set; }
+
+        /// <summary>Cubes this spool pulls in total (the starting badge number).</summary>
+        public int Capacity { get; private set; }
+
+        /// <summary>Cubes already assigned (unravelling or landed). Runtime state.</summary>
+        public int Reserved { get; private set; }
+
+        /// <summary>Cubes that have landed. Runtime state.</summary>
+        public int Filled { get; private set; }
+
+        public SpoolState State { get; set; }
+        public int TrayColumn { get; set; }
+        public int RackSlot { get; set; }
+
+        /// <summary>The spool's single thread while it is pulling. Runtime state.</summary>
+        public ThreadLine Thread { get; set; }
+
+        /// <summary>Where the last pulled cube was, so the next pull continues next to it. Runtime state.</summary>
+        public Vector3 LastPullPosition { get; set; }
+
+        public bool HasLastPull { get; set; }
+        public Transform PullPoint => _pullPoint;
+        public bool HasFreeCapacity => Reserved < Capacity;
+        public bool IsPulling => Reserved > Filled;
+        public bool IsComplete => Filled >= Capacity;
+        public int Remaining => Capacity - Filled;
+
+        private void Awake()
+        {
+            _baseScale = transform.localScale;
+        }
+
+        private void OnDestroy() => KillTweens();
+
+        public void Setup(int colorIndex, int count, Material plasticMaterial, Material plasticFadeMaterial, Material woundMaterial)
+        {
+            KillTweens();
+            ColorIndex = colorIndex;
+            Capacity = count;
+            Reserved = 0;
+            Filled = 0;
+            Thread = null;
+            HasLastPull = false;
+            State = SpoolState.InTray;
+            RackSlot = -1;
+            transform.localScale = _baseScale;
+            _spinRoot.localRotation = Quaternion.identity;
+
+            _plasticMaterial = plasticMaterial;
+            _plasticFadeMaterial = plasticFadeMaterial != null ? plasticFadeMaterial : plasticMaterial;
+            for (int i = 0; i < _coils.Length; i++)
+            {
+                _coils[i].sharedMaterial = woundMaterial;
+            }
+
+            _isDimmed = true;
+            SetDimmed(false);
+            _shownCount = -1;
+            _shownCoils = -1;
+            _pullCoil = -1;
+            RefreshFill();
+            SetTappable(true);
+        }
+
+        /// <summary>Waiting spools behind the front one keep their colour but turn a little see-through (shared material swap, no allocation).</summary>
+        public void SetDimmed(bool value)
+        {
+            if (_isDimmed == value)
+            {
+                return;
+            }
+
+            _isDimmed = value;
+            Material material = value ? _plasticFadeMaterial : _plasticMaterial;
+            for (int i = 0; i < _colorRenderers.Length; i++)
+            {
+                _colorRenderers[i].sharedMaterial = material;
+            }
+
+            if (_countText != null)
+            {
+                _countText.alpha = value ? _dimTextAlpha : Opaque;
+            }
+        }
+
+        public void SetTappable(bool value) => _tapCollider.enabled = value;
+
+        public void SetPose(Vector3 position, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+        }
+
+        /// <summary>A cube was assigned: start winding (spin) if not already.</summary>
+        public void ReserveOne()
+        {
+            Reserved++;
+            if (_spinTween != null && _spinTween.IsActive())
+            {
+                return;
+            }
+
+            _spinTween = _spinRoot.DOLocalRotate(new Vector3(0f, FullTurn, 0f), _spinPeriod, RotateMode.LocalAxisAdd)
+                .SetEase(Ease.Linear)
+                .SetLoops(-1);
+        }
+
+        /// <summary>A cube's yarn is on: count down, grow the wound yarn, small punch (spam-safe).</summary>
+        public void AddFilled(float punch, float punchDuration)
+        {
+            Filled++;
+            RefreshFill();
+            PlayPunch(punch, punchDuration);
+        }
+
+        /// <summary>No cube to pull right now (or done): stop spinning.</summary>
+        public void StopWinding()
+        {
+            _spinTween?.Kill();
+            _spinTween = null;
+        }
+
+        public void MoveTo(Vector3 position, Quaternion rotation, float jumpPower, float duration, TweenCallback onDone)
+        {
+            ResetFeedback();
+            _moveTween?.Kill();
+            transform.rotation = rotation;
+            _moveTween = jumpPower > 0f
+                ? transform.DOJump(position, jumpPower, 1, duration).SetEase(Ease.OutQuad)
+                : transform.DOMove(position, duration).SetEase(Ease.OutQuad);
+
+            if (onDone != null)
+            {
+                _moveTween.OnComplete(onDone);
+            }
+        }
+
+        /// <summary>Full spool: rests in its socket for a moment, swells and pops away in place, then onDone (slot frees, burst plays).</summary>
+        public void PlayPop(float holdDelay, float duration, TweenCallback onDone)
+        {
+            ResetFeedback();
+            _moveTween?.Kill();
+            StopWinding();
+            float half = duration * 0.5f;
+            _moveTween = DOTween.Sequence()
+                .AppendInterval(holdDelay)
+                .Append(transform.DOScale(_baseScale * _popSwell, half).SetEase(Ease.OutQuad))
+                .Append(transform.DOScale(Vector3.zero, half).SetEase(Ease.InQuad))
+                .OnComplete(onDone);
+        }
+
+        /// <summary>"Rack is full" shake. Kills the old one and resets first so spam never drifts the spool.</summary>
+        public void PlayDenied(float strength, float duration)
+        {
+            if (_moveTween != null && _moveTween.IsActive())
+            {
+                return;
+            }
+
+            Vector3 basePosition = transform.position;
+            ResetFeedback();
+            transform.position = basePosition;
+            _feedbackTween = transform.DOShakePosition(duration, strength, 20, 0f)
+                .OnKill(() => transform.position = basePosition);
+        }
+
+        public void KillTweens()
+        {
+            _moveTween?.Kill();
+            _feedbackTween?.Kill();
+            _moveTween = null;
+            _feedbackTween = null;
+            StopWinding();
+            ResetCoilTween();
+        }
+
+        private void PlayPunch(float punch, float duration)
+        {
+            ResetFeedback();
+            _feedbackTween = transform.DOPunchScale(_baseScale * punch, duration, 6, 0.5f);
+        }
+
+        private void ResetFeedback()
+        {
+            _feedbackTween?.Kill();
+            _feedbackTween = null;
+            transform.localScale = _baseScale;
+        }
+
+        /// <summary>Badge shows cubes still to pull (text only touched when the number changes); coils show one by one.</summary>
+        private void RefreshFill()
+        {
+            RefreshCoils();
+            int remaining = Remaining;
+            if (_countText != null && remaining != _shownCount)
+            {
+                _shownCount = remaining;
+                _countText.SetText("{0}", remaining);
+            }
+        }
+
+        /// <summary>Coil k shows once its share of cubes has started landing; the thread moves to the coil being wound.</summary>
+        private void RefreshCoils()
+        {
+            int coilCount = _coils.Length;
+            if (coilCount == 0 || Capacity <= 0)
+            {
+                return;
+            }
+
+            int visible = Mathf.Min(coilCount, Mathf.CeilToInt((float)Filled * coilCount / Capacity));
+            if (visible != _shownCoils)
+            {
+                bool grew = _shownCoils >= 0 && visible > _shownCoils;
+                for (int i = 0; i < coilCount; i++)
+                {
+                    _coils[i].enabled = i < visible;
+                }
+
+                _shownCoils = visible;
+                if (grew)
+                {
+                    PlayCoilAppear(_coils[visible - 1].transform);
+                }
+            }
+
+            int active = Mathf.Clamp(Filled * coilCount / Capacity, 0, coilCount - 1);
+            if (active != _pullCoil)
+            {
+                _pullCoil = active;
+                float y = _spinRoot.localPosition.y + _coils[active].transform.localPosition.y;
+                _pullPoint.localPosition = new Vector3(0f, y, -_pullFrontOffset);
+            }
+        }
+
+        /// <summary>The new coil starts wide and pulls in tight (spam-safe: the previous one snaps to its rest size first).</summary>
+        private void PlayCoilAppear(Transform coil)
+        {
+            ResetCoilTween();
+            _animatingCoil = coil;
+            coil.localScale = new Vector3(_coilAppearScale, 1f, _coilAppearScale);
+            _coilTween = coil.DOScale(Vector3.one, _coilAppearDuration).SetEase(Ease.OutQuad);
+        }
+
+        private void ResetCoilTween()
+        {
+            _coilTween?.Kill();
+            _coilTween = null;
+            if (_animatingCoil != null)
+            {
+                _animatingCoil.localScale = Vector3.one;
+                _animatingCoil = null;
+            }
+        }
+    }
+}

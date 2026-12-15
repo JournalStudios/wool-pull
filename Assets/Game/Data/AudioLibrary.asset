@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b62e37f28760694da157903c7a21d8b, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Audio.AudioLibrarySO
+  _music: {fileID: 8300000, guid: 23ba91294c3832e4ebdb74d465525828, type: 3}
+  _musicVolume: 0.35
+  _musicFade: 1.5
+  _spoolPick:
+    clips:
+    - {fileID: 8300000, guid: e81d942c61bace348b9cd2977f66e65b, type: 3}
+    - {fileID: 8300000, guid: f8529ef84caec0c4a9e2a09d53b11e05, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.05
+    minInterval: 0.05
+  _spoolLand:
+    clips:
+    - {fileID: 8300000, guid: 57bcd4b77ec83bf4ebd8719f8c42ece1, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.05
+    minInterval: 0.05
+  _tapBlocked:
+    clips:
+    - {fileID: 8300000, guid: daca6a487bebc6f49afbbdf5d5a1dd92, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0.25
+  _cubeUnravel:
+    clips:
+    - {fileID: 8300000, guid: e6a461658d0ca334f9ea38b39a5a6dca, type: 3}
+    - {fileID: 8300000, guid: 56a1506a99c679440b1843efbc7ed978, type: 3}
+    volume: 0.32
+    pitch: 1
+    pitchVariance: 0.08
+    minInterval: 0.06
+  _spoolPop:
+    clips:
+    - {fileID: 8300000, guid: 99f72b1f673fa6f479ee1e66b02f4756, type: 3}
+    - {fileID: 8300000, guid: dbe073c9209c2dd479127a40ec2ef8c2, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.04
+    minInterval: 0
+  _win:
+    clips:
+    - {fileID: 8300000, guid: 9a360e72b53df9a409f2b5d61bd66b1b, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0
+  _fail:
+    clips:
+    - {fileID: 8300000, guid: aae6581db54fd4246934440dc83c4219, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0
+  _resultMusicDuck: 0.3
+  _uiClick:
+    clips:
+    - {fileID: 8300000, guid: 45d963d9fe8ae7f4f97a4ca383dad821, type: 3}
+    - {fileID: 8300000, guid: a82bb87cabb7ce74d96fdf1010ce7e84, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.04
+    minInterval: 0.05
+  _slotAdded:
+    clips:
+    - {fileID: 8300000, guid: bdeff605cd0fdaf42b5c3d658a76ba55, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0.1

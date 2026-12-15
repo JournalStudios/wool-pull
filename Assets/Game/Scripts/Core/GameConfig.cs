@@ -1,0 +1,120 @@
+using UnityEngine;
+
+namespace ThreadPuzzle.Core
+{
+    /// <summary>Global gameplay rules and feel values. One asset shared by every level.</summary>
+    [CreateAssetMenu(fileName = "GameConfig", menuName = "Thread Puzzle/Game Config")]
+    public sealed class GameConfig : ScriptableObject
+    {
+        [Header("Rules")]
+        [Tooltip("Rack slots used when a level does not override it. More slots = easier level.")]
+        [SerializeField, Min(1)] private int _defaultRackSlots = 5;
+
+        [Header("Spool Motion")]
+        [Tooltip("Seconds a tapped spool takes to fly from the tray into its rack slot.")]
+        [SerializeField, Min(0.01f)] private float _spoolToSlotDuration = 0.35f;
+
+        [Tooltip("Seconds the spools behind a picked one take to slide forward in their column.")]
+        [SerializeField, Min(0.01f)] private float _trayShiftDuration = 0.2f;
+
+        [Tooltip("Seconds a full spool (badge at 0) waits in its socket before it pops.")]
+        [SerializeField, Min(0f)] private float _spoolPopDelay = 0.3f;
+
+        [Tooltip("Seconds of the pop itself (quick swell, then gone). The slot frees when it ends.")]
+        [SerializeField, Min(0.01f)] private float _spoolPopDuration = 0.1f;
+
+        [Tooltip("Arc height (metres) of the jump from tray to rack slot.")]
+        [SerializeField, Min(0f)] private float _spoolJumpPower = 0.6f;
+
+        [Header("Yarn Pull")]
+        [Tooltip("Seconds one cube takes to unravel. A spool pulls one cube at a time, so 0.1 = 10 cubes per second (reference speed). Smaller = faster.")]
+        [SerializeField, Min(0.01f)] private float _pullDuration = 0.1f;
+
+        [Header("Figure Facing")]
+        [Tooltip("Quick pre-check before the line-of-sight test: an open side must turn toward the camera at least this much (dot product, 0 = side-on, 1 = straight at camera). Keep it low: even a little visible counts.")]
+        [SerializeField, Range(-1f, 1f)] private float _visibleFacingDot = 0.05f;
+
+        [Tooltip("Seconds between checks for newly facing cubes while racked spools are waiting (the figure keeps turning).")]
+        [SerializeField, Min(0.02f)] private float _visibilityScanInterval = 0.1f;
+
+        [Header("Auto Rotate")]
+        [Tooltip("Degrees per second the figure turns on its own around the world up axis. 0 = off.")]
+        [SerializeField] private float _autoRotateSpeed = 18f;
+
+        [Tooltip("Seconds after the player lets go of a drag before auto-rotate resumes.")]
+        [SerializeField, Min(0f)] private float _autoRotateResumeDelay = 1.5f;
+
+        [Header("Feedback")]
+        [Tooltip("Scale punch strength on a spool every time a cube lands in it.")]
+        [SerializeField, Min(0f)] private float _fillPunch = 0.05f;
+
+        [Tooltip("Seconds of the fill punch.")]
+        [SerializeField, Min(0.01f)] private float _fillPunchDuration = 0.1f;
+
+        [Tooltip("Shake strength (metres) on a spool tapped while the rack is full.")]
+        [SerializeField, Min(0f)] private float _deniedShakeStrength = 0.12f;
+
+        [Tooltip("Seconds of the 'rack is full' shake.")]
+        [SerializeField, Min(0.01f)] private float _deniedShakeDuration = 0.3f;
+
+        [Header("Input")]
+        [Tooltip("Pixels the finger must move before a press counts as a rotate drag instead of a tap.")]
+        [SerializeField, Min(0f)] private float _dragThresholdPixels = 12f;
+
+        [Tooltip("Degrees the figure turns per pixel of drag.")]
+        [SerializeField, Min(0f)] private float _rotateDegreesPerPixel = 0.35f;
+
+        [Tooltip("Max ray length (metres) used to find a tapped spool.")]
+        [SerializeField, Min(1f)] private float _tapRayDistance = 100f;
+
+        [Header("Revive")]
+        [Tooltip("How many times per level the Fail screen offers '+1 Slot' revive. 0 = never.")]
+        [SerializeField, Min(0)] private int _maxRevivesPerLevel = 1;
+
+        [Tooltip("Seconds racked spools take to slide to their new places after a slot is added.")]
+        [SerializeField, Min(0.01f)] private float _rackRelayoutDuration = 0.25f;
+
+        [Header("Win / Fail Screens")]
+        [Tooltip("Seconds after the last cube lands before the Win screen opens (lets the last spool fly away).")]
+        [SerializeField, Min(0f)] private float _winScreenDelay = 0.8f;
+
+        [Tooltip("Seconds after getting stuck before the Fail screen opens.")]
+        [SerializeField, Min(0f)] private float _failScreenDelay = 0.5f;
+
+        [Tooltip("Seconds of the screen pop-in animation.")]
+        [SerializeField, Min(0.01f)] private float _screenShowDuration = 0.25f;
+
+        [Header("Level Flow (only when LevelManager Auto Advance is ON)")]
+        [Tooltip("Seconds after a win before the next level loads.")]
+        [SerializeField, Min(0f)] private float _nextLevelDelay = 1.2f;
+
+        [Tooltip("Seconds after a fail before the same level restarts.")]
+        [SerializeField, Min(0f)] private float _retryDelay = 1.2f;
+
+        public int DefaultRackSlots => _defaultRackSlots;
+        public float SpoolToSlotDuration => _spoolToSlotDuration;
+        public float TrayShiftDuration => _trayShiftDuration;
+        public float SpoolPopDelay => _spoolPopDelay;
+        public float SpoolPopDuration => _spoolPopDuration;
+        public float SpoolJumpPower => _spoolJumpPower;
+        public float PullDuration => _pullDuration;
+        public float VisibleFacingDot => _visibleFacingDot;
+        public float VisibilityScanInterval => _visibilityScanInterval;
+        public float AutoRotateSpeed => _autoRotateSpeed;
+        public float AutoRotateResumeDelay => _autoRotateResumeDelay;
+        public float FillPunch => _fillPunch;
+        public float FillPunchDuration => _fillPunchDuration;
+        public float DeniedShakeStrength => _deniedShakeStrength;
+        public float DeniedShakeDuration => _deniedShakeDuration;
+        public float DragThresholdPixels => _dragThresholdPixels;
+        public float RotateDegreesPerPixel => _rotateDegreesPerPixel;
+        public float TapRayDistance => _tapRayDistance;
+        public int MaxRevivesPerLevel => _maxRevivesPerLevel;
+        public float RackRelayoutDuration => _rackRelayoutDuration;
+        public float WinScreenDelay => _winScreenDelay;
+        public float FailScreenDelay => _failScreenDelay;
+        public float ScreenShowDuration => _screenShowDuration;
+        public float NextLevelDelay => _nextLevelDelay;
+        public float RetryDelay => _retryDelay;
+    }
+}

@@ -1,0 +1,17 @@
+Thread Puzzle 3D - audio credits (all CC0 1.0 / public domain, free for commercial use, credit not required)
+
+SFX (Assets/Game/Audio/SFX/*.wav)
+  Kenney - Interface Sounds (https://kenney.nl/assets/interface-sounds), CC0 1.0
+  Files: select_004, select_005, drop_003, scratch_001, scratch_002, glass_002, glass_006, error_005, confirmation_001, click_003, click_005
+
+Jingles (Assets/Game/Audio/SFX/jingles_pizzi_*.ogg)
+  Kenney - Music Jingles (https://kenney.nl/assets/music-jingles), CC0 1.0
+  Files: jingles_pizzi_2 (win), jingles_pizzi_14 (fail)
+
+Music (Assets/Game/Audio/Music)
+  MintoDog - "Cozy Puzzle In-Game 2" (https://opengameart.org/content/cozy-puzzle-in-game-2), CC0 1.0, loopable
+
+Soft SFX (Assets/Game/Audio/SFX/soft_*.wav)
+  Made for this game (synthesised sine "puff" / "bloop", no third-party audio) - no licence needed.
+  Files: soft_collect_1, soft_collect_2 (cube collected), soft_pop_1, soft_pop_2 (spool full pop)
+  scratch_* and glass_* are no longer used (too sharp) - kept only as alternatives.
