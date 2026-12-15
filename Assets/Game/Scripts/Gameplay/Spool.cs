@@ -189,6 +189,9 @@ namespace ThreadPuzzle.Gameplay
             PlayPunch(punch, punchDuration);
         }
 
+        /// <summary>The thread just landed on this spool: a small spam-safe punch so the player feels it hook on.</summary>
+        public void PlayThreadHook(float punch, float duration) => PlayPunch(punch, duration);
+
         /// <summary>No cube to pull right now (or done): stop spinning.</summary>
         public void StopWinding()
         {

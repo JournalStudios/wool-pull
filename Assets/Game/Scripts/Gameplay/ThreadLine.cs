@@ -17,6 +17,7 @@ namespace ThreadPuzzle.Gameplay
         private enum Phase
         {
             Idle,
+            Growing,
             Attached,
             Retracting
         }
@@ -38,6 +39,9 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Thread thickness (diameter, metres).")]
         [SerializeField, Min(0.001f)] private float _thickness = 0.065f;
 
+        [Tooltip("How loose the thread hangs: multiplies Exit Reach, Drop From Figure and Sway. 0 = pulled taut, a straight line from cube to spool (like the reference); 1 = the full loose curve set below. Small values keep a hint of softness.")]
+        [SerializeField, Range(0f, 1f)] private float _slack = 0.12f;
+
         [Tooltip("How far (fraction of thread length) the thread first comes straight OUT of the cube's open side, so it leaves the figure instead of cutting through other cubes.")]
         [SerializeField, Range(0f, 1f)] private float _exitReach = 0.4f;
 
@@ -56,9 +60,16 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Sway speed (cycles per second).")]
         [SerializeField, Min(0f)] private float _swaySpeed = 0.35f;
 
+        [Header("Wind Wave")]
+        [Tooltip("Wind wave settings shared by every thread (Data/ThreadWave): size, how many waves, speed and gusts. Empty = no wave.")]
+        [SerializeField] private ThreadWaveConfig _wave;
+
         [Header("Motion")]
         [Tooltip("Seconds (time constant) the thread's end takes to glide to the next cube when the spool moves on, so it slides across the figure instead of jumping. 0 = jump at once. Bigger = softer, but trails further behind fast pulls.")]
         [SerializeField, Min(0f)] private float _followTime = 0.045f;
+
+        [Tooltip("Seconds the thread takes to shoot from the cube down to the spool when a spool starts pulling (tip leads, fast then easing in, like the reference). The spool reacts when it lands. 0 = appears at once.")]
+        [SerializeField, Min(0f)] private float _attachDuration = 0.12f;
 
         [Tooltip("Seconds the loose end takes to snap into the spool.")]
         [SerializeField, Min(0.01f)] private float _retractDuration = 0.16f;
@@ -98,6 +109,7 @@ namespace ThreadPuzzle.Gameplay
         private float _elapsed;
         private float _seed;
         private Action<ThreadLine> _onDone;
+        private Action<ThreadLine> _onAttached;
 
         private void Awake()
         {
@@ -115,12 +127,15 @@ namespace ThreadPuzzle.Gameplay
         }
 
         /// <summary>Attaches the thread between a cube and the spool's entry point.</summary>
-        public void Play(YarnCube from, Transform to, Color color, Action<ThreadLine> onDone)
+        /// <summary>Attaches the thread: it shoots from the cube down to the spool, then onAttached fires (the spool reacts).</summary>
+        public void Play(YarnCube from, Transform to, Color color, Action<ThreadLine> onDone, Action<ThreadLine> onAttached)
         {
             _to = to;
             _onDone = onDone;
+            _onAttached = onAttached;
             _seed = UnityEngine.Random.value * 10f;
-            _phase = Phase.Attached;
+            _elapsed = 0f;
+            _phase = _attachDuration > 0f ? Phase.Growing : Phase.Attached;
             _hasEnd = false;
             SetColor(color);
             Retarget(from);
@@ -142,7 +157,7 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>The spool stopped pulling: the loose end snaps into the spool, then onDone fires.</summary>
         public void Retract()
         {
-            if (_phase != Phase.Attached)
+            if (_phase != Phase.Attached && _phase != Phase.Growing)
             {
                 return;
             }
@@ -164,11 +179,21 @@ namespace ThreadPuzzle.Gameplay
             _to = null;
             _space = null;
             _onDone = null;
+            _onAttached = null;
         }
 
         private void LateUpdate()
         {
-            if (_phase == Phase.Retracting)
+            if (_phase == Phase.Growing)
+            {
+                _elapsed += Time.deltaTime;
+                if (_elapsed >= _attachDuration)
+                {
+                    _phase = Phase.Attached;
+                    _onAttached?.Invoke(this);
+                }
+            }
+            else if (_phase == Phase.Retracting)
             {
                 _elapsed += Time.deltaTime;
                 if (_elapsed >= _retractDuration)
@@ -256,7 +281,9 @@ namespace ThreadPuzzle.Gameplay
         {
             Vector3 start;
             Vector3 exit;
-            float reach = _exitReach;
+            float reach = _exitReach * _slack;
+            float wave = 1f;
+            float reveal = 1f;
             Vector3 end;
             if (_phase == Phase.Retracting)
             {
@@ -265,6 +292,7 @@ namespace ThreadPuzzle.Gameplay
                 start = Vector3.Lerp(_looseEnd, end, t * t);
                 exit = _looseExit;
                 reach *= 1f - t;
+                wave = 1f - t;
             }
             else
             {
@@ -273,19 +301,49 @@ namespace ThreadPuzzle.Gameplay
                 exit = _lastExit;
                 AimEntry(start);
                 end = EntryPoint();
+                if (_phase == Phase.Growing)
+                {
+                    float g = Mathf.Clamp01(_elapsed / _attachDuration);
+                    reveal = 1f - ((1f - g) * (1f - g));
+                }
             }
 
             float length = Vector3.Distance(start, end);
-            float sway = Mathf.Sin(((Time.time * _swaySpeed) + _seed) * TwoPi) * _sway * length;
-            Vector3 c1 = start + (exit * (reach * length)) + (Vector3.down * (_dropFromFigure * length)) + (Vector3.right * sway);
+            float sway = Mathf.Sin(((Time.time * _swaySpeed) + _seed) * TwoPi) * _sway * _slack * length;
+            Vector3 c1 = start + (exit * (reach * length)) + (Vector3.down * (_dropFromFigure * _slack * length)) + (Vector3.right * sway);
             Vector3 c2 = Vector3.Lerp(end, start, _dropIntoSpool) - (Vector3.right * sway);
+
+            Vector3 side = Vector3.Cross(end - start, Vector3.forward);
+            side = side.sqrMagnitude > MinLength ? side.normalized : Vector3.right;
+            float amplitude = _wave != null ? _wave.Amplitude * wave * Mathf.Min(1f, length) * GustFactor() : 0f;
+            float phase = _wave != null ? ((Time.time * _wave.Speed) + _seed) * TwoPi : 0f;
 
             for (int i = 0; i <= _segments; i++)
             {
-                float t = (float)i / _segments;
+                float t = reveal * i / _segments;
                 float a = 1f - t;
-                SetCentre(i, (a * a * a * start) + (3f * a * a * t * c1) + (3f * a * t * t * c2) + (t * t * t * end));
+                Vector3 point = (a * a * a * start) + (3f * a * a * t * c1) + (3f * a * t * t * c2) + (t * t * t * end);
+                SetCentre(i, point + (side * WaveOffset(t, phase, amplitude)));
             }
+        }
+
+        /// <summary>Sideways offset of a travelling wave; zero at both ends (sin envelope) so the cube and spool ends stay put.</summary>
+        private float WaveOffset(float t, float phase, float amplitude)
+        {
+            if (amplitude <= 0f)
+            {
+                return 0f;
+            }
+
+            float envelope = Mathf.Sin(t * Mathf.PI);
+            return envelope * amplitude * Mathf.Sin((t * _wave.Count * TwoPi) - phase);
+        }
+
+        /// <summary>Slow breathing of the wave size, so the breeze feels alive instead of a fixed loop.</summary>
+        private float GustFactor()
+        {
+            float gust = (Mathf.Sin(((Time.time * _wave.GustSpeed) + (_seed * Half)) * TwoPi) * Half) + Half;
+            return 1f - (_wave.GustStrength * gust);
         }
 
         /// <summary>The thread touches the coil on the side it comes from (flat direction around the spool axis).</summary>

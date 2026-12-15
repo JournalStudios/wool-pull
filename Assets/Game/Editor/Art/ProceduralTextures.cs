@@ -240,7 +240,10 @@ namespace ThreadPuzzle.EditorTools.Art
             return tex;
         }
 
-        /// <summary>Vertical gradient with a soft glow behind the figure.</summary>
+        /// <summary>
+        /// Vertical gradient with a soft glow behind the figure. Dithered (+/- about one 8-bit step of noise) so the
+        /// slow gradient never shows stair-step bands on screen.
+        /// </summary>
         public static Texture2D Background(int size, Color top, Color bottom, Color glow, Vector2 glowCentre, float glowRadius)
         {
             Texture2D tex = new(size, size, TextureFormat.RGBA32, false);
@@ -255,6 +258,10 @@ namespace ThreadPuzzle.EditorTools.Art
                     float d = Vector2.Distance(new Vector2(u, v), glowCentre) / glowRadius;
                     float g = Mathf.Clamp01(1f - d);
                     c = Color.Lerp(c, glow, g * g * glow.a);
+                    float dither = (Hash01(x, y) + Hash01(y + size, x + size) - 1f) / byte.MaxValue;
+                    c.r += dither;
+                    c.g += dither;
+                    c.b += dither;
                     c.a = 1f;
                     pixels[(y * size) + x] = c;
                 }
@@ -263,6 +270,13 @@ namespace ThreadPuzzle.EditorTools.Art
             tex.SetPixels32(pixels);
             tex.Apply();
             return tex;
+        }
+
+        /// <summary>Repeatable white noise in 0..1 for a pixel (same input = same value, so re-generating gives the same texture).</summary>
+        private static float Hash01(int x, int y)
+        {
+            float n = Mathf.Sin((x * 12.9898f) + (y * 78.233f)) * 43758.5453f;
+            return n - Mathf.Floor(n);
         }
 
         /// <summary>Rounded square: translucent fill with a brighter rim (rack slot frame).</summary>

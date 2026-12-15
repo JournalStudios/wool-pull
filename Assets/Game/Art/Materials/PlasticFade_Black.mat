@@ -114,12 +114,12 @@ Material:
     - _Smoothness: 0.6
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
-    - _SrcBlend: 5
+    - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
-    - _ZWrite: 1
+    - _ZWrite: 0
     m_Colors:
     - _BaseColor: {r: 0.19999996, g: 0.18999997, b: 0.22999996, a: 0.55}
     - _Color: {r: 0.19999993, g: 0.18999994, b: 0.22999993, a: 0.55}

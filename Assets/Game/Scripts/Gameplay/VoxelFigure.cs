@@ -166,6 +166,31 @@ namespace ThreadPuzzle.Gameplay
             return false;
         }
 
+        /// <summary>Nearest exposed cube of a colour to a point, whether or not the player can see it (it is NOT taken).</summary>
+        public bool TryFindExposed(int color, Vector3 near, out YarnCube cube)
+        {
+            cube = null;
+            if (color < 0 || color >= _exposedByColor.Length)
+            {
+                return false;
+            }
+
+            List<int> exposed = _exposedByColor[color];
+            float best = float.MaxValue;
+            for (int i = 0; i < exposed.Count; i++)
+            {
+                YarnCube candidate = _cubes[exposed[i]];
+                float distance = (candidate.transform.position - near).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    cube = candidate;
+                }
+            }
+
+            return cube != null;
+        }
+
         public bool HasExposed(int color) => color >= 0 && color < _exposedByColor.Length && _exposedByColor[color].Count > 0;
 
         /// <summary>A pulled cube finished flying: give it back to the pool.</summary>

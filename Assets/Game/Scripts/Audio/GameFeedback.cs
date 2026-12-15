@@ -63,6 +63,7 @@ namespace ThreadPuzzle.Audio
                 _gameplay.SpoolPicked += HandleSpoolPicked;
                 _gameplay.TapRefused += HandleTapRefused;
                 _gameplay.SpoolLanded += HandleSpoolLanded;
+                _gameplay.ThreadHooked += HandleThreadHooked;
                 _gameplay.CubeUnravelled += HandleCubeUnravelled;
                 _gameplay.SpoolPopped += HandleSpoolPopped;
                 _gameplay.RackSlotAdded += HandleSlotAdded;
@@ -102,6 +103,7 @@ namespace ThreadPuzzle.Audio
                 _gameplay.SpoolPicked -= HandleSpoolPicked;
                 _gameplay.TapRefused -= HandleTapRefused;
                 _gameplay.SpoolLanded -= HandleSpoolLanded;
+                _gameplay.ThreadHooked -= HandleThreadHooked;
                 _gameplay.CubeUnravelled -= HandleCubeUnravelled;
                 _gameplay.SpoolPopped -= HandleSpoolPopped;
                 _gameplay.RackSlotAdded -= HandleSlotAdded;
@@ -145,6 +147,14 @@ namespace ThreadPuzzle.Audio
         {
             Play(_library.TapBlocked, ref _lastBlocked);
             Vibrate(_haptics != null ? _haptics.TapBlocked : HapticKind.None);
+        }
+
+        private void HandleThreadHooked(Spool spool)
+        {
+            if (_haptics != null)
+            {
+                Vibrate(_haptics.ThreadHook);
+            }
         }
 
         private void HandleSpoolLanded(Spool spool)

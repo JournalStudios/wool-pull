@@ -65,9 +65,6 @@ namespace ThreadPuzzle.EditorTools.Art
             float[] tube = ProceduralTextures.YarnTubeHeight(128, 64, 2, 2);
             Texture2D tubeAlbedo = SaveTexture(ProceduralTextures.AlbedoFromHeight(tube, 128, 64, 0.42f, 1f), "YarnTube_Albedo", false, TextureWrapMode.Repeat);
             Texture2D tubeNormal = SaveTexture(ProceduralTextures.NormalFromHeight(tube, 128, 64, 3f), "YarnTube_Normal", true, TextureWrapMode.Repeat);
-            Texture2D background = SaveTexture(ProceduralTextures.Background(256,
-                new Color(0.29f, 0.29f, 0.40f), new Color(0.19f, 0.19f, 0.28f),
-                new Color(0.34f, 0.34f, 0.46f, 0.5f), new Vector2(0.5f, 0.7f), 0.6f), "Background", false, TextureWrapMode.Clamp);
             Texture2D frame = SaveTexture(ProceduralTextures.RoundedFrame(SmallSize, 0.16f, 0.07f, 0.12f, 0.55f), "RoundedFrame", false, TextureWrapMode.Clamp);
             Texture2D softDot = SaveTexture(ProceduralTextures.SoftDot(64, 1.6f), "SoftDot", false, TextureWrapMode.Clamp);
             Texture2D curl = SaveTexture(ProceduralTextures.Curl(64, 0.05f), "Curl", false, TextureWrapMode.Clamp);
@@ -78,9 +75,7 @@ namespace ThreadPuzzle.EditorTools.Art
             Transparent(LoadOrCreate("Thread", ParticleShader), thread, Color.white);
             // 3D thread tube: white, the tube mesh's vertex colour gives each thread its yarn colour.
             Yarn(LoadOrCreate("ThreadYarn", YarnShader), Color.white, tubeAlbedo, tubeNormal, 1.1f, Vector2.one, 0.3f, ThreadExposure, 0.18f, 20f);
-            Material bg = LoadOrCreate("Background", UnlitShader);
-            bg.SetTexture(BaseMap, background);
-            bg.SetColor(BaseColor, Color.white);
+            BuildBackground();
             Transparent(LoadOrCreate("RackSlot", UnlitShader), frame, Color.white);
             Transparent(LoadOrCreate("BlobShadow", UnlitShader), softDot, new Color(0.02f, 0.04f, 0.15f, 0.45f));
             Transparent(LoadOrCreate("YarnFx", ParticleShader), curl, Color.white);

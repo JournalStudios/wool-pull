@@ -51,11 +51,15 @@ MonoBehaviour:
   _segments: 18
   _sides: 8
   _thickness: 0.042
+  _slack: 0.12
   _exitReach: 0.4
   _dropFromFigure: 0.45
   _dropIntoSpool: 0.35
+  _spoolEntryRadius: 0.2
   _sway: 0.025
   _swaySpeed: 0.35
+  _wave: {fileID: 11400000, guid: bd93cac34880c3e42b2d0f843585e43d, type: 2}
+  _followTime: 0.045
   _retractDuration: 0.14
   _scrollSpeed: -3
   _twistPerMetre: 14

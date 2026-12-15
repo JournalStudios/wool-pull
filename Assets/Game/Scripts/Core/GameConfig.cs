@@ -44,6 +44,26 @@ namespace ThreadPuzzle.Core
         [Tooltip("Seconds after the player lets go of a drag before auto-rotate resumes.")]
         [SerializeField, Min(0f)] private float _autoRotateResumeDelay = 1.5f;
 
+        [Tooltip("OFF (like the reference): once the figure has turned to show a pulled / wanted cube, it stays still when nothing is pulled - auto-rotate only runs before the first pull of a level. ON: auto-rotate comes back (after Auto Rotate Resume Delay) whenever pulling stops.")]
+        [SerializeField] private bool _autoRotateAfterPull;
+
+        [Header("Pull Lean")]
+        [Tooltip("Top speed (degrees per second) the figure turns so the cubes being pulled come round to the front (see Pull Lean Spool Bias), as if the thread tugs the whole figure round. Auto-rotate waits while it leans and comes back (after Auto Rotate Resume Delay) once nothing is pulled. 0 = off.")]
+        [SerializeField, Min(0f)] private float _pullLeanSpeed = 60f;
+
+        [Tooltip("Seconds the figure takes to speed up / slow down its lean (smooths starts, stops and changes of direction when many spools pull at once). Bigger = softer and floatier, 0 = instant (jerky).")]
+        [SerializeField, Min(0f)] private float _pullLeanSmoothing = 0.35f;
+
+        [Tooltip("Where the pulled cubes are turned to. 0 = straight at the camera (the unravelling part comes to the front, like the reference), 1 = toward their spools (down). In between = in front, a bit lower.")]
+        [SerializeField, Range(0f, 1f)] private float _pullLeanSpoolBias = 0.2f;
+
+        [Header("Thread Hook")]
+        [Tooltip("Scale punch on a spool the moment its thread first lands on it (the 'hooked' feel). 0 = none.")]
+        [SerializeField, Min(0f)] private float _threadHookPunch = 0.12f;
+
+        [Tooltip("Seconds that hook punch lasts.")]
+        [SerializeField, Min(0.01f)] private float _threadHookPunchDuration = 0.18f;
+
         [Header("Feedback")]
         [Tooltip("Scale punch strength on a spool every time a cube lands in it.")]
         [SerializeField, Min(0f)] private float _fillPunch = 0.05f;
@@ -102,7 +122,13 @@ namespace ThreadPuzzle.Core
         public float VisibilityScanInterval => _visibilityScanInterval;
         public float AutoRotateSpeed => _autoRotateSpeed;
         public float AutoRotateResumeDelay => _autoRotateResumeDelay;
+        public bool AutoRotateAfterPull => _autoRotateAfterPull;
+        public float PullLeanSpeed => _pullLeanSpeed;
+        public float PullLeanSmoothing => _pullLeanSmoothing;
+        public float PullLeanSpoolBias => _pullLeanSpoolBias;
         public float FillPunch => _fillPunch;
+        public float ThreadHookPunch => _threadHookPunch;
+        public float ThreadHookPunchDuration => _threadHookPunchDuration;
         public float FillPunchDuration => _fillPunchDuration;
         public float DeniedShakeStrength => _deniedShakeStrength;
         public float DeniedShakeDuration => _deniedShakeDuration;

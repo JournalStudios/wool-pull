@@ -76,6 +76,7 @@ namespace ThreadPuzzle.Gameplay
         private Transform _viewTransform;
         private Action<YarnCube> _onCubeArrived;
         private Action<ThreadLine> _onThreadDone;
+        private Action<ThreadLine> _onThreadHooked;
         private LevelHandler _level;
         private Quaternion _rackSpoolRotation;
         private float _scanTimer;
@@ -93,6 +94,9 @@ namespace ThreadPuzzle.Gameplay
         public event Action<Spool> TapRefused;
         public event Action<Spool> SpoolLanded;
         public event Action<Spool> CubeUnravelled;
+
+        /// <summary>A spool's thread has just shot down from the figure and hooked onto it.</summary>
+        public event Action<Spool> ThreadHooked;
         public event Action<Spool> SpoolPopped;
         public event Action RackSlotAdded;
 
@@ -109,10 +113,11 @@ namespace ThreadPuzzle.Gameplay
             _framePool = new ComponentPool<Transform>(_slotFramePrefab, _poolRoot, _config.DefaultRackSlots + 1);
             _figure = new VoxelFigure(_cubePool, _palette.Count);
             _tray = new SpoolTray(_spoolPool);
-            _rotator = new FigureRotator(_config);
             _viewTransform = _viewCamera.transform;
+            _rotator = new FigureRotator(_config, _viewTransform);
             _onCubeArrived = OnCubeArrived;
             _onThreadDone = OnThreadDone;
+            _onThreadHooked = OnThreadHooked;
         }
 
         /// <summary>Auto-turns the figure and, while racked spools wait, re-checks for cubes turned toward the player.</summary>
@@ -140,6 +145,10 @@ namespace ThreadPuzzle.Gameplay
             if (HasWaitingSpool())
             {
                 AssignPulls();
+            }
+            else
+            {
+                _rotator.SetSeek(null);
             }
         }
 
@@ -336,19 +345,30 @@ namespace ThreadPuzzle.Gameplay
 
         /// <summary>
         /// Every racked, idle spool with cubes left starts pulling ONE exposed cube of its colour that FACES the player,
-        /// next to the cube it pulled last (so the figure unravels in a continuous strand). Far-side cubes wait for
-        /// the figure to turn.
+        /// next to the cube it pulled last (so the figure unravels in a continuous strand). When a spool's cubes are
+        /// all out of sight, the figure turns straight to show the nearest one (seek) instead of just spinning.
         /// </summary>
         private void AssignPulls()
         {
+            Transform seek = null;
             for (int slot = 0; slot < _rack.SlotCount; slot++)
             {
                 Spool spool = _rack.Get(slot);
-                if (spool != null && spool.State == SpoolState.InRack && !spool.IsPulling && spool.HasFreeCapacity)
+                if (spool != null && spool.State == SpoolState.InRack && !spool.IsPulling && spool.HasFreeCapacity
+                    && !TryPullNext(spool) && seek == null)
                 {
-                    TryPullNext(spool);
+                    seek = FindHiddenCube(spool);
                 }
             }
+
+            _rotator.SetSeek(seek);
+        }
+
+        /// <summary>The waiting spool's nearest exposed cube that the player cannot see yet (null if it has none left).</summary>
+        private Transform FindHiddenCube(Spool spool)
+        {
+            Vector3 near = spool.HasLastPull ? spool.LastPullPosition : _viewTransform.position;
+            return _figure.TryFindExposed(spool.ColorIndex, near, out YarnCube cube) ? cube.transform : null;
         }
 
         private bool TryPullNext(Spool spool)
@@ -365,6 +385,7 @@ namespace ThreadPuzzle.Gameplay
             spool.HasLastPull = true;
             _pullsInFlight++;
             AttachThread(spool, cube);
+            _rotator.LeanToward(cube.transform, spool.PullPoint);
             cube.PlayPull(spool, _config.PullDuration, 0f, _onCubeArrived);
             return true;
         }
@@ -378,7 +399,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             ThreadLine thread = _threadPool.Get(transform);
-            thread.Play(cube, spool.PullPoint, _palette.GetColor(spool.ColorIndex), _onThreadDone);
+            thread.Play(cube, spool.PullPoint, _palette.GetColor(spool.ColorIndex), _onThreadDone, _onThreadHooked);
             spool.Thread = thread;
             _activeThreads.Add(thread);
         }
@@ -388,6 +409,21 @@ namespace ThreadPuzzle.Gameplay
             spool.Thread?.Retract();
             spool.Thread = null;
             spool.StopWinding();
+        }
+
+        /// <summary>The thread reached its spool: punch the spool and tell feedback (haptic) listeners.</summary>
+        private void OnThreadHooked(ThreadLine thread)
+        {
+            for (int slot = 0; slot < _rack.SlotCount; slot++)
+            {
+                Spool spool = _rack.Get(slot);
+                if (spool != null && spool.Thread == thread)
+                {
+                    spool.PlayThreadHook(_config.ThreadHookPunch, _config.ThreadHookPunchDuration);
+                    ThreadHooked?.Invoke(spool);
+                    return;
+                }
+            }
         }
 
         private void OnThreadDone(ThreadLine thread)
@@ -418,6 +454,7 @@ namespace ThreadPuzzle.Gameplay
                 DetachThread(spool);
             }
 
+            _rotator.EndLean(cube.transform);
             _figure.ReleaseCube(cube);
             AssignPulls();
             Evaluate();

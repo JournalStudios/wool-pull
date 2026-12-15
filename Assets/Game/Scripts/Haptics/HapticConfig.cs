@@ -31,6 +31,9 @@ namespace ThreadPuzzle.Haptics
         [Tooltip("A spool drops into its rack socket.")]
         [SerializeField] private HapticKind _spoolLand = HapticKind.None;
 
+        [Tooltip("A spool's thread shoots down from the figure and hooks onto it (start of pulling).")]
+        [SerializeField] private HapticKind _threadHook = HapticKind.Light;
+
         [Tooltip("A full spool pops in its socket.")]
         [SerializeField] private HapticKind _spoolPop = HapticKind.Medium;
 
@@ -58,6 +61,7 @@ namespace ThreadPuzzle.Haptics
         public HapticKind SpoolPick => _spoolPick;
         public HapticKind TapBlocked => _tapBlocked;
         public HapticKind SpoolLand => _spoolLand;
+        public HapticKind ThreadHook => _threadHook;
         public HapticKind SpoolPop => _spoolPop;
         public HapticKind CubeCollect => _cubeCollect;
         public float CollectInterval => _collectInterval;
