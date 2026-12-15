@@ -5,16 +5,14 @@ using UnityEngine;
 namespace ThreadPuzzle.EditorTools.Art
 {
     /// <summary>
-    /// Soft yarn pass: a soft twisted-yarn texture for the thread tube and the spool coils (shallow rounded grooves,
-    /// low contrast, fuzzy sheen - reads as soft yarn, not rope) and the coil mesh the spools wind one by one.
+    /// Soft yarn pass: the twisted-yarn textures for the spool coils and the thread tube (both use the coil's bold
+    /// 2-ply twist so the thread reads as string on a phone) and the coil mesh the spools wind one by one.
     /// Only touches ThreadYarn, the YarnWound_* materials and the YarnCoil mesh.
     /// </summary>
     public static partial class ArtGenerator
     {
         private const int SoftWidth = 128;
         private const int SoftHeight = 64;
-        private const float SoftGroove = 0.8f;
-        private const float SoftNormal = 1.2f;
         private const float SoftThreadExposure = 1.2f;
         private const float SoftCoilExposure = 1.35f;
 
@@ -23,6 +21,13 @@ namespace ThreadPuzzle.EditorTools.Art
         private const float CoilMinorRadius = 0.037f;
         private const float CoilTwistRepeats = 18f;
         private const float CoilGroove = 0.5f;
+
+        // Thread tube uses the coil's bold 2-ply twist so it reads as string even ~6 px wide on a phone.
+        // Tiling < 1 stretches each twist along the thread (twist stripes ~2 thread widths apart) so mipmaps don't blur it flat.
+        private const float ThreadRelief = 1f;
+        private const float ThreadTwistTiling = 0.55f;
+        private const float ThreadSheen = 0.4f;
+        private const float ThreadShine = 0.1f;
         private const float CoilNormal = 2.6f;
 
         [MenuItem("Thread Puzzle/Art/Generate Soft Yarn (thread + coils)")]
@@ -39,17 +44,11 @@ namespace ThreadPuzzle.EditorTools.Art
         private static void BuildSoftYarn()
         {
             EnsureFolder(TextureFolder);
-            float[] soft = ProceduralTextures.SoftYarnHeight(SoftWidth, SoftHeight, 2, 3);
-            Texture2D albedo = SaveTexture(ProceduralTextures.AlbedoFromHeight(soft, SoftWidth, SoftHeight, SoftGroove, 1f), "SoftYarn_Albedo", false, TextureWrapMode.Repeat);
-            Texture2D normal = SaveTexture(ProceduralTextures.NormalFromHeight(soft, SoftWidth, SoftHeight, SoftNormal), "SoftYarn_Normal", true, TextureWrapMode.Repeat);
-
-            // Thread tube: white, vertex colour gives the yarn colour. Low relief + more sheen = soft, fuzzy edge.
-            Yarn(LoadOrCreate("ThreadYarn", YarnShader), Color.white, albedo, normal, 0.5f, Vector2.one, 0.45f, SoftThreadExposure, 0.08f, 14f);
-
             // Coils on the spool show the twist clearly (deeper grooves) - like a real wound skein.
             float[] coil = ProceduralTextures.YarnTubeHeight(SoftWidth, SoftHeight, 2, 2);
             Texture2D coilAlbedo = SaveTexture(ProceduralTextures.AlbedoFromHeight(coil, SoftWidth, SoftHeight, CoilGroove, 1f), "Coil_Albedo", false, TextureWrapMode.Repeat);
             Texture2D coilNormal = SaveTexture(ProceduralTextures.NormalFromHeight(coil, SoftWidth, SoftHeight, CoilNormal), "Coil_Normal", true, TextureWrapMode.Repeat);
+            BuildThreadYarn(coilAlbedo, coilNormal);
 
             YarnPalette palette = AssetDatabase.LoadAssetAtPath<YarnPalette>(PalettePath);
             if (palette != null)
@@ -68,6 +67,28 @@ namespace ThreadPuzzle.EditorTools.Art
 
             SaveMesh(CoilMesh.Build(36, 10, CoilMajorRadius, CoilMinorRadius), TextureFolder + "/YarnCoil.asset");
             Debug.Log("[ArtGenerator] Soft yarn textures, thread / coil materials and coil mesh generated.");
+        }
+
+        [MenuItem("Thread Puzzle/Art/Rebuild Thread Material (coil twist)")]
+        private static void BuildThreadYarnFromMenu()
+        {
+            Texture2D albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(TextureFolder + "/Coil_Albedo.png");
+            Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(TextureFolder + "/Coil_Normal.png");
+            if (albedo == null || normal == null)
+            {
+                Debug.LogWarning("[ArtGenerator] Coil textures missing - run Generate Soft Yarn first.");
+                return;
+            }
+
+            BuildThreadYarn(albedo, normal);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Thread tube: white (vertex colour gives the yarn colour) with the coil's bold twist, so it feels like string.</summary>
+        private static void BuildThreadYarn(Texture2D albedo, Texture2D normal)
+        {
+            Yarn(LoadOrCreate("ThreadYarn", YarnShader), Color.white, albedo, normal, ThreadRelief,
+                new Vector2(ThreadTwistTiling, 1f), ThreadSheen, SoftThreadExposure, ThreadShine, 14f);
         }
     }
 }

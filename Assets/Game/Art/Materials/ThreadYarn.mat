@@ -24,23 +24,23 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 5fbf7b5a22868264ba545b59d0b13ac6, type: 3}
-        m_Scale: {x: 1, y: 1}
+        m_Texture: {fileID: 2800000, guid: 2ba0d34e72200364292438c9a2360f84, type: 3}
+        m_Scale: {x: 0.55, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 22a178a91b2be5646badde4c7257f821, type: 3}
+        m_Texture: {fileID: 2800000, guid: bd9956a4a6af89547ba7482c0c8603e3, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AmbientStrength: 0.7
-    - _BumpScale: 0.5
+    - _BumpScale: 1
     - _Exposure: 1.2
     - _Saturation: 1
     - _SheenPower: 2.5
-    - _SheenStrength: 0.45
+    - _SheenStrength: 0.4
     - _ShineGloss: 14
-    - _ShineStrength: 0.08
+    - _ShineStrength: 0.1
     - _Wrap: 0.55
     m_Colors:
     - _AmbientColor: {r: 0.19999996, g: 0.19999996, b: 0.25999996, a: 1}
