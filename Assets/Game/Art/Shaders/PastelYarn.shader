@@ -45,6 +45,14 @@ Shader "ThreadPuzzle/Pastel Yarn"
         _StitchStrength ("Stitch Darkness (0 = none)", Range(0, 1)) = 1
         _StitchBoost ("Stitch Brightness Make-up", Range(0.5, 3)) = 1
 
+        [Header(Raised Wool)]
+        // Cubes only: Stitch Albedo G = height. The knit gets real light and shade from its shape, and shifts with the view.
+        [Toggle(_WOOL_RELIEF)] _WoolRelief ("Raised Wool", Float) = 0
+        // How strongly the side of a stitch facing the light brightens and the other side darkens.
+        _ReliefLight ("Relief Light", Range(0, 2)) = 0.9
+        // Parallax depth in cube widths: stitches slide over each other as the figure turns. 0 = off.
+        _ReliefDepth ("Relief Depth", Range(0, 0.12)) = 0.045
+
         [Header(Soft Studio Light)]
         // Light edge on the upper silhouette, like a second lamp behind the object. 0 = off.
         _RimStrength ("Rim Light", Range(0, 1)) = 0
@@ -98,6 +106,7 @@ Shader "ThreadPuzzle/Pastel Yarn"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _WOOL_RELIEF
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl"
@@ -145,6 +154,8 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 half _WaistStrength;
                 half _HeightStrength;
                 half _SideStrength;
+                half _ReliefLight;
+                half _ReliefDepth;
                 float _SideRadius;
             CBUFFER_END
 
@@ -219,11 +230,17 @@ Shader "ThreadPuzzle/Pastel Yarn"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                half stitch = lerp(1.0h, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).r, _StitchStrength) * _StitchBoost;
-                half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
                 half3 bitangent = input.tangentWS.w * cross(input.normalWS, input.tangentWS.xyz);
-                half3 normalWS = normalize(TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, bitangent, input.normalWS)));
                 half3 viewDir = SafeNormalize(GetWorldSpaceViewDir(input.positionWS));
+                float2 uv = input.uv;
+                #if defined(_WOOL_RELIEF)
+                    half height = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).g;
+                    half2 viewTS = half2(dot(viewDir, input.tangentWS.xyz), dot(viewDir, bitangent));
+                    uv += viewTS * ((height - 0.75h) * _ReliefDepth);
+                #endif
+                half stitch = lerp(1.0h, SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).r, _StitchStrength) * _StitchBoost;
+                half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
+                half3 normalWS = normalize(TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, bitangent, input.normalWS)));
 
                 half3 baseColor = input.paint;
 
@@ -244,6 +261,12 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 half3 shadowedColor = lerp(baseColor, baseColor * _FakeShadowColor.rgb, darkMask);
                 half3 litColor = lerp(shadowedColor, input.darkTint, darkMask * _DarkStrength);
                 litColor += baseColor * _FakeLightColor.rgb * fakeLitMask * _FakeLightIntensity * 0.22h;
+
+                #if defined(_WOOL_RELIEF)
+                    // The smooth light above is nearly flat across a face; this adds what each stitch catches or loses compared to it.
+                    half relief = fakeNdl - dot(normalize(input.normalWS), fakeLightDir);
+                    litColor *= 1.0h + (clamp(relief, -0.75h, 0.6h) * _ReliefLight);
+                #endif
 
                 // One occlusion value: stitch grooves x cube seams x slow vertex shade.
                 half2 toEdge = min(input.faceUvOcclusion.xy, 1.0h - input.faceUvOcclusion.xy);

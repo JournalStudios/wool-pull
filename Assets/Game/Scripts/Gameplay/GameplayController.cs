@@ -388,7 +388,15 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        private void OnMysteryRevealed(Spool spool) => MysteryRevealed?.Invoke(spool);
+        private void OnMysteryRevealed(Spool spool)
+        {
+            if (_fx != null)
+            {
+                _fx.MysteryRevealed(spool.transform.position);
+            }
+
+            MysteryRevealed?.Invoke(spool);
+        }
 
         private void OnThreadDone(ThreadLine thread)
         {
@@ -430,18 +438,22 @@ namespace ThreadPuzzle.Gameplay
         {
             spool.State = SpoolState.Leaving;
             _spoolsPopping++;
-            spool.PlayPop(_config.SpoolPopDelay, _config.SpoolPopDuration, () => OnSpoolPopped(spool));
+            spool.PlayPop(_config.SpoolPopDelay, _config.SpoolPopDuration, () => OnSpoolBurst(spool), () => OnSpoolPopped(spool));
+        }
+
+        /// <summary>The shrinking spool bursts into dots of its own colour (sound and haptics follow the same moment).</summary>
+        private void OnSpoolBurst(Spool spool)
+        {
+            if (_fx != null)
+            {
+                _fx.SpoolDone(_rack.GetSlotPosition(spool.RackSlot), _palette.GetColor(spool.ColorIndex));
+            }
+
+            SpoolPopped?.Invoke(spool);
         }
 
         private void OnSpoolPopped(Spool spool)
         {
-            if (_fx != null)
-            {
-                _fx.SpoolDone(spool.transform.position, _palette.GetColor(spool.ColorIndex));
-            }
-
-            SpoolPopped?.Invoke(spool);
-
             _spoolsPopping--;
             _rack.Free(spool.RackSlot);
             _outOfTray.Remove(spool);

@@ -92,7 +92,7 @@ namespace ThreadPuzzle.Gameplay
         {
             int slot = _rack.FindFreeSlot();
             int column = spool.TrayColumn;
-            _tray.TakeFront(spool, _config.TrayShiftDuration, _onMysteryRevealed);
+            _tray.TakeFront(spool, _config.TrayShiftDuration, _config.MysteryRevealDelay, _onMysteryRevealed);
             _rack.Place(slot, spool);
             spool.State = SpoolState.MovingToRack;
             spool.SetTappable(false);

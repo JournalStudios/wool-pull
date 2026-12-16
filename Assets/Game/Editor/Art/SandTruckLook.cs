@@ -52,7 +52,7 @@ namespace ThreadPuzzle.EditorTools.Art
                 return;
             }
 
-            Texture2D knit = Texture("Knit_Albedo"), knitNormal = Texture("Knit_Normal");
+            Texture2D wool = WoolMap("Wool_Cube", false), woolNormal = WoolMap("Wool_Cube_Normal", true);
             Texture2D coil = Texture("Coil_Albedo"), coilNormal = Texture("Coil_Normal");
             YarnColorEntry[] entries = new YarnColorEntry[palette.Count];
             for (int i = 0; i < palette.Count; i++)
@@ -72,8 +72,7 @@ namespace ThreadPuzzle.EditorTools.Art
                 SpoolLight(faded);
                 Fade(faded);
                 Material cube = Build($"Cube_{name}", yarn, source, CubeGradient, CubeHighlight);
-                Stitch(cube, knit, knitNormal, Vector2.one, 0.6f, 1.15f);
-                CubeLight(cube);
+                Wool(cube, wool, woolNormal);
                 Material wound = Build($"Coil_{name}", yarn, source, BobbinGradient, CubeHighlight);
                 Stitch(wound, coil, coilNormal, new Vector2(CoilTwistRepeats, 1f), 1f, 1.25f);
                 Light(wound, 0.35f, 0.25f);
@@ -85,9 +84,26 @@ namespace ThreadPuzzle.EditorTools.Art
             }
 
             palette.EditorSetColors(entries);
+            SerializedObject data = new(palette);
+            data.FindProperty("_hiddenMaterial").objectReferenceValue = HiddenCube(yarn, wool, woolNormal);
+            data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(palette);
             AssetDatabase.SaveAssets();
             Debug.Log("[SandTruckLook] Sand Truck colours applied to the yarn palette.");
+        }
+
+        /// <summary>Hidden cubes: the same raised wool in a plain grey that no yarn colour uses.</summary>
+        private static Material HiddenCube(Shader yarn, Texture2D wool, Texture2D woolNormal)
+        {
+            Material m = Build("Cube_Hidden", yarn, Load("PASTEL_WHITE"), CubeGradient, CubeHighlight);
+            Color grey = new(0.30f, 0.30f, 0.36f);
+            m.SetColor("_TopColor", grey);
+            m.SetColor("_MiddleColor", grey * 0.9f);
+            m.SetColor("_BottomColor", grey * 0.6f);
+            m.SetColor("_DarkTint", grey * 0.35f);
+            m.SetColor("_FakeShadowColor", grey);
+            Wool(m, wool, woolNormal);
+            return m;
         }
 
         private static Material Source(string colorName)
@@ -174,8 +190,7 @@ namespace ThreadPuzzle.EditorTools.Art
         private static void CubeLight(Material m)
         {
             Light(m, 0.4f, 0.25f);
-            m.SetFloat("_SeamStrength", 0.45f);
-            m.SetFloat("_SeamWidth", 0.14f);
+            m.SetFloat("_SeamStrength", 0f); // the wool map already darkens the rounded cube edge
             m.SetVector("_HeightRange", new Vector4(-0.2f, 3.6f, 0f, 0f));
             m.SetFloat("_HeightStrength", 0.12f);
         }
@@ -187,6 +202,32 @@ namespace ThreadPuzzle.EditorTools.Art
             m.SetTexture("_BumpMap", normal);
             m.SetFloat("_BumpScale", relief);
             m.SetFloat("_StitchBoost", boost);
+        }
+
+        /// <summary>Raised wool (Tools/wool_tex.py): relief light + parallax from the height map.</summary>
+        private static void Wool(Material m, Texture2D map, Texture2D normal)
+        {
+            Stitch(m, map, normal, Vector2.one, 1f, 1.22f);
+            CubeLight(m);
+            m.SetFloat("_WoolRelief", 1f);
+            m.EnableKeyword("_WOOL_RELIEF");
+            m.SetFloat("_ReliefLight", 0.9f);
+            m.SetFloat("_ReliefDepth", 0.045f);
+        }
+
+        /// <summary>Data maps: no sRGB, clamped (one map = one cube face), mipmaps + a little anisotropy for faces seen from the side.</summary>
+        private static Texture2D WoolMap(string name, bool isNormal)
+        {
+            string path = $"{TextureFolder}/{name}.png";
+            AssetDatabase.ImportAsset(path);
+            TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.sRGBTexture = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.mipmapEnabled = true;
+            importer.anisoLevel = 4;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static void Fade(Material m)

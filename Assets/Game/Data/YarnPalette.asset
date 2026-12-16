@@ -79,4 +79,4 @@ MonoBehaviour:
     _woundMaterial: {fileID: 2100000, guid: f42ba0513d5a72c4e9a5dd8ff6c60d85, type: 2}
     _plasticMaterial: {fileID: 2100000, guid: 9caae134be3998844bc3244212762c89, type: 2}
     _plasticFadeMaterial: {fileID: 2100000, guid: 49789a66ed981e948af6615890d489e7, type: 2}
-  _hiddenMaterial: {fileID: 2100000, guid: 183ebce614f9800449a1c444a1d6e408, type: 2}
+  _hiddenMaterial: {fileID: 2100000, guid: fc25d420d815adf4da119f0aa089d63d, type: 2}

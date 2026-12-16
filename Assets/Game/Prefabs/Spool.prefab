@@ -990,7 +990,10 @@ MonoBehaviour:
   _coilAppearScale: 1.25
   _coilAppearDuration: 0.14
   _spinPeriod: 0.35
-  _popSwell: 1.2
+  _popSwell: 1.08
+  _popRise: 0.16
+  _popSwellShare: 0.45
+  _popBurstAt: 0.4
   _dimTextAlpha: 0.85
 --- !u!1 &3663411260650004142
 GameObject:
@@ -1177,7 +1180,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.08, y: 1.04, z: 1.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2377848728249830123}
@@ -1189,7 +1192,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3893902731531000479}
-  m_Mesh: {fileID: 4300000, guid: fad3902a5030f77488fd85c3493f382d, type: 2}
+  m_Mesh: {fileID: 4300000, guid: bbc1e646808b2a64caed9dfedbe57c29, type: 2}
 --- !u!23 &9051409253472151612
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1215,7 +1218,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bd076da5edd7e3c4ebbf6d83ebed268d, type: 2}
+  - {fileID: 2100000, guid: 4b6b0199a7a6c444eb78ea1731a99f64, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1907,11 +1910,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf1d7db630ab5ee4594027d799ab21d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Gameplay.MysteryCover
-  _rise: 0.6
-  _duration: 0.42
-  _twist: 70
-  _endWidth: 0.15
-  _endHeight: 1.4
+  _cloth: {fileID: 9051409253472151612}
+  _mark: {fileID: 4646564689168369857}
+  _restMaterial: {fileID: 2100000, guid: 4b6b0199a7a6c444eb78ea1731a99f64, type: 2}
+  _flyMaterial: {fileID: 2100000, guid: 8be71b6b67058cb4e85bb512542952ec, type: 2}
+  _rise: 0.42
+  _duration: 0.36
+  _endScale: 1.1
+  _fadeCurve: 1.15
 --- !u!1 &7860525153664436102
 GameObject:
   m_ObjectHideFlags: 0
@@ -2226,8 +2232,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 3
-  m_fontSizeBase: 3
+  m_fontSize: 3.7
+  m_fontSizeBase: 3.7
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

@@ -60,6 +60,8 @@ Material:
     - _HighlightStrength: 0.225
     - _LightWrap: 0.42
     - _RealLightInfluence: 0.237
+    - _ReliefDepth: 0.045
+    - _ReliefLight: 0.9
     - _RichShade: 1
     - _RimStrength: 0.6
     - _Saturation: 1.04
@@ -72,6 +74,7 @@ Material:
     - _StitchStrength: 1
     - _UseAOMap: 1
     - _WaistStrength: 0.45
+    - _WoolRelief: 0
     m_Colors:
     - _BottomColor: {r: 0.9843137, g: 0.17647056, b: 0.33236337, a: 1}
     - _BounceColor: {r: 0.35, g: 0.45, b: 0.65, a: 1}

@@ -37,7 +37,7 @@ namespace ThreadPuzzle.Gameplay
         [SerializeField] private Collider _tapCollider;
 
         [Header("Mystery")]
-        [Tooltip("Dark '?' cover shown over mystery spools until they reach the front of their column (child of the spool root). Empty = this spool can't be a mystery.")]
+        [Tooltip("Silver '?' cloth shown over mystery spools until they reach the front of their column (child of the spool root). Empty = this spool can't be a mystery.")]
         [SerializeField] private MysteryCover _mysteryCover;
 
         [Tooltip("Scale punch on the spool the moment its mystery cover flies off (the reveal pop).")]
@@ -69,8 +69,17 @@ namespace ThreadPuzzle.Gameplay
         [SerializeField, Min(0.01f)] private float _spinPeriod = 0.3f;
 
         [Header("Pop")]
-        [Tooltip("Scale multiplier of the quick swell right before a full spool pops.")]
-        [SerializeField, Min(1f)] private float _popSwell = 1.2f;
+        [Tooltip("Scale multiplier of the quick swell right before a full spool disappears.")]
+        [SerializeField, Min(1f)] private float _popSwell = 1.08f;
+
+        [Tooltip("Metres the spool lifts out of its socket while it shrinks away.")]
+        [SerializeField, Min(0f)] private float _popRise = 0.16f;
+
+        [Tooltip("Share of the pop spent swelling (the rest is the lift + shrink).")]
+        [SerializeField, Range(0.05f, 0.95f)] private float _popSwellShare = 0.45f;
+
+        [Tooltip("When the dots burst out, as a share of the shrink (0 = as it starts shrinking, 1 = when it is gone).")]
+        [SerializeField, Range(0f, 1f)] private float _popBurstAt = 0.4f;
 
         [Header("Waiting (back of tray)")]
         [Tooltip("Badge text alpha while the spool waits behind the front one (its body uses the palette's see-through plastic of the SAME colour).")]
@@ -187,7 +196,7 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>The spool reached the front: after a delay (let it settle) the cover flies off; onRevealed fires as it lifts.</summary>
+        /// <summary>The spool reached the front: after a delay the cloth flies off; onRevealed fires as it lifts.</summary>
         public void RevealMystery(float delay, Action<Spool> onRevealed)
         {
             if (!IsMystery)
@@ -403,17 +412,23 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>Full spool: rests in its socket for a moment, swells and pops away in place, then onDone (slot frees, burst plays).</summary>
-        public void PlayPop(float holdDelay, float duration, TweenCallback onDone)
+        /// <summary>
+        /// Full spool: rests for a moment, swells a little, then lifts out of its socket and shrinks to nothing. onBurst
+        /// fires while it is still shrinking (dots + sound come out of it), onDone when it is gone (the slot frees).
+        /// </summary>
+        public void PlayPop(float holdDelay, float duration, TweenCallback onBurst, TweenCallback onDone)
         {
             ResetFeedback();
             _moveTween?.Kill();
             StopWinding();
-            float half = duration * 0.5f;
+            float swell = duration * _popSwellShare;
+            float shrink = duration - swell;
+            float shrinkStart = holdDelay + swell;
             _moveTween = DOTween.Sequence()
-                .AppendInterval(holdDelay)
-                .Append(transform.DOScale(_baseScale * _popSwell, half).SetEase(Ease.OutQuad))
-                .Append(transform.DOScale(Vector3.zero, half).SetEase(Ease.InQuad))
+                .Insert(holdDelay, transform.DOScale(_baseScale * _popSwell, swell).SetEase(Ease.OutQuad))
+                .Insert(shrinkStart, transform.DOScale(Vector3.zero, shrink).SetEase(Ease.InQuad))
+                .Insert(shrinkStart, transform.DOMove(transform.position + (Vector3.up * _popRise), shrink).SetEase(Ease.OutQuad))
+                .InsertCallback(shrinkStart + (shrink * _popBurstAt), onBurst)
                 .OnComplete(onDone);
         }
 

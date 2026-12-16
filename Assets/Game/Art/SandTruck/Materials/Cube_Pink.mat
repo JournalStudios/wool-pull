@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: a3f04976184f47644b43c5ccd7c006e9, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _WOOL_RELIEF
   m_InvalidKeywords:
   - _USE_AO_MAP
   m_LightmapFlags: 4
@@ -25,11 +26,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: bee6cf9ec0aff16488b76d7bd6aa310b, type: 3}
+        m_Texture: {fileID: 2800000, guid: a35f9d51590f0234ca0fcd5ac32f8473, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: e7403b1021426a947b6023000eff3601, type: 3}
+        m_Texture: {fileID: 2800000, guid: f127d09da46293040b6188eb541caa25, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -37,7 +38,7 @@ Material:
     - _Alpha: 1
     - _Ambient: 0.64
     - _BounceStrength: 0.25
-    - _BumpScale: 0.6
+    - _BumpScale: 1
     - _DarkStrength: 0.719
     - _DstBlend: 0
     - _EdgeDarkening: 0.12
@@ -55,17 +56,20 @@ Material:
     - _HighlightStrength: 0.0675
     - _LightWrap: 0.42
     - _RealLightInfluence: 0.237
+    - _ReliefDepth: 0.045
+    - _ReliefLight: 0.9
     - _RichShade: 1
     - _RimStrength: 0.4
     - _Saturation: 1.04
-    - _SeamStrength: 0.45
+    - _SeamStrength: 0
     - _SeamWidth: 0.14
     - _SideRadius: 0.25
     - _SideStrength: 0
     - _SrcBlend: 1
-    - _StitchBoost: 1.15
+    - _StitchBoost: 1.22
     - _StitchStrength: 1
     - _WaistStrength: 0
+    - _WoolRelief: 1
     m_Colors:
     - _BottomColor: {r: 0.9843137, g: 0.17647056, b: 0.33236337, a: 1}
     - _BounceColor: {r: 0.35, g: 0.45, b: 0.65, a: 1}

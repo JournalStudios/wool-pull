@@ -16,7 +16,7 @@ MonoBehaviour:
   - _feature: 0
     _level: 11
     _title: Mystery Spool
-    _body: Black spools hide their colour. It shows when the spool reaches the front.
+    _body: A cloth hides the colour. It flies off when the spool reaches the front.
     _icon: {fileID: 21300000, guid: eb179613241fb684aaec6e3e47758bde, type: 3}
   - _feature: 1
     _level: 13

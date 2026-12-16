@@ -1,36 +1,54 @@
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 
 namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
-    /// Dark "?" shroud over a mystery spool: hides its colour and count while it waits in the tray. When the spool
-    /// reaches the front of its column the shroud flies off like a cloth (rises, twists, narrows and stretches,
-    /// then vanishes). Lives on the spool root (not the spinning part); one per spool prefab.
+    /// Silver "?" cloth over a mystery spool: hides its colour and count while it waits in the tray. When the spool moves
+    /// to the front of its column the cloth is whisked off: it rises, its hem flares out and it fades away. Lives on the
+    /// spool root (not the spinning part); one per spool prefab. The cloth shape itself moves in the Mystery Cloth shader.
     /// </summary>
     public sealed class MysteryCover : MonoBehaviour
     {
+        [Header("Parts")]
+        [Tooltip("The cloth mesh.")]
+        [SerializeField] private Renderer _cloth;
+
+        [Tooltip("The '?' on top of the cloth. It leaves and fades with the cloth.")]
+        [SerializeField] private TMP_Text _mark;
+
+        [Tooltip("Opaque cloth material used while the spool waits.")]
+        [SerializeField] private Material _restMaterial;
+
+        [Tooltip("See-through version of the same cloth, used only while it flies off.")]
+        [SerializeField] private Material _flyMaterial;
+
         [Header("Fly Off")]
-        [Tooltip("Metres the cover rises (spool local up) as it flies off.")]
-        [SerializeField] private float _rise = 0.6f;
+        [Tooltip("Metres the cloth rises (spool local up) as it flies off.")]
+        [SerializeField] private float _rise = 0.42f;
 
         [Tooltip("Seconds the fly-off takes.")]
-        [SerializeField, Min(0.01f)] private float _duration = 0.42f;
+        [SerializeField, Min(0.01f)] private float _duration = 0.36f;
 
-        [Tooltip("Degrees the cover twists around the spool axis while flying off (cloth whipping away).")]
-        [SerializeField] private float _twist = 70f;
+        [Tooltip("Size of the cloth at the end of the fly-off (1 = same size). The hem flare is set on the cloth material.")]
+        [SerializeField, Min(0.01f)] private float _endScale = 1.1f;
 
-        [Tooltip("Width (X/Z scale) the cover shrinks to as it leaves - small = it gathers up like cloth.")]
-        [SerializeField, Min(0f)] private float _endWidth = 0.15f;
+        [Tooltip("How fast it turns see-through: 1 = evenly, higher = fades early and lingers as a faint veil.")]
+        [SerializeField, Range(0.5f, 4f)] private float _fadeCurve = 1.15f;
 
-        [Tooltip("Height (Y scale) the cover stretches to as it leaves.")]
-        [SerializeField, Min(0f)] private float _endHeight = 1.4f;
+        private const float Solid = 1f;
 
+        private static readonly int RevealId = Shader.PropertyToID("_Reveal");
+        private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
+
+        private MaterialPropertyBlock _block;
         private Sequence _tween;
         private Vector3 _restPosition;
-        private Quaternion _restRotation;
         private Vector3 _restScale;
         private TweenCallback _onFinished;
+        private TweenCallback _startFlying;
+        private TweenCallback<float> _fly;
         private bool _captured;
 
         /// <summary>True while the spool's colour is hidden. Runtime state.</summary>
@@ -40,7 +58,7 @@ namespace ThreadPuzzle.Gameplay
 
         private void OnDestroy() => _tween?.Kill();
 
-        /// <summary>Shows the shroud at rest (spool spawned as a mystery).</summary>
+        /// <summary>Shows the cloth at rest (spool spawned as a mystery).</summary>
         public void Cover()
         {
             ResetPose();
@@ -48,7 +66,7 @@ namespace ThreadPuzzle.Gameplay
             gameObject.SetActive(true);
         }
 
-        /// <summary>No shroud (normal spool, or a mystery that starts at the front).</summary>
+        /// <summary>No cloth (normal spool, or a mystery that starts at the front).</summary>
         public void Hide()
         {
             ResetPose();
@@ -56,7 +74,7 @@ namespace ThreadPuzzle.Gameplay
             gameObject.SetActive(false);
         }
 
-        /// <summary>Flies the shroud off after a delay; onStart fires the moment it starts lifting (show the spool then).</summary>
+        /// <summary>Whisks the cloth off after a delay; onStart fires the moment it starts lifting (show the spool then).</summary>
         public void Reveal(float delay, TweenCallback onStart)
         {
             if (!IsCovered)
@@ -66,14 +84,27 @@ namespace ThreadPuzzle.Gameplay
 
             IsCovered = false;
             _tween?.Kill();
-            Vector3 endScale = new(_restScale.x * _endWidth, _restScale.y * _endHeight, _restScale.z * _endWidth);
             _tween = DOTween.Sequence()
                 .AppendInterval(delay)
+                .AppendCallback(_startFlying)
                 .AppendCallback(onStart)
-                .Append(transform.DOLocalMove(_restPosition + (Vector3.up * _rise), _duration).SetEase(Ease.OutQuad))
-                .Join(transform.DOScale(endScale, _duration).SetEase(Ease.InQuad))
-                .Join(transform.DOLocalRotate(new Vector3(0f, _twist, 0f), _duration, RotateMode.LocalAxisAdd).SetEase(Ease.OutQuad))
+                .Append(DOVirtual.Float(0f, 1f, _duration, _fly).SetEase(Ease.Linear))
                 .OnComplete(_onFinished);
+        }
+
+        private void StartFlying() => _cloth.sharedMaterial = _flyMaterial;
+
+        private void Fly(float time)
+        {
+            float left = 1f - time;
+            float eased = 1f - (left * left);
+            transform.localPosition = _restPosition + (Vector3.up * (_rise * eased));
+            transform.localScale = _restScale * Mathf.Lerp(1f, _endScale, eased);
+            float alpha = Mathf.Pow(left, _fadeCurve);
+            _block.SetFloat(RevealId, eased);
+            _block.SetFloat(AlphaId, alpha);
+            _cloth.SetPropertyBlock(_block);
+            _mark.alpha = alpha;
         }
 
         private void Finish()
@@ -92,10 +123,12 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _captured = true;
+            _block = new MaterialPropertyBlock();
             _restPosition = transform.localPosition;
-            _restRotation = transform.localRotation;
             _restScale = transform.localScale;
             _onFinished = Finish;
+            _startFlying = StartFlying;
+            _fly = Fly;
         }
 
         private void ResetPose()
@@ -103,8 +136,11 @@ namespace ThreadPuzzle.Gameplay
             CaptureRest();
             _tween?.Kill();
             _tween = null;
-            transform.SetLocalPositionAndRotation(_restPosition, _restRotation);
+            transform.localPosition = _restPosition;
             transform.localScale = _restScale;
+            _cloth.sharedMaterial = _restMaterial;
+            _cloth.SetPropertyBlock(null);
+            _mark.alpha = Solid;
         }
     }
 }

@@ -89,9 +89,9 @@ namespace ThreadPuzzle.Gameplay
 
         /// <summary>
         /// Removes the front spool of its column and slides the rest forward. If the new front spool is a mystery,
-        /// its cover flies off once it has slid into place; onRevealed fires as it lifts.
+        /// its cloth comes off after revealDelay (0 = while it slides forward); onRevealed fires as it lifts.
         /// </summary>
-        public void TakeFront(Spool spool, float shiftDuration, Action<Spool> onRevealed)
+        public void TakeFront(Spool spool, float shiftDuration, float revealDelay, Action<Spool> onRevealed)
         {
             int columnIndex = spool.TrayColumn;
             List<Spool> column = _columns[columnIndex];
@@ -109,7 +109,7 @@ namespace ThreadPuzzle.Gameplay
             RefreshDim(column);
             if (column.Count > 0)
             {
-                column[Front].RevealMystery(shiftDuration, onRevealed);
+                column[Front].RevealMystery(revealDelay, onRevealed);
             }
         }
 

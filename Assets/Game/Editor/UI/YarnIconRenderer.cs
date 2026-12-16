@@ -212,16 +212,15 @@ namespace ThreadPuzzle.EditorTools.UI
             }
         }
 
-        /// <summary>The dark "?" spool: body in the cover material + the question mark.</summary>
+        /// <summary>The real mystery cloth with its question mark (no glint caught in the photo).</summary>
         private static void Cover(GameObject spool)
         {
-            Material dark = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/MysteryCover.mat");
-            foreach (MeshRenderer renderer in spool.GetComponentsInChildren<MeshRenderer>())
-            {
-                renderer.sharedMaterial = dark;
-            }
-
-            Show(spool, "MysteryCover/Mark");
+            spool.transform.Find("Visual").gameObject.SetActive(false);
+            Transform cover = spool.transform.Find("MysteryCover");
+            cover.gameObject.SetActive(true);
+            MaterialPropertyBlock still = new();
+            still.SetFloat("_GlintStrength", 0f);
+            cover.Find("Shroud").GetComponent<MeshRenderer>().SetPropertyBlock(still);
         }
 
         /// <summary>Metallic gold needs a sky to reflect; on the empty stage a bright matte gold photographs better.</summary>

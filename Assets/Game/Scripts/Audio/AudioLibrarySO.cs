@@ -70,7 +70,7 @@ namespace ThreadPuzzle.Audio
         [SerializeField, Tooltip("A full spool pops in its socket (plays with the ring burst).")]
         private SoundDef _spoolPop = new();
 
-        [SerializeField, Tooltip("A mystery spool's '?' cover flies off when it reaches the front of its column.")]
+        [SerializeField, Tooltip("A mystery spool's '?' cloth flies off as it moves to the front of its column.")]
         private SoundDef _mysteryReveal = new();
 
         [SerializeField, Tooltip("A power-up (+1 Slot / Undo / Shuffle) is used.")]

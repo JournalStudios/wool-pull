@@ -17,11 +17,14 @@ namespace ThreadPuzzle.Core
         [Tooltip("Seconds the spools behind a picked one take to slide forward in their column.")]
         [SerializeField, Min(0.01f)] private float _trayShiftDuration = 0.2f;
 
+        [Tooltip("Seconds after the front spool is taken until the next mystery spool's cloth flies off. 0 = at once, while it slides forward.")]
+        [SerializeField, Min(0f)] private float _mysteryRevealDelay = 0.03f;
+
         [Tooltip("Seconds a full spool (badge at 0) waits in its socket before it pops.")]
-        [SerializeField, Min(0f)] private float _spoolPopDelay = 0.3f;
+        [SerializeField, Min(0f)] private float _spoolPopDelay = 0.1f;
 
         [Tooltip("Seconds of the pop itself (quick swell, then gone). The slot frees when it ends.")]
-        [SerializeField, Min(0.01f)] private float _spoolPopDuration = 0.1f;
+        [SerializeField, Min(0.01f)] private float _spoolPopDuration = 0.2f;
 
         [Tooltip("Arc height (metres) of the jump from tray to rack slot.")]
         [SerializeField, Min(0f)] private float _spoolJumpPower = 0.6f;
@@ -128,6 +131,7 @@ namespace ThreadPuzzle.Core
         public int DefaultRackSlots => _defaultRackSlots;
         public float SpoolToSlotDuration => _spoolToSlotDuration;
         public float TrayShiftDuration => _trayShiftDuration;
+        public float MysteryRevealDelay => _mysteryRevealDelay;
         public float SpoolPopDelay => _spoolPopDelay;
         public float SpoolPopDuration => _spoolPopDuration;
         public float SpoolJumpPower => _spoolJumpPower;

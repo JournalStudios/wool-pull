@@ -15,8 +15,9 @@ MonoBehaviour:
   _defaultRackSlots: 5
   _spoolToSlotDuration: 0.35
   _trayShiftDuration: 0.2
-  _spoolPopDelay: 0.3
-  _spoolPopDuration: 0.1
+  _mysteryRevealDelay: 0.03
+  _spoolPopDelay: 0.1
+  _spoolPopDuration: 0.2
   _spoolJumpPower: 0.6
   _pullDuration: 0.1
   _visibleFacingDot: 0.05
