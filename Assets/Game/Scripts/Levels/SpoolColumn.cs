@@ -17,7 +17,7 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Mystery spool: hidden under a dark '?' cover (colour and count unknown) until it reaches the FRONT of its column, then the cover flies off. A mystery that starts at the front is shown at once.")]
         [SerializeField] private bool _mystery;
 
-        [Tooltip("Frozen spool: stuck in ice until this many cubes (any colour) have been collected, then the ice breaks. 0 = not frozen.")]
+        [Tooltip("Frozen spool: stuck in ice until this many spools (any colour) have been sent to the rack, then the ice breaks. Must not be more than the spools that can be sent without it. 0 = not frozen.")]
         [SerializeField, Min(0)] private int _frozen;
 
         [Tooltip("Chained spool: can't be tapped until a spool is taken from a column right next to it (left or right), which breaks the chain.")]

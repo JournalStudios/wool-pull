@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine;
 namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
-    /// The look of a blocked tray spool: an ice block with a count (frozen), chains wrapped around it (chained) and a
+    /// The look of a blocked tray spool: an ice spool that hides the real one, with the count on its top disc (frozen), chains wrapped around it (chained) and a
     /// padlock in front (locked). Only shows / hides and plays the break animations - the rules live in Spool / tray.
     /// </summary>
     public sealed class SpoolBlockers : MonoBehaviour
@@ -14,8 +15,23 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Ice block around the spool (shown while frozen).")]
         [SerializeField] private Transform _ice;
 
-        [Tooltip("Number on the ice: cubes still needed to melt it.")]
+        [Tooltip("Number on the ice: spools still to send to the rack until it breaks.")]
         [SerializeField] private TMP_Text _iceLabel;
+
+        [Tooltip("Renderer of the ice picture (Ice Spool material): its cracks grow as the count drops, it flashes white as it breaks.")]
+        [SerializeField] private MeshRenderer _iceRenderer;
+
+        [Tooltip("How much of the crack pattern shows just before the ice breaks (0-1).")]
+        [SerializeField, Range(0f, 1f)] private float _maxCrack = 0.9f;
+
+        [Tooltip("How white the ice flashes each time the number drops (0 = not at all, 1 = fully white).")]
+        [SerializeField, Range(0f, 1f)] private float _countFlash = 0.55f;
+
+        [Tooltip("Seconds of the white flash before the ice bursts and the spool appears.")]
+        [SerializeField, Min(0.01f)] private float _iceFlashTime = 0.09f;
+
+        [Tooltip("Scale the ice swells to during that flash (1 = none).")]
+        [SerializeField, Min(1f)] private float _iceSwell = 1.06f;
 
         [Header("Chain")]
         [Tooltip("Chains wrapped around the spool (shown while chained).")]
@@ -35,6 +51,14 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Scale punch on the ice number each time it counts down.")]
         [SerializeField, Min(0f)] private float _countPunch = 0.3f;
 
+        private static readonly int CrackId = Shader.PropertyToID("_Crack");
+        private static readonly int FlashId = Shader.PropertyToID("_Flash");
+        private const float FullFlash = 1f;
+
+        private MaterialPropertyBlock _iceLook;
+        private Action _onIceBurst;
+        private int _startCount = 1;
+        private float _crack;
         private Tween _iceTween;
         private Tween _chainTween;
         private Tween _lockTween;
@@ -57,6 +81,7 @@ namespace ThreadPuzzle.Gameplay
             Rest(_chain, _chainScale, chained);
             Rest(_lock, _lockScale, locked);
             _shownCount = -1;
+            _startCount = Mathf.Max(1, frozen);
             SetIceCount(frozen);
         }
 
@@ -69,16 +94,63 @@ namespace ThreadPuzzle.Gameplay
 
             bool counting = _shownCount > count && count > 0;
             _shownCount = count;
+            _iceLabel.enabled = count > 0; // no "0" while it breaks
             _iceLabel.SetText("{0}", count);
+            _crack = count > 0 ? _maxCrack * (1f - ((float)count / _startCount)) : FullFlash;
+            SetFlash(0f);
             if (counting)
             {
                 _labelTween?.Kill();
                 _iceLabel.transform.localScale = _labelScale;
                 _labelTween = _iceLabel.transform.DOPunchScale(_labelScale * _countPunch, _breakDuration, 6, 0.5f);
+                _iceTween?.Kill();
+                _iceTween = DOVirtual.Float(_countFlash, 0f, _breakDuration, SetFlash);
             }
         }
 
-        public void BreakIce() => _iceTween = Burst(_ice, _iceScale, _iceTween);
+        /// <summary>The ice flashes white, swells a little and is gone; onBurst fires at that moment (the spool appears, shards fly).</summary>
+        public void BreakIce(Action onBurst)
+        {
+            _onIceBurst = onBurst;
+            if (_ice == null || !_ice.gameObject.activeSelf)
+            {
+                FinishIce();
+                return;
+            }
+
+            _iceTween?.Kill();
+            _labelTween?.Kill();
+            _ice.localScale = _iceScale;
+            _iceTween = DOTween.Sequence()
+                .Append(DOVirtual.Float(0f, FullFlash, _iceFlashTime, SetFlash))
+                .Join(_ice.DOScale(_iceScale * _iceSwell, _iceFlashTime).SetEase(Ease.OutQuad))
+                .OnComplete(FinishIce);
+        }
+
+        private void FinishIce()
+        {
+            if (_ice != null)
+            {
+                _ice.gameObject.SetActive(false);
+            }
+
+            Action burst = _onIceBurst;
+            _onIceBurst = null;
+            burst?.Invoke();
+        }
+
+        private void SetFlash(float value)
+        {
+            if (_iceRenderer == null)
+            {
+                return;
+            }
+
+            _iceLook ??= new MaterialPropertyBlock();
+            _iceLook.SetFloat(CrackId, _crack);
+            _iceLook.SetFloat(FlashId, value);
+            _iceRenderer.SetPropertyBlock(_iceLook);
+        }
 
         public void BreakChain() => _chainTween = Burst(_chain, _chainScale, _chainTween);
 

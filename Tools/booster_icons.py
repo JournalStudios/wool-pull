@@ -1,11 +1,11 @@
 """The three power-up icons as real 3D renders (Blender, no external art): chunky twisted yarn, plush arrow heads, a spool
-dropping into an empty rack socket. Each icon is rendered in layers (back to front) so yarn_ui.py can outline them.
+with wings (Pick), a spool dropping into an empty rack socket (+1 Slot). Each icon is rendered in layers (back to front) so yarn_ui.py can outline them.
 
 1. "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P Tools/booster_icons.py
-   (optional: -- <out folder> <pixels> <samples> <slot,undo,shuffle>)  -> Tools/ui_source/booster_<icon>_<layer>.png
+   (optional: -- <out folder> <pixels> <samples> <pick,shuffle,slot>)  -> Tools/ui_source/booster_<icon>_<layer>.png
 2. python Tools/yarn_ui.py  -> Assets/Game/Art/UI/Yarn/yarn_icon_*.png
 
-Colours against the raspberry button: undo = sunny yellow, shuffle = cyan + warm orange, slot = lavender socket + green spool.
+Colours against the raspberry button: pick = golden spool with white wings, shuffle = cyan + warm orange, slot = lavender socket + green spool.
 """
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
@@ -15,7 +15,7 @@ args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = args[0] if len(args) > 0 else os.path.join(TOOLS, "ui_source")
 SIZE = int(args[1]) if len(args) > 1 else 640
 SAMPLES = int(args[2]) if len(args) > 2 else 128
-NAMES = args[3].split(",") if len(args) > 3 else ["slot", "undo", "shuffle"]
+NAMES = args[3].split(",") if len(args) > 3 else ["pick", "shuffle", "slot"]
 FONT = os.path.join(TOOLS, "..", "Assets", "Game", "Art", "Fonts", "LilitaOne-Regular.ttf")
 
 def srgb(h):
@@ -131,12 +131,36 @@ LIME = [("#9BE86A", "#2FA04A"), ("#C9F7A0", "#55BC62")]
 
 def mats(pairs, n): return [material(n + str(i), *p) for i, p in enumerate(pairs)]
 
-def undo(layer):
-    g = mats(GOLD, "g"); stage(4.2)
-    path = arc(0.10, 0.02, 1.20, -118, 172, 220)        # nearly a full circle running back (counter-clockwise), ends on the left
-    rope(path, 0.235, 0.215, 2.6, g, taper=0.28, taper_len=1.8)
-    end = path[-1]; d = Vector((-0.10, 0, -1)).normalized()
-    head(end + d * 1.06, -d, 1.48, 2.04, g[0], g[1])
+def bobbin(x, z0, k0, yarn, disc_m, hole, rows=3):
+    """A small spool: two glossy discs and fat two-ply yarn."""
+    def disc(r, h): return [(r-.17, -h), (r-.07, -h+.03), (r-.015, -h+.09), (r, 0), (r-.015, h-.09), (r-.07, h-.03), (r-.17, h), (r*.52, h-.015), (r*.44, h-.05), (0.02, h-.05)]
+    S = lambda prof: [(a * k0, b * k0) for a, b in prof]
+    lathe(S(disc(1.06, 0.19)), disc_m, x, z0 + 0.80 * k0); lathe(S(disc(1.06, 0.19)), disc_m, x, z0 - 0.72 * k0)
+    lathe([(0.02, 0), (0.20, 0), (0.20, 0.02), (0.02, 0.02)], hole, x, z0 + 0.945 * k0)
+    R = 0.74 * k0
+    for k in range(rows):
+        z = z0 + (0.46 - k * 0.42) * k0; tilt = 0.06 * (1 if k % 2 else -1)
+        for st, mt in ((0, yarn[0]), (math.pi, yarn[1])):
+            pts = []
+            for i in range(240):
+                a = 2*math.pi*i/240; rad = Vector((math.cos(a), math.sin(a), 0)); w = a * 8 + st
+                pts.append(Vector((x, 0, z + tilt * math.cos(a))) + rad * R + (rad * math.cos(w) + Vector((0, 0, 1)) * math.sin(w)) * 0.105 * k0)
+            curve(pts, 0.15 * k0, mt, cyclic=True)
+
+def pick(layer):
+    """Any spool, flying to the rack: a golden spool with two fluffy wings."""
+    stage(5.0, pitch=24)
+    if layer == 0: # wings: fat rounded feathers fanned out, the top one longest
+        light = material("feather", "#FFFFFF", "#8FC4F2", rough=0.35, coat=0.4); soft = material("feather2", "#E6F5FF", "#6FAEE8", rough=0.35, coat=0.4)
+        for side in (-1, 1):
+            for k, (angle, length, width) in enumerate(((66, 1.78, 0.38), (42, 1.72, 0.36), (17, 1.42, 0.33), (-9, 1.02, 0.29))):
+                a = math.radians(angle); root = Vector((side * 0.62, 0.25 - k * 0.12, 0.18 - k * 0.16)); d = Vector((side * math.cos(a), 0, math.sin(a)))
+                n = 40; pts = [root + d * length * i / n + Vector((0, 0, 1)) * 0.16 * math.sin(math.pi * i / n) for i in range(n + 1)]
+                rad = [0.42 + 0.58 * math.sin(math.pi * min(1, 0.16 + 0.70 * i / n)) for i in range(n + 1)]
+                rad[-1] *= 0.62; rad[-2] *= 0.84
+                curve(pts, width, (light, soft)[k % 2], radii=rad); ball(pts[-1], width * rad[-1], (light, soft)[k % 2])
+    else:
+        bobbin(0, -0.10, 0.90, mats(GOLD, "g"), material("disc", "#FFD93B", "#E8800F", rough=0.25, coat=0.6), material("hole", "#B9650B", "#6E3606", rough=0.6, coat=0))
 
 def shuffle(layer):
     stage(4.9)
@@ -168,19 +192,7 @@ def slot(layer):
     elif layer == 1: # a small spool dropping into it
         x = -0.54; z0 = 0.09; k0 = 0.74
         lime = mats(LIME, "l"); disc_m = material("disc", "#74D94C", "#1F8440", rough=0.25, coat=0.6); hole = material("hole", "#1F7038", "#0F4A28", rough=0.6, coat=0)
-        def disc(r, h): return [(r-.17, -h), (r-.07, -h+.03), (r-.015, -h+.09), (r, 0), (r-.015, h-.09), (r-.07, h-.03), (r-.17, h), (r*.52, h-.015), (r*.44, h-.05), (0.02, h-.05)]
-        S = lambda prof: [(a * k0, b * k0) for a, b in prof]
-        lathe(S(disc(1.06, 0.19)), disc_m, x, z0 + 0.80 * k0); lathe(S(disc(1.06, 0.19)), disc_m, x, z0 - 0.72 * k0)
-        lathe([(0.02, 0), (0.20, 0), (0.20, 0.02), (0.02, 0.02)], hole, x, z0 + 0.945 * k0)
-        R = 0.74 * k0
-        for k in range(3):
-            z = z0 + (0.46 - k * 0.42) * k0; tilt = 0.06 * (1 if k % 2 else -1)
-            for st, mt in ((0, lime[0]), (math.pi, lime[1])): # two-ply yarn
-                pts = []
-                for i in range(240):
-                    a = 2*math.pi*i/240; rad = Vector((math.cos(a), math.sin(a), 0)); w = a * 8 + st
-                    pts.append(Vector((x, 0, z + tilt * math.cos(a))) + rad * R + (rad * math.cos(w) + Vector((0, 0, 1)) * math.sin(w)) * 0.105 * k0)
-                curve(pts, 0.15 * k0, mt, cyclic=True)
+        bobbin(x, z0, k0, lime, disc_m, hole)
     else: # puffy "+1": the two signs apart, shaded toward the base
         white = material("white", "#FFFFFF", "#B9A9DC", rough=0.25, coat=0.6); nt = white.node_tree; b = nt.nodes["Principled BSDF"]
         tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); g = nt.nodes.new("ShaderNodeValToRGB") # cool shade toward the base
@@ -192,8 +204,8 @@ def slot(layer):
             o = bpy.data.objects.new("t", f); bpy.context.collection.objects.link(o); f.materials.append(white); o.rotation_euler = (math.radians(90) - p, 0, 0)
             o.location = Vector((u, 0, 0)) + up * v + front * 3
 
-LAYERS = {"undo": 1, "shuffle": 2, "slot": 3}
-RECIPES = {"undo": undo, "shuffle": shuffle, "slot": slot}
+LAYERS = {"pick": 2, "shuffle": 2, "slot": 3}
+RECIPES = {"pick": pick, "shuffle": shuffle, "slot": slot}
 for n in NAMES:
     for k in range(LAYERS[n]):
         clear(); RECIPES[n](k); bpy.context.scene.render.filepath = "%s/booster_%s_%d.png" % (OUT, n, k); bpy.ops.render.render(write_still=True)

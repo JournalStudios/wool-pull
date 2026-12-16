@@ -15,6 +15,7 @@ namespace ThreadPuzzle.EditorTools.Levels
         private const int Second = 1;
         private const int Empty = -1;
         private const int MinPlainFronts = 2;
+        private const int SecondIceExtra = 2;
 
         public static void Apply(SerializedObject level, LevelPlan plan, int[] cells, Vector3Int size)
         {
@@ -49,7 +50,7 @@ namespace ThreadPuzzle.EditorTools.Levels
                 Vector2Int at = PlaceFlag(columns, used, k == 0 ? Front : Second, "_frozen", false, false);
                 if (at.x >= 0)
                 {
-                    Entry(columns, at).FindPropertyRelative("_frozen").intValue = plan.FrozenCount;
+                    Entry(columns, at).FindPropertyRelative("_frozen").intValue = plan.FrozenCount + (k * SecondIceExtra);
                 }
             }
 

@@ -4,7 +4,7 @@ namespace ThreadPuzzle.Boosters
     public enum BoosterType
     {
         ExtraSlot,
-        Undo,
+        Pick,
         Shuffle
     }
 }

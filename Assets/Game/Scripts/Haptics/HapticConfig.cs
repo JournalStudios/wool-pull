@@ -37,7 +37,7 @@ namespace ThreadPuzzle.Haptics
         [Tooltip("A mystery spool's '?' cover flies off (it reached the front of its column).")]
         [SerializeField] private HapticKind _mysteryReveal = HapticKind.Light;
 
-        [Tooltip("A power-up (+1 Slot / Undo / Shuffle) is used.")]
+        [Tooltip("A power-up (Pick / Shuffle / +1 Slot) is used.")]
         [SerializeField] private HapticKind _boosterUse = HapticKind.Medium;
 
         [Tooltip("A full spool pops in its socket.")]

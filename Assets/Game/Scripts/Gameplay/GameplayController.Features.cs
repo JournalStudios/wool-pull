@@ -7,7 +7,7 @@ namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
     /// Special spools and cubes: taps on frozen / chained / locked spools are refused, linked pairs go to the rack
-    /// together, taking a spool snaps chains next to it, collected cubes melt ice, key cubes fly a key to a locked spool,
+    /// together, taking a spool snaps chains next to it, every spool that reaches the rack counts the ice down, key cubes fly a key to a locked spool,
     /// hidden cubes show their colour when a neighbour leaves. Also the QA tap suggestion.
     /// </summary>
     public sealed partial class GameplayController
@@ -23,6 +23,7 @@ namespace ThreadPuzzle.Gameplay
         private float _waitingTime;
         private ComponentPool<KeyFlyer> _keyPool;
         private Action<Spool> _onBlockerCleared;
+        private Action<Spool> _onIceBurst;
         private Action<KeyFlyer> _onKeyArrived;
 
         /// <summary>A spool's ice / chain / lock just broke (it can be tapped now).</summary>
@@ -46,6 +47,7 @@ namespace ThreadPuzzle.Gameplay
         private void InitFeatures()
         {
             _onBlockerCleared = OnBlockerCleared;
+            _onIceBurst = OnIceBurst;
             _onKeyArrived = OnKeyArrived;
             if (_keyFlyerPrefab != null)
             {
@@ -58,6 +60,12 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Player tapped a tray spool: refused while blocked, linked pairs go together (need 2 free slots).</summary>
         private void TryTapSpool(Spool spool)
         {
+            if (IsPicking)
+            {
+                PickSpool(spool);
+                return;
+            }
+
             if (!IsPlaying || !_tray.IsFront(spool))
             {
                 return;
@@ -71,12 +79,12 @@ namespace ThreadPuzzle.Gameplay
             }
 
             Spool partner = spool.LinkPartner;
-            TakeSpool(spool);
+            TakeSpool(spool, false);
             if (partner != null)
             {
                 spool.HideLink();
                 partner.HideLink();
-                TakeSpool(partner);
+                TakeSpool(partner, false);
                 LinkedPicked?.Invoke(spool);
             }
         }
@@ -87,24 +95,40 @@ namespace ThreadPuzzle.Gameplay
             TapRefused?.Invoke(spool);
         }
 
-        /// <summary>Sends one front spool to the first free rack slot (chains next to its column snap).</summary>
-        private void TakeSpool(Spool spool)
+        /// <summary>Sends one spool to the first free rack slot (chains next to its column snap). flying = the Pick power-up's big arc.</summary>
+        private void TakeSpool(Spool spool, bool flying)
         {
             int slot = _rack.FindFreeSlot();
             int column = spool.TrayColumn;
-            _tray.TakeFront(spool, _config.TrayShiftDuration, _config.MysteryRevealDelay, _onMysteryRevealed);
+            _tray.Take(spool, _config.TrayShiftDuration, _config.MysteryRevealDelay, _onMysteryRevealed);
             _rack.Place(slot, spool);
             spool.State = SpoolState.MovingToRack;
             spool.SetTappable(false);
             _outOfTray.Add(spool);
             _spoolsMoving++;
-            spool.MoveTo(_rack.GetSlotPosition(slot), _rackSpoolRotation, _config.SpoolJumpPower,
-                _config.SpoolToSlotDuration, () => OnSpoolArrived(spool));
+            Vector3 target = _rack.GetSlotPosition(slot);
+            if (flying)
+            {
+                spool.FlyTo(target, _rackSpoolRotation, _config.PickFlyArc, _config.PickFlyDuration, () => OnSpoolArrived(spool));
+            }
+            else
+            {
+                spool.MoveTo(target, _rackSpoolRotation, _config.SpoolJumpPower, _config.SpoolToSlotDuration, () => OnSpoolArrived(spool));
+            }
+
             SpoolPicked?.Invoke(spool);
             _tray.BreakChainsNear(column, _onBlockerCleared);
         }
 
         private void OnBlockerCleared(Spool spool) => BlockerCleared?.Invoke(spool);
+
+        private void OnIceBurst(Spool spool)
+        {
+            if (_fx != null)
+            {
+                _fx.IceBroken(spool.transform.position);
+            }
+        }
 
         private void OnCubeRevealed(YarnCube cube)
         {

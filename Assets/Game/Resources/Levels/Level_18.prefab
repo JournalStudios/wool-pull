@@ -147,14 +147,14 @@ MonoBehaviour:
     - _color: 0
       _count: 21
       _mystery: 0
-      _frozen: 12
+      _frozen: 3
       _chained: 0
       _linkRight: 0
       _locked: 0
     - _color: 0
       _count: 21
       _mystery: 0
-      _frozen: 12
+      _frozen: 5
       _chained: 0
       _linkRight: 0
       _locked: 0

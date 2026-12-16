@@ -358,6 +358,10 @@ def build():
     save(recolour(load("booster_count"), 0), "yarn_booster_count", (64, 64))
     save(load("booster_plus"), "yarn_booster_plus", (64, 64))
     bubble("yarn_toast", 468, 158, 24)
+    fade = np.zeros((120, 16, 4), np.float32)                  # soft lower edge of the pick view's dark area
+    fade[..., :3] = np.array([0.10, 0.03, 0.07])
+    fade[..., 3] = (np.linspace(1, 0, 120) ** 1.4)[:, None]
+    save(fade, "yarn_dim_edge")
     save(load("close"), "yarn_close")
     for name in ("sound", "music", "haptics", "red_line"):
         save(load(name), "yarn_" + name)
@@ -475,7 +479,7 @@ def icons():
     """Power-up icons and popup pictures (Tools/ui_source: booster_*.png from Tools/booster_icons.py, render_*.png from
     'Thread Puzzle/UI/Render Yarn Icons')."""
     save(booster_icon("slot", 3, fit_to=101, shift=(-2, -2)), "yarn_icon_slot")  # up-left: clear of the count badge
-    save(booster_icon("undo", 1), "yarn_icon_undo")
+    save(booster_icon("pick", 2), "yarn_icon_pick")
     save(booster_icon("shuffle", 2), "yarn_icon_shuffle")
 
     for name in ("mystery", "frozen", "chained", "linked", "key", "hidden"):

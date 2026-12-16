@@ -1873,6 +1873,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 447282340}
     - target: {fileID: 7483687961803322332, guid: 684cda1e8a14eb141916c09073bce4ff, type: 3}
+      propertyPath: _worldCamera
+      value: 
+      objectReference: {fileID: 330585545}
+    - target: {fileID: 7483687961803322332, guid: 684cda1e8a14eb141916c09073bce4ff, type: 3}
       propertyPath: _levelManager
       value: 
       objectReference: {fileID: 447282338}

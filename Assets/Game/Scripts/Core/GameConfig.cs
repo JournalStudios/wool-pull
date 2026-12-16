@@ -71,8 +71,18 @@ namespace ThreadPuzzle.Core
         [Tooltip("Seconds the Shuffle power-up takes (every tray spool hops to its new place).")]
         [SerializeField, Min(0.05f)] private float _shuffleDuration = 0.45f;
 
-        [Tooltip("Hop height (metres) of spools during Shuffle and when Undo sends a spool back to the tray.")]
+        [Tooltip("Hop height (metres) of spools during Shuffle.")]
         [SerializeField, Min(0f)] private float _boosterJumpPower = 0.6f;
+
+        [Header("Pick Power-up")]
+        [Tooltip("Seconds a picked spool takes to fly from the tray to the rack.")]
+        [SerializeField, Min(0.05f)] private float _pickFlyDuration = 0.55f;
+
+        [Tooltip("How far (metres) the flight swings up (Y) and toward the camera (negative Z), so the spool passes in front of the others.")]
+        [SerializeField] private Vector3 _pickFlyArc = new(0f, 0.7f, -1.4f);
+
+        [Tooltip("Metres above the front tray row where the 'Tap any spool' bubble points.")]
+        [SerializeField, Min(0f)] private float _pickHintLift = 0.42f;
 
         [Header("Feedback")]
         [Tooltip("Scale punch strength on a spool every time a cube lands in it, on top of its turning. 0.025 = 2.5 % bigger. 0 = none.")]
@@ -141,6 +151,9 @@ namespace ThreadPuzzle.Core
         public float ForcePullDelay => _forcePullDelay;
         public float ShuffleDuration => _shuffleDuration;
         public float BoosterJumpPower => _boosterJumpPower;
+        public float PickFlyDuration => _pickFlyDuration;
+        public Vector3 PickFlyArc => _pickFlyArc;
+        public float PickHintLift => _pickHintLift;
         public float FillPunch => _fillPunch;
         public float FillPunchDuration => _fillPunchDuration;
         public float DeniedShakeStrength => _deniedShakeStrength;

@@ -24,7 +24,7 @@ namespace ThreadPuzzle.EditorTools.Levels
         public bool Intro;
         public int Mystery;
         public int Frozen;
-        public int FrozenCount = 10;
+        public int FrozenCount = 3; // spools to send to the rack; the second frozen spool of a level needs 2 more
         public int Chained;
         public int Linked;
         public int Locked;
@@ -43,48 +43,48 @@ namespace ThreadPuzzle.EditorTools.Levels
     {
         public static List<LevelPlan> All() => new()
         {
-            new() { Level = 13, Flat = "Star", Frozen = 1, FrozenCount = 8, Intro = true },
-            new() { Level = 14, Flat = "Apple", Frozen = 1, FrozenCount = 12, Mystery = 1 },
-            new() { Level = 15, Flat = "Flower", Frozen = 2, FrozenCount = 10 },
-            new() { Level = 16, Flat = "Sun", Frozen = 1, FrozenCount = 15, Mystery = 2 },
-            new() { Level = 17, Shape = FigureLibrary.Shape.Cube, ShapeSize = 5, Shells = new[] { 5, 1, 3 }, Trap = true, MinSize = 5, MaxSize = 8, Frozen = 1, FrozenCount = 6 },
-            new() { Level = 18, Flat = "House", Frozen = 2, FrozenCount = 12, Mystery = 1 },
-            new() { Level = 19, Flat = "Crown", Frozen = 1, FrozenCount = 20, Mystery = 2 },
+            new() { Level = 13, Flat = "Star", Frozen = 1, FrozenCount = 3, Intro = true },
+            new() { Level = 14, Flat = "Apple", Frozen = 1, FrozenCount = 4, Mystery = 1 },
+            new() { Level = 15, Flat = "Flower", Frozen = 2, FrozenCount = 3 },
+            new() { Level = 16, Flat = "Sun", Frozen = 1, FrozenCount = 2, Mystery = 2 },
+            new() { Level = 17, Shape = FigureLibrary.Shape.Cube, ShapeSize = 5, Shells = new[] { 5, 1, 3 }, Trap = true, MinSize = 5, MaxSize = 8, Frozen = 1, FrozenCount = 3 },
+            new() { Level = 18, Flat = "House", Frozen = 2, FrozenCount = 3, Mystery = 1 },
+            new() { Level = 19, Flat = "Crown", Frozen = 1, FrozenCount = 4, Mystery = 2 },
 
             new() { Level = 20, Flat = "Balloon", Chained = 1, Intro = true },
             new() { Level = 21, Flat = "Tree", Chained = 2 },
-            new() { Level = 22, Flat = "Candy", Chained = 1, Frozen = 1, FrozenCount = 10 },
+            new() { Level = 22, Flat = "Candy", Chained = 1, Frozen = 1, FrozenCount = 3 },
             new() { Level = 23, Shape = FigureLibrary.Shape.Sphere, ShapeSize = 7, Shells = new[] { 2, 0, 4 }, Trap = true, MinSize = 6, MaxSize = 12, Chained = 1 },
             new() { Level = 24, Flat = "Diamond", Chained = 2, Mystery = 2 },
-            new() { Level = 25, Flat = "IceCream", Chained = 1, Frozen = 1, FrozenCount = 12 },
-            new() { Level = 26, Flat = "Umbrella", Chained = 2, Frozen = 1, FrozenCount = 10, Mystery = 1 },
+            new() { Level = 25, Flat = "IceCream", Chained = 1, Frozen = 1, FrozenCount = 4 },
+            new() { Level = 26, Flat = "Umbrella", Chained = 2, Frozen = 1, FrozenCount = 3, Mystery = 1 },
 
             new() { Level = 27, Flat = "Ghost", Linked = 1, Intro = true },
-            new() { Level = 28, Flat = "Car", Linked = 1, Frozen = 1, FrozenCount = 10 },
+            new() { Level = 28, Flat = "Car", Linked = 1, Frozen = 1, FrozenCount = 4 },
             new() { Level = 29, Shape = FigureLibrary.Shape.Pyramid, ShapeSize = 7, Shells = new[] { 6, 8, 0 }, Trap = true, MinSize = 5, MaxSize = 7, Linked = 1 },
             new() { Level = 30, Flat = "Butterfly", Linked = 2, Columns = 5 },
             new() { Level = 31, Flat = "Penguin", Linked = 1, Chained = 1, Columns = 5 },
             new() { Level = 32, Flat = "Sailboat", Linked = 1, Mystery = 2, Columns = 5 },
-            new() { Level = 33, Flat = "Leaf", Linked = 1, Frozen = 1, FrozenCount = 8, Chained = 1, Columns = 5 },
+            new() { Level = 33, Flat = "Leaf", Linked = 1, Frozen = 1, FrozenCount = 3, Chained = 1, Columns = 5 },
 
             new() { Level = 34, Flat = "Cherry", Locked = 1, Intro = true },
             new() { Level = 35, Shape = FigureLibrary.Shape.Cylinder, ShapeSize = 7, Shells = new[] { 1, 2, 3 }, Stripe = 9, Trap = true, TrapRack = 5, TrapDepth = 3, MinSize = 6, MaxSize = 12, Locked = 1 },
-            new() { Level = 36, Flat = "Cactus", Locked = 1, Frozen = 1, FrozenCount = 10, Columns = 5 },
+            new() { Level = 36, Flat = "Cactus", Locked = 1, Frozen = 1, FrozenCount = 2, Columns = 5 },
             new() { Level = 37, Flat = "Snowman", Locked = 2, Mystery = 1, Columns = 5 },
             new() { Level = 38, Flat = "Robot", Locked = 1, Linked = 1, Columns = 5 },
             new() { Level = 39, Flat = "Frog", Locked = 1, Chained = 1, Columns = 5 },
-            new() { Level = 40, Shape = FigureLibrary.Shape.Cube, ShapeSize = 6, Shells = new[] { 3, 5, 4 }, Stripe = 2, Trap = true, MinSize = 6, MaxSize = 10, Locked = 1, Frozen = 1, FrozenCount = 8 },
+            new() { Level = 40, Shape = FigureLibrary.Shape.Cube, ShapeSize = 6, Shells = new[] { 3, 5, 4 }, Stripe = 2, Trap = true, MinSize = 6, MaxSize = 10, Locked = 1, Frozen = 1, FrozenCount = 3 },
 
             new() { Level = 41, Existing = "Figure_Heart", Recolour = new[,] { { 0, 4 }, { 6, 1 } }, Hidden = 3, Intro = true },
-            new() { Level = 42, Flat = "Tulip", Hidden = 2, Frozen = 1, FrozenCount = 8 },
+            new() { Level = 42, Flat = "Tulip", Hidden = 2, Frozen = 1, FrozenCount = 2 },
             new() { Level = 43, Existing = "Figure_Strawberry", Recolour = new[,] { { 0, 5 }, { 3, 4 } }, Hidden = 3, Locked = 1, Columns = 5 },
             new() { Level = 44, Existing = "Figure_Cat", Recolour = new[,] { { 5, 1 }, { 7, 6 } }, Hidden = 3, Linked = 1, Columns = 5 },
             new() { Level = 45, Existing = "Figure_Fish", Recolour = new[,] { { 5, 3 }, { 1, 4 } }, Hidden = 3, Chained = 1, Columns = 5 },
-            new() { Level = 46, Shape = FigureLibrary.Shape.Cube, ShapeSize = 7, Shells = new[] { 0, 2, 1, 9 }, Trap = true, MinSize = 6, MaxSize = 12, Hidden = 3, Frozen = 1, FrozenCount = 10 },
+            new() { Level = 46, Shape = FigureLibrary.Shape.Cube, ShapeSize = 7, Shells = new[] { 0, 2, 1, 9 }, Trap = true, MinSize = 6, MaxSize = 12, Hidden = 3, Frozen = 1, FrozenCount = 4 },
             new() { Level = 47, Existing = "Figure_Rocket", Recolour = new[,] { { 0, 6 }, { 1, 3 } }, Hidden = 3, Mystery = 2, Locked = 1, Columns = 5 },
-            new() { Level = 48, Existing = "Figure_Mushroom", Recolour = new[,] { { 0, 1 }, { 9, 2 } }, Frozen = 1, FrozenCount = 10, Chained = 1, Linked = 1, Mystery = 1, Columns = 5 },
+            new() { Level = 48, Existing = "Figure_Mushroom", Recolour = new[,] { { 0, 1 }, { 9, 2 } }, Frozen = 1, FrozenCount = 5, Chained = 1, Linked = 1, Mystery = 1, Columns = 5 },
             new() { Level = 49, Existing = "Figure_Watermelon", Recolour = new[,] { { 0, 6 }, { 3, 5 } }, Hidden = 3, Linked = 1, Locked = 1, Columns = 5 },
-            new() { Level = 50, Shape = FigureLibrary.Shape.Sphere, ShapeSize = 8, Shells = new[] { 4, 6, 2, 3 }, Trap = true, MinSize = 6, MaxSize = 12, Hidden = 3, Frozen = 1, FrozenCount = 10, Chained = 1, Mystery = 1, Columns = 5 },
+            new() { Level = 50, Shape = FigureLibrary.Shape.Sphere, ShapeSize = 8, Shells = new[] { 4, 6, 2, 3 }, Trap = true, MinSize = 6, MaxSize = 12, Hidden = 3, Frozen = 1, FrozenCount = 3, Chained = 1, Mystery = 1, Columns = 5 },
         };
     }
 }

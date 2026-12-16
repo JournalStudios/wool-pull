@@ -57,7 +57,12 @@ namespace ThreadPuzzle.EditorTools.UI
                 Cover(Spool("Red", new Vector3(-0.3f, 0f, 0f), false));
                 Cover(Spool("Red", new Vector3(0.3f, 0f, 0f), false));
             });
-            Picture("render_frozen", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Orange", Vector3.zero, true), "Blockers/Ice"));
+            Picture("render_frozen", PictureWidth, PictureHeight, 0.40f, () =>
+            {
+                GameObject frozen = Spool("Orange", Vector3.zero, false);
+                frozen.transform.Find("Visual").gameObject.SetActive(false); // the ice hides the whole spool
+                Show(frozen, "Blockers/Ice");
+            });
             Picture("render_chained", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Yellow", Vector3.zero, false), "Blockers/Chain"));
             Picture("render_linked", PictureWidth, PictureHeight, 0.40f, () =>
             {

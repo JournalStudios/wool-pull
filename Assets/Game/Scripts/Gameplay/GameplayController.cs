@@ -177,12 +177,14 @@ namespace ThreadPuzzle.Gameplay
             LayoutSlotFrames();
             _tray.Build(level, _palette, _spoolRoot);
             _validator.WarnIfCountsMismatch(level, _palette);
+            _validator.WarnIfIceTooThick(level);
             IsPlaying = _figure.Remaining > 0;
         }
 
         /// <summary>Returns everything to the pools. Call BEFORE destroying the level object.</summary>
         public void EndLevel()
         {
+            AbortPick();
             IsPlaying = false;
             for (int i = _activeThreads.Count - 1; i >= 0; i--)
             {
@@ -294,6 +296,7 @@ namespace ThreadPuzzle.Gameplay
             _spoolsMoving--;
             spool.State = SpoolState.InRack;
             SpoolLanded?.Invoke(spool);
+            _tray.ThawAll(_onBlockerCleared, _onIceBurst); // ice counts the spools sent to the rack
             AssignPulls();
             Evaluate();
         }
@@ -415,7 +418,6 @@ namespace ThreadPuzzle.Gameplay
             _pullsInFlight--;
             spool.AddFilled(_config.FillPunch, _config.FillPunchDuration);
             CubeUnravelled?.Invoke(spool);
-            _tray.ThawAll(_onBlockerCleared);
             if (spool.IsComplete)
             {
                 DetachThread(spool);
@@ -514,6 +516,7 @@ namespace ThreadPuzzle.Gameplay
 
         private void Fail()
         {
+            AbortPick();
             IsPlaying = false;
             _hasFailed = true;
             LevelFailed?.Invoke();
@@ -527,6 +530,7 @@ namespace ThreadPuzzle.Gameplay
                 return;
             }
 
+            AbortPick();
             IsPlaying = false;
             LevelCompleted?.Invoke();
         }

@@ -22,7 +22,7 @@ namespace ThreadPuzzle.EditorTools.UI
         private const float BoosterStep = 196f;
         private static readonly Color Ink = new(0.36f, 0.10f, 0.23f);
         private static readonly Color Dim = new(0.10f, 0.03f, 0.07f, 0.8f);
-        private static readonly string[] BoosterIcons = { "icon_slot", "icon_undo", "icon_shuffle" };
+        private static readonly string[] BoosterIcons = { "icon_pick", "icon_shuffle", "icon_slot" };
         private static readonly string[] FeaturePictures = { "feat_mystery", "feat_frozen", "feat_chained", "feat_linked", "feat_key", "feat_hidden" };
 
         private static TMP_FontAsset _font;

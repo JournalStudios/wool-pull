@@ -88,44 +88,31 @@ namespace ThreadPuzzle.Gameplay
         }
 
         /// <summary>
-        /// Removes the front spool of its column and slides the rest forward. If the new front spool is a mystery,
+        /// Removes a spool from its column (the front one, or any with the Pick power-up) and slides the ones behind it
+        /// forward. A covered mystery loses its cloth as it leaves. If the column's front is now a covered mystery,
         /// its cloth comes off after revealDelay (0 = while it slides forward); onRevealed fires as it lifts.
         /// </summary>
-        public void TakeFront(Spool spool, float shiftDuration, float revealDelay, Action<Spool> onRevealed)
+        public void Take(Spool spool, float shiftDuration, float revealDelay, Action<Spool> onRevealed)
         {
             int columnIndex = spool.TrayColumn;
             List<Spool> column = _columns[columnIndex];
-            column.RemoveAt(Front);
-            spool.HomeColumn = columnIndex;
+            int row = column.IndexOf(spool);
+            column.RemoveAt(row);
+            spool.RevealMystery(0f, onRevealed);
             spool.TrayColumn = -1;
             spool.SetDimmed(false);
             Remaining--;
 
-            for (int r = 0; r < column.Count; r++)
+            for (int r = row; r < column.Count; r++)
             {
                 column[r].MoveTo(GetPosition(columnIndex, r), _spoolRotation, 0f, shiftDuration, null);
             }
 
             RefreshDim(column);
-            if (column.Count > 0)
+            if (row == Front && column.Count > 0)
             {
                 column[Front].RevealMystery(revealDelay, onRevealed);
             }
-        }
-
-        /// <summary>Undo: puts a spool back at the FRONT of its column (it jumps in, the rest slide one row back).</summary>
-        public void PutBackFront(Spool spool, int columnIndex, float jumpPower, float duration)
-        {
-            List<Spool> column = _columns[columnIndex];
-            column.Insert(Front, spool);
-            spool.TrayColumn = columnIndex;
-            Remaining++;
-            for (int r = 0; r < column.Count; r++)
-            {
-                column[r].MoveTo(GetPosition(columnIndex, r), _spoolRotation, r == Front ? jumpPower : 0f, duration, null);
-            }
-
-            RefreshDim(column);
         }
 
         /// <summary>
@@ -184,6 +171,31 @@ namespace ThreadPuzzle.Gameplay
 
             return true;
         }
+
+        /// <summary>The Pick power-up can lift it: not frozen, chained, locked or tied to another spool.</summary>
+        public static bool IsPickable(Spool spool) => !spool.IsBlocked && spool.LinkPartner == null;
+
+        /// <summary>Pick choice on / off: every spool that can be picked turns bright and breathes. True when there is at least one.</summary>
+        public bool SetPickable(bool choosing)
+        {
+            bool any = false;
+            for (int c = 0; c < _columnCount; c++)
+            {
+                List<Spool> column = _columns[c];
+                for (int r = 0; r < column.Count; r++)
+                {
+                    bool pickable = choosing && IsPickable(column[r]);
+                    any |= pickable;
+                    column[r].SetBreathing(pickable);
+                    column[r].SetDimmed(choosing ? !pickable : r != Front);
+                }
+            }
+
+            return any;
+        }
+
+        /// <summary>World point this far above the middle of the front row.</summary>
+        public Vector3 TopPoint(float lift) => _anchor != null ? _anchor.TransformPoint(new Vector3(0f, lift, 0f)) : Vector3.zero;
 
         /// <summary>Only the front spool of a column is bright; the ones waiting behind it are faded.</summary>
         private static void RefreshDim(List<Spool> column)

@@ -37,7 +37,7 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Silver '?' cloth shown over mystery spools until they reach the front of their column (child of the spool root). Empty = this spool can't be a mystery.")]
         [SerializeField] private MysteryCover _mysteryCover;
 
-        [Tooltip("Scale punch on the spool the moment its mystery cover flies off (the reveal pop).")]
+        [Tooltip("Scale punch on the spool the moment its mystery cover flies off or its ice breaks (the reveal pop).")]
         [SerializeField, Min(0f)] private float _revealPunch = 0.15f;
 
         [Tooltip("Seconds the reveal punch lasts.")]
@@ -53,6 +53,16 @@ namespace ThreadPuzzle.Gameplay
         [Header("Badge")]
         [Tooltip("Count label lying on the top disc. Child of the spool root (not the spinning part), so it tilts with the spool but never spins. Move / rotate / resize it in the Spool prefab.")]
         [SerializeField] private TMP_Text _countText;
+
+        [Header("Pick choice")]
+        [Tooltip("How much the spool grows and shrinks while the Pick power-up waits for a tap (0.06 = 6 %).")]
+        [SerializeField, Range(0f, 0.3f)] private float _breathe = 0.07f;
+
+        [Tooltip("Seconds of one grow (and one shrink).")]
+        [SerializeField, Min(0.05f)] private float _breathePeriod = 0.42f;
+
+        [Tooltip("Scale of the spool at the top of its Pick flight (it comes closer to the player).")]
+        [SerializeField, Min(1f)] private float _flyScale = 1.2f;
 
         [Header("Pop")]
         [Tooltip("Scale multiplier of the quick swell right before a full spool disappears.")]
@@ -72,6 +82,7 @@ namespace ThreadPuzzle.Gameplay
         [SerializeField, Range(0f, 1f)] private float _dimTextAlpha = 0.55f;
 
         private const float Opaque = 1f;
+        private const float Half = 0.5f;
 
         private Material _plasticMaterial;
         private Material _plasticFadeMaterial;
@@ -82,6 +93,9 @@ namespace ThreadPuzzle.Gameplay
         private bool _isDimmed;
         private ThreadLine _thread;
         private TweenCallback _onRevealStart;
+        private Action _onIceBurst;
+        private Action<Spool> _onThawed;
+        private bool _inIce;
         private Action<Spool> _onRevealed;
 
         public int ColorIndex { get; private set; }
@@ -98,9 +112,6 @@ namespace ThreadPuzzle.Gameplay
         public SpoolState State { get; set; }
         public int TrayColumn { get; set; }
         public int RackSlot { get; set; }
-
-        /// <summary>Tray column the spool was picked from (Undo puts it back there). Runtime state.</summary>
-        public int HomeColumn { get; set; } = -1;
 
         /// <summary>The spool's single thread while it is pulling. Runtime state.</summary>
         public ThreadLine Thread
@@ -123,7 +134,7 @@ namespace ThreadPuzzle.Gameplay
         public bool IsComplete => Filled >= Capacity;
         public int Remaining => Capacity - Filled;
 
-        /// <summary>Cubes still to be collected before the ice breaks (0 = not frozen). Runtime state.</summary>
+        /// <summary>Spools still to be sent to the rack before the ice breaks (0 = not frozen). Runtime state.</summary>
         public int FrozenLeft { get; private set; }
 
         /// <summary>Chained until a spool is taken from a column next to it. Runtime state.</summary>
@@ -148,6 +159,7 @@ namespace ThreadPuzzle.Gameplay
         {
             _baseScale = transform.localScale;
             _onRevealStart = ShowRevealed;
+            _onIceBurst = HandleIceBurst;
         }
 
         private void OnDestroy() => KillTweens();
@@ -174,6 +186,7 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Under the "?" cover the coloured body is switched off, so its see-through plastic can never leak the colour.</summary>
         private void SetBodyVisible(bool value)
         {
+            value &= !_inIce; // inside the ice nothing of the spool shows: no colour, no count
             for (int i = 0; i < _colorRenderers.Length; i++)
             {
                 _colorRenderers[i].enabled = value;
@@ -260,14 +273,16 @@ namespace ThreadPuzzle.Gameplay
             FrozenLeft = Mathf.Max(0, frozen);
             IsChained = chained;
             IsLocked = locked;
+            _inIce = FrozenLeft > 0 && _blockers != null;
+            SetBodyVisible(!IsMystery);
             if (_blockers != null)
             {
                 _blockers.Show(FrozenLeft, chained, locked);
             }
         }
 
-        /// <summary>One cube was collected somewhere: the ice counts down. Returns true the moment it breaks.</summary>
-        public bool Thaw()
+        /// <summary>A spool reached the rack: the ice counts down. Returns true the moment it breaks; onThawed fires a blink later, when the ice bursts and the spool appears.</summary>
+        public bool Thaw(Action<Spool> onThawed)
         {
             if (FrozenLeft <= 0)
             {
@@ -280,11 +295,22 @@ namespace ThreadPuzzle.Gameplay
                 _blockers.SetIceCount(FrozenLeft);
                 if (FrozenLeft == 0)
                 {
-                    _blockers.BreakIce();
+                    _onThawed = onThawed;
+                    _blockers.BreakIce(_onIceBurst);
                 }
             }
 
             return FrozenLeft == 0;
+        }
+
+        private void HandleIceBurst()
+        {
+            _inIce = false;
+            SetBodyVisible(!IsMystery);
+            PlayPunch(_revealPunch, _revealPunchDuration);
+            Action<Spool> thawed = _onThawed;
+            _onThawed = null;
+            thawed?.Invoke(this);
         }
 
         /// <summary>A neighbouring column gave up a spool: the chain snaps. Returns true if it was chained.</summary>
@@ -383,6 +409,31 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
+        /// <summary>Pick flight: swings up and toward the camera over the other spools, then drops into its socket.</summary>
+        public void FlyTo(Vector3 position, Quaternion rotation, Vector3 arc, float duration, TweenCallback onDone)
+        {
+            ResetFeedback();
+            _moveTween?.Kill();
+            transform.rotation = rotation;
+            Vector3 top = Vector3.Lerp(transform.position, position, Half) + arc;
+            _moveTween = DOTween.Sequence()
+                .Append(transform.DOPath(new[] { top, position }, duration, PathType.CatmullRom).SetEase(Ease.InOutSine))
+                .Insert(0f, transform.DOScale(_baseScale * _flyScale, duration * Half).SetEase(Ease.OutQuad))
+                .Insert(duration * Half, transform.DOScale(_baseScale, duration * Half).SetEase(Ease.InQuad))
+                .OnComplete(onDone);
+        }
+
+        /// <summary>Pick choice: a soft grow / shrink that says "tap me" (works while the game is paused).</summary>
+        public void SetBreathing(bool on)
+        {
+            ResetFeedback();
+            if (on)
+            {
+                _feedbackTween = transform.DOScale(_baseScale * (1f + _breathe), _breathePeriod)
+                    .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
+            }
+        }
+
         /// <summary>
         /// Full spool: rests for a moment, swells a little, then lifts out of its socket and shrinks to nothing. onBurst
         /// fires while it is still shrinking (dots + sound come out of it), onDone when it is gone (the slot frees).
@@ -414,7 +465,7 @@ namespace ThreadPuzzle.Gameplay
             Vector3 basePosition = transform.position;
             ResetFeedback();
             transform.position = basePosition;
-            _feedbackTween = transform.DOShakePosition(duration, strength, 20, 0f)
+            _feedbackTween = transform.DOShakePosition(duration, strength, 20, 0f).SetUpdate(true)
                 .OnKill(() => transform.position = basePosition);
         }
 

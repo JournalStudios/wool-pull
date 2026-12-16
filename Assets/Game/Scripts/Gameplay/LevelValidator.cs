@@ -24,6 +24,30 @@ namespace ThreadPuzzle.Gameplay
             return true;
         }
 
+        /// <summary>Logs a frozen spool whose number is higher than all the spools that can be sent without it (its ice could never break).</summary>
+        public void WarnIfIceTooThick(LevelHandler level)
+        {
+            int total = 0;
+            for (int c = 0; c < level.ColumnCount; c++)
+            {
+                total += level.GetColumn(c).Count;
+            }
+
+            for (int c = 0; c < level.ColumnCount; c++)
+            {
+                SpoolColumn column = level.GetColumn(c);
+                for (int r = 0; r < column.Count; r++)
+                {
+                    int canBeSent = total - (column.Count - r);
+                    if (column.Get(r).Frozen > canBeSent)
+                    {
+                        Debug.LogWarning($"[Gameplay] {level.name}: the frozen spool in column {c} row {r} needs {column.Get(r).Frozen} spools "
+                            + $"but only {canBeSent} can be sent without it. Lower its Frozen number.");
+                    }
+                }
+            }
+        }
+
         /// <summary>Logs every colour whose spool counts don't add up to its cube count (the level would get stuck).</summary>
         public void WarnIfCountsMismatch(LevelHandler level, YarnPalette palette)
         {

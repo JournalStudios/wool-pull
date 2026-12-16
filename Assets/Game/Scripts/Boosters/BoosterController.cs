@@ -23,6 +23,16 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Bubble that says when a locked power-up unlocks. Empty = no message.")]
         [SerializeField] private BoosterToast _toast;
 
+        [Header("Pick")]
+        [Tooltip("'Tap any spool' view of the Pick power-up.")]
+        [SerializeField] private PickOverlay _pickOverlay;
+
+        [Tooltip("The bottom bar: hidden while the player picks, so the spools behind it can be tapped.")]
+        [SerializeField] private GameObject _bar;
+
+        [Tooltip("Camera that renders the level (places the pick view right above the tray).")]
+        [SerializeField] private Camera _worldCamera;
+
         [Header("Wiring")]
         [Tooltip("Gameplay that performs the power-ups.")]
         [SerializeField] private GameplayController _gameplay;
@@ -30,10 +40,14 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Level manager (current level decides what is unlocked).")]
         [SerializeField] private LevelManager _levelManager;
 
+        private const float Paused = 0f;
+
         private readonly BoosterInventory _inventory = new();
         private Tween _busyTween;
         private TweenCallback _endBusy;
         private bool _busy;
+        private BoosterDef _pickDef;
+        private float _timeScaleBefore = 1f;
         private int _level;
 
         private void Awake()
@@ -72,6 +86,18 @@ namespace ThreadPuzzle.Boosters
                 _level = _levelManager.CurrentLevel;
             }
 
+            if (_gameplay != null)
+            {
+                _gameplay.SpoolPickedByBooster += HandlePicked;
+                _gameplay.PickRefused += HandlePickRefused;
+                _gameplay.PickAborted += ClosePick;
+            }
+
+            if (_pickOverlay != null)
+            {
+                _pickOverlay.CloseClicked += CancelPick;
+            }
+
             Refresh();
         }
 
@@ -89,6 +115,20 @@ namespace ThreadPuzzle.Boosters
             {
                 _levelManager.LevelLoaded -= HandleLevelLoaded;
             }
+
+            if (_gameplay != null)
+            {
+                _gameplay.SpoolPickedByBooster -= HandlePicked;
+                _gameplay.PickRefused -= HandlePickRefused;
+                _gameplay.PickAborted -= ClosePick;
+            }
+
+            if (_pickOverlay != null)
+            {
+                _pickOverlay.CloseClicked -= CancelPick;
+            }
+
+            CancelPick();
         }
 
         private void OnDestroy() => _busyTween?.Kill();
@@ -145,6 +185,12 @@ namespace ThreadPuzzle.Boosters
                 return;
             }
 
+            if (def.Type == BoosterType.Pick)
+            {
+                StartPick(view, def);
+                return;
+            }
+
             float busySeconds = _gameplay.TryUseBooster(def.Type);
             if (busySeconds < 0f)
             {
@@ -152,11 +198,87 @@ namespace ThreadPuzzle.Boosters
                 return;
             }
 
+            Spend(def, busySeconds);
+        }
+
+        private void Spend(BoosterDef def, float busySeconds)
+        {
             _inventory.Consume(def);
             _busy = true;
             Refresh();
             _busyTween?.Kill();
             _busyTween = DOVirtual.DelayedCall(busySeconds, _endBusy);
+        }
+
+        /// <summary>Pick: the game pauses and the player taps any spool. It is spent only when a spool really flies.</summary>
+        private void StartPick(BoosterButtonView view, BoosterDef def)
+        {
+            if (_pickOverlay == null || _worldCamera == null || !_gameplay.BeginPick())
+            {
+                view.PlayRefused();
+                if (_toast != null && _gameplay.IsPlaying && _gameplay.IsRackFull)
+                {
+                    _toast.ShowRackFull(def, (RectTransform)view.transform);
+                }
+
+                return;
+            }
+
+            _pickDef = def;
+            _timeScaleBefore = Time.timeScale;
+            Time.timeScale = Paused;
+            if (_bar != null)
+            {
+                _bar.SetActive(false);
+            }
+
+            _pickOverlay.Show(def, _worldCamera, _gameplay.TrayTop);
+        }
+
+        private void CancelPick()
+        {
+            if (_pickDef == null)
+            {
+                return;
+            }
+
+            _gameplay.CancelPick();
+            ClosePick();
+        }
+
+        private void HandlePicked(Spool spool)
+        {
+            BoosterDef def = _pickDef;
+            ClosePick();
+            if (def != null)
+            {
+                Spend(def, _gameplay.PickBusySeconds);
+            }
+        }
+
+        private void HandlePickRefused(PickRefusal reason)
+        {
+            if (_pickOverlay != null)
+            {
+                _pickOverlay.ShowRefused(reason);
+            }
+        }
+
+        /// <summary>Puts the game and the bar back as they were.</summary>
+        private void ClosePick()
+        {
+            if (_pickDef == null)
+            {
+                return;
+            }
+
+            _pickDef = null;
+            Time.timeScale = _timeScaleBefore;
+            _pickOverlay.Hide();
+            if (_bar != null)
+            {
+                _bar.SetActive(true);
+            }
         }
 
         private void EndBusy()

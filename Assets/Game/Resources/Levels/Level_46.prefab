@@ -253,7 +253,7 @@ MonoBehaviour:
     - _color: 0
       _count: 11
       _mystery: 0
-      _frozen: 10
+      _frozen: 4
       _chained: 0
       _linkRight: 0
       _locked: 0

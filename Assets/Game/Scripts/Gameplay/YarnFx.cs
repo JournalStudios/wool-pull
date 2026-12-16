@@ -4,7 +4,7 @@ namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
     /// Shared, pooled world-space effects (Emit only, no new systems): curly yarn fluff where cubes unravel, a puff of
-    /// yarn dots where a full spool disappears, and sparkles when a mystery cloth comes off. Many simultaneous effects =
+    /// yarn dots where a full spool disappears, sparkles when a mystery cloth comes off and ice shards when a frozen spool breaks free. Many simultaneous effects =
     /// one update + one draw per system.
     /// </summary>
     public sealed class YarnFx : MonoBehaviour
@@ -17,6 +17,18 @@ namespace ThreadPuzzle.Gameplay
 
         [Tooltip("Sparkles of the mystery reveal (additive, Play On Awake OFF, emission 0, world space).")]
         [SerializeField] private ParticleSystem _sparkle;
+
+        [Tooltip("Ice shards of a breaking ice block (Play On Awake OFF, emission 0, world space).")]
+        [SerializeField] private ParticleSystem _iceShards;
+
+        [Tooltip("Shards when an ice block breaks.")]
+        [SerializeField, Min(0)] private int _iceBurst = 26;
+
+        [Tooltip("Size of the cold flash behind the shards (metres). 0 = no flash.")]
+        [SerializeField, Min(0f)] private float _iceFlashSize = 0.9f;
+
+        [Tooltip("Colour of the cold flash.")]
+        [SerializeField] private Color _iceFlashColor = new(0.55f, 0.85f, 1f);
 
         [Tooltip("Fluff curls per unravelled cube.")]
         [SerializeField, Min(0)] private int _cubeBurst = 3;
@@ -48,6 +60,7 @@ namespace ThreadPuzzle.Gameplay
         private ParticleSystem.EmitParams _emit;
         private ParticleSystem.EmitParams _plain;
         private ParticleSystem.EmitParams _flash;
+        private ParticleSystem.EmitParams _coldFlash;
 
         private void Awake()
         {
@@ -58,6 +71,10 @@ namespace ThreadPuzzle.Gameplay
             _flash = new ParticleSystem.EmitParams
             {
                 startSize = _flashSize, startLifetime = _flashTime, startColor = _flashColor, velocity = Vector3.zero
+            };
+            _coldFlash = new ParticleSystem.EmitParams
+            {
+                startSize = _iceFlashSize, startLifetime = _flashTime, startColor = _iceFlashColor, velocity = Vector3.zero
             };
         }
 
@@ -79,6 +96,23 @@ namespace ThreadPuzzle.Gameplay
             {
                 _flash.position = position;
                 _sparkle.Emit(_flash, One);
+            }
+        }
+
+        public void IceBroken(Vector3 position)
+        {
+            if (_iceShards == null)
+            {
+                return;
+            }
+
+            position = InFront(position);
+            _plain.position = position;
+            _iceShards.Emit(_plain, _iceBurst);
+            if (_sparkle != null && _iceFlashSize > 0f)
+            {
+                _coldFlash.position = position;
+                _sparkle.Emit(_coldFlash, One);
             }
         }
 

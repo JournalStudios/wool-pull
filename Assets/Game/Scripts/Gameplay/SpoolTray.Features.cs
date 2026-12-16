@@ -5,7 +5,7 @@ using ThreadPuzzle.Levels;
 namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
-    /// Tray rules for special spools: frozen (melts as cubes are collected), chained (freed when a neighbouring
+    /// Tray rules for special spools: frozen (its ice breaks after N spools were sent to the rack), chained (freed when a neighbouring
     /// column gives up a spool), linked pairs (go to the rack together) and locked (opened by key cubes).
     /// </summary>
     public sealed partial class SpoolTray
@@ -37,15 +37,15 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Shuffle leaves special spools (frozen / chained / locked / linked) where they are.</summary>
         private static bool IsShuffleFree(Spool spool) => !spool.IsBlocked && spool.LinkPartner == null;
 
-        /// <summary>A cube was collected: every frozen tray spool counts down; onCleared fires for each one whose ice breaks.</summary>
-        public void ThawAll(Action<Spool> onCleared)
+        /// <summary>A spool reached the rack: every frozen tray spool counts down; onCleared fires for each one whose ice breaks, onBurst a blink later when it bursts.</summary>
+        public void ThawAll(Action<Spool> onCleared, Action<Spool> onBurst)
         {
             for (int c = 0; c < _columnCount; c++)
             {
                 List<Spool> column = _columns[c];
                 for (int r = 0; r < column.Count; r++)
                 {
-                    if (column[r].Thaw())
+                    if (column[r].Thaw(onBurst))
                     {
                         onCleared?.Invoke(column[r]);
                     }

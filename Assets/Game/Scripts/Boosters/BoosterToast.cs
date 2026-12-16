@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace ThreadPuzzle.Boosters
 {
     /// <summary>
-    /// Small bubble above a locked power-up button: its icon, name and the level that unlocks it. One bubble for all
+    /// Small bubble above a power-up button: its icon, name and why it can't be used (unlock level, rack full). One bubble for all
     /// buttons: it moves to the tapped one, stays a moment and fades by itself. Never blocks taps.
     /// </summary>
     public sealed class BoosterToast : MonoBehaviour
@@ -30,6 +30,9 @@ namespace ThreadPuzzle.Boosters
         [Header("Text")]
         [Tooltip("Message under the name. {0} = the unlock level.")]
         [SerializeField] private string _unlockFormat = "Unlocks at Level {0}";
+
+        [Tooltip("Message when a picked spool would have no free place on the rack.")]
+        [SerializeField] private string _rackFullText = "The rack is full!";
 
         [Header("Motion")]
         [Tooltip("Seconds the bubble takes to pop in.")]
@@ -68,10 +71,26 @@ namespace ThreadPuzzle.Boosters
                 return;
             }
 
+            _infoText.SetText(_unlockFormat, def.UnlockLevel);
+            Pop(def, button);
+        }
+
+        /// <summary>The power-up can't be used now because the rack has no free place.</summary>
+        public void ShowRackFull(BoosterDef def, RectTransform button)
+        {
+            if (def == null || button == null)
+            {
+                return;
+            }
+
+            _infoText.text = _rackFullText;
+            Pop(def, button);
+        }
+
+        private void Pop(BoosterDef def, RectTransform button)
+        {
             _icon.sprite = def.Icon;
             _nameText.text = def.DisplayName;
-            _infoText.SetText(_unlockFormat, def.UnlockLevel);
-
             Vector2 place = _bubble.anchoredPosition;
             place.x = button.anchoredPosition.x;
             _bubble.anchoredPosition = place;

@@ -142,7 +142,7 @@ namespace ThreadPuzzle.EditorTools.UI
             SerializedObject so = new(catalog);
             SerializedProperty list = so.FindProperty("_boosters");
             AddBooster(list, BoosterType.ExtraSlot, "+1 Slot", "ui_icon_slot", 3);
-            AddBooster(list, BoosterType.Undo, "Undo", "ui_icon_undo", 5);
+            AddBooster(list, BoosterType.Pick, "Pick", "ui_icon_undo", 3);
             AddBooster(list, BoosterType.Shuffle, "Shuffle", "ui_icon_shuffle", 8);
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
