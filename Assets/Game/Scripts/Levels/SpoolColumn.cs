@@ -17,15 +17,35 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Mystery spool: hidden under a dark '?' cover (colour and count unknown) until it reaches the FRONT of its column, then the cover flies off. A mystery that starts at the front is shown at once.")]
         [SerializeField] private bool _mystery;
 
+        [Tooltip("Frozen spool: stuck in ice until this many cubes (any colour) have been collected, then the ice breaks. 0 = not frozen.")]
+        [SerializeField, Min(0)] private int _frozen;
+
+        [Tooltip("Chained spool: can't be tapped until a spool is taken from a column right next to it (left or right), which breaks the chain.")]
+        [SerializeField] private bool _chained;
+
+        [Tooltip("Linked to the spool in the SAME ROW of the next column to the right: tapping either sends both to the rack (needs 2 free slots, both must be at the front).")]
+        [SerializeField] private bool _linkRight;
+
+        [Tooltip("Locked spool: opens when a KEY cube is pulled out of the figure (one key opens one lock, front-most lock first). Set the key cubes on the LevelHandler.")]
+        [SerializeField] private bool _locked;
+
         public int Color => _color;
         public int Count => _count;
         public bool Mystery => _mystery;
+        public int Frozen => _frozen;
+        public bool Chained => _chained;
+        public bool LinkRight => _linkRight;
+        public bool Locked => _locked;
 
         public SpoolEntry(int color, int count, bool mystery = false)
         {
             _color = color;
             _count = count;
             _mystery = mystery;
+            _frozen = 0;
+            _chained = false;
+            _linkRight = false;
+            _locked = false;
         }
     }
 

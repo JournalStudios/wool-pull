@@ -19,6 +19,63 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Degrees the cube twists around the thread direction while unravelling.")]
         [SerializeField] private float _unravelTwist = 220f;
 
+        [Header("Features")]
+        [Tooltip("Gold key shown on KEY cubes (child of the cube, hidden otherwise).")]
+        [SerializeField] private GameObject _keyMarker;
+
+        [Tooltip("Scale punch when a hidden cube shows its real colour.")]
+        [SerializeField, Min(0f)] private float _revealPunch = 0.3f;
+
+        [Tooltip("Seconds of that reveal punch.")]
+        [SerializeField, Min(0.01f)] private float _revealDuration = 0.3f;
+
+        private Material _realMaterial;
+        private Tween _revealTween;
+
+        /// <summary>Pulling this cube out sends a key to a locked spool. Runtime state.</summary>
+        public bool HasKey { get; private set; }
+
+        /// <summary>Colour hidden (grey) until a neighbour is pulled out; can't be pulled meanwhile. Runtime state.</summary>
+        public bool IsHidden { get; private set; }
+
+        /// <summary>Marks / unmarks this cube as a key cube (shows the gold key).</summary>
+        public void SetKey(bool value)
+        {
+            HasKey = value;
+            if (_keyMarker != null)
+            {
+                _keyMarker.SetActive(value);
+            }
+        }
+
+        /// <summary>Hides the real colour under the grey "hidden" material.</summary>
+        public void SetHidden(Material hiddenMaterial)
+        {
+            if (hiddenMaterial == null)
+            {
+                return;
+            }
+
+            IsHidden = true;
+            _realMaterial = _renderer.sharedMaterial;
+            _renderer.sharedMaterial = hiddenMaterial;
+        }
+
+        /// <summary>A neighbour was pulled out: show the real colour with a little pop (spam-safe).</summary>
+        public void Reveal()
+        {
+            if (!IsHidden)
+            {
+                return;
+            }
+
+            IsHidden = false;
+            _renderer.sharedMaterial = _realMaterial;
+            _revealTween?.Kill();
+            transform.localScale = _baseScale;
+            _revealTween = transform.DOPunchScale(_baseScale * _revealPunch, _revealDuration, 6, 0.5f);
+        }
+
         private Sequence _pullSequence;
         private TweenCallback _onSequenceComplete;
         private Action<YarnCube> _onArrived;
@@ -52,11 +109,14 @@ namespace ThreadPuzzle.Gameplay
 
         private void Awake() => _onSequenceComplete = HandleArrived;
 
-        private void OnDestroy() => _pullSequence?.Kill();
+        private void OnDestroy() => KillTweens();
 
         public void Setup(int colorIndex, int cellIndex, Material material, Vector3 localPosition, float size)
         {
             _pullSequence?.Kill();
+            _revealTween?.Kill();
+            IsHidden = false;
+            SetKey(false);
             ColorIndex = colorIndex;
             CellIndex = cellIndex;
             TargetSpool = null;
@@ -72,6 +132,7 @@ namespace ThreadPuzzle.Gameplay
             TargetSpool = spool;
             _onArrived = onArrived;
             _pullSequence?.Kill();
+            _revealTween?.Kill();
             transform.localScale = _baseScale;
 
             float grab = duration * _grabPortion;
@@ -84,7 +145,11 @@ namespace ThreadPuzzle.Gameplay
                 .OnComplete(_onSequenceComplete);
         }
 
-        public void KillTweens() => _pullSequence?.Kill();
+        public void KillTweens()
+        {
+            _pullSequence?.Kill();
+            _revealTween?.Kill();
+        }
 
         /// <summary>Buried cubes are hidden: nobody can see them and it saves draw work.</summary>
         public void SetVisible(bool value) => _renderer.enabled = value;

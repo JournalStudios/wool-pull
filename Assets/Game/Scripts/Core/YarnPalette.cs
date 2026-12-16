@@ -51,6 +51,11 @@ namespace ThreadPuzzle.Core
         [Tooltip("Yarn colours. The list index is the colour id saved in figures and spool columns - don't reorder after levels exist.")]
         [SerializeField] private YarnColorEntry[] _colors = Array.Empty<YarnColorEntry>();
 
+        [Tooltip("Grey knit material shown on HIDDEN cubes until a neighbouring cube is pulled out and their real colour shows.")]
+        [SerializeField] private Material _hiddenMaterial;
+
+        public Material HiddenMaterial => _hiddenMaterial;
+
         public int Count => _colors.Length;
 
         public bool IsValid(int index) => index >= 0 && index < _colors.Length;

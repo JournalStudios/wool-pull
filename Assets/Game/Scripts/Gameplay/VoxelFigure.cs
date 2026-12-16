@@ -12,7 +12,7 @@ namespace ThreadPuzzle.Gameplay
     /// the grid, and PULLABLE only while the camera can really see part of it (line of sight through the grid).
     /// Taking a cube removes it from the model at once and exposes its neighbours.
     /// </summary>
-    public sealed class VoxelFigure
+    public sealed partial class VoxelFigure
     {
         private const float Half = 0.5f;
         private const int NoCube = -1;
@@ -160,6 +160,7 @@ namespace ThreadPuzzle.Gameplay
                 _exposed[cell] = false;
                 Remaining--;
                 ExposeNeighbours(cell);
+                RevealAround(cell);
                 return true;
             }
 
@@ -218,6 +219,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             System.Array.Clear(_cubes, 0, _cubes.Length);
+            System.Array.Clear(_hidden, 0, _hidden.Length);
             Remaining = 0;
             _data = null;
             _pivot = null;
@@ -247,7 +249,10 @@ namespace ThreadPuzzle.Gameplay
             _exposed[cell] = true;
             YarnCube cube = _cubes[cell];
             cube.SetVisible(true);
-            _exposedByColor[cube.ColorIndex].Add(cell);
+            if (!IsHiddenCell(cell))
+            {
+                _exposedByColor[cube.ColorIndex].Add(cell);
+            }
         }
 
         /// <summary>

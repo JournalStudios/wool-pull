@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Spool_Orange
+  m_Shader: {fileID: 4800000, guid: e2cac3ccd7bd9fd4881fd18f585ab7b2, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AOMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.192
+    - _Ambient: 0.64
+    - _DarkStrength: 0.719
+    - _EdgeDarkening: 0.5
+    - _FakeLightIntensity: 0.167
+    - _FakeShadowCutoff: 0.521
+    - _FakeShadowIntensity: 0.46
+    - _FakeShadowSharpness: 0.5
+    - _GradientMax: 0.45
+    - _GradientMin: -1.55
+    - _GradientPower: 0.91
+    - _HighlightSize: 6.8
+    - _HighlightStrength: 0.148
+    - _LightWrap: 0.42
+    - _RealLightInfluence: 0.237
+    - _Saturation: 1.04
+    - _UseAOMap: 0
+    m_Colors:
+    - _BottomColor: {r: 0.348, g: 0.075618125, b: 0.038628, a: 1}
+    - _DarkTint: {r: 0.52, g: 0.075, b: 0.01, a: 1}
+    - _FakeLightColor: {r: 1, g: 0.64, b: 0.22, a: 1}
+    - _FakeLightDirection: {r: -0.18, g: 0.7272941, b: -0.79946446, a: 0}
+    - _FakeShadowColor: {r: 0.6, g: 0.14, b: 0.012, a: 1}
+    - _HighlightColor: {r: 1, g: 0.76, b: 0.34, a: 1}
+    - _MiddleColor: {r: 0.616, g: 0.17563638, b: 0.012727284, a: 1}
+    - _TopColor: {r: 0.70199996, g: 0.21177824, b: 0.052305877, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

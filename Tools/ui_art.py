@@ -178,3 +178,59 @@ _small={"ui_btn_round":0.88,"ui_btn_round_locked":0.88,"ui_icon_slot":0.875,"ui_
 for _n,_k in _small.items():
     _p=os.path.join(OUT,_n+".png"); _im=cv2.imread(_p,cv2.IMREAD_UNCHANGED)
     _im=cv2.resize(_im,(round(_im.shape[1]*_k),round(_im.shape[0]*_k)),interpolation=cv2.INTER_AREA); cv2.imwrite(_p,_im); print(_n,"->",_im.shape[1],_im.shape[0])
+# --- feature tutorial icons (white symbol on a coloured disc) + pointing hand ---
+def disc(name_col_top,name_col_bot):
+    I=Img(140,140); c=70
+    I.paint(cov(sd_circle(I.x,I.y,c,c+3,66)),hexc("#20103F"),0.45)
+    I.paint(cov(sd_circle(I.x,I.y,c,c,64)),hexc("#FFFFFF"))
+    I.paint(cov(sd_circle(I.x,I.y,c,c,58)),I.vgrad(name_col_top,name_col_bot,12,128))
+    return I,c
+def seg2(I,x0,y0,x1,y1,w):
+    ex,ey=x1-x0,y1-y0; wx,wy=I.x-x0,I.y-y0; t=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1)
+    return np.hypot(wx-ex*t,wy-ey*t)-w
+W=hexc("#FFFFFF")
+# frozen: snowflake
+I,c=disc("#8FE3FF","#2E9BDB")
+d=np.full(I.x.shape,1e9,np.float32)
+for k in range(6):
+    a=k*math.pi/3; ex,ey=c+40*math.cos(a),c+40*math.sin(a); d=np.minimum(d,seg2(I,c,c,ex,ey,4.5))
+    for s in (-1,1):
+        bx,by=c+26*math.cos(a),c+26*math.sin(a); a2=a+s*0.7; d=np.minimum(d,seg2(I,bx,by,bx+13*math.cos(a2),by+13*math.sin(a2),3.5))
+I.paint(cov(d,1.0),W); I.save("ui_feat_frozen")
+# chain: two interlocked links
+I,c=disc("#B8BCC8","#6B7080")
+def link(cx,cy,ang):
+    u=(I.x-cx)*math.cos(ang)+(I.y-cy)*math.sin(ang); v=-(I.x-cx)*math.sin(ang)+(I.y-cy)*math.cos(ang)
+    return np.abs(sd_rrect(u,v,0,0,24,13,13))-5.5
+I.paint(cov(link(c-15,c+10,-0.7),1.0),W); I.paint(cov(link(c+15,c-10,-0.7),1.0),W); I.save("ui_feat_chain")
+# link: two spool tops tied with a string
+I,c=disc("#FFD9A8","#F08A3C")
+I.paint(cov(seg2(I,c-30,c,c+30,c,4),1.0),W)
+for xx in (c-30,c+30):
+    I.paint(cov(sd_circle(I.x,I.y,xx,c,17),1.0),W); I.paint(cov(sd_circle(I.x,I.y,xx,c,7),1.0),hexc("#F08A3C"))
+I.save("ui_feat_link")
+# key
+I,c=disc("#FFE680","#F0A622")
+ring=np.abs(sd_circle(I.x,I.y,c-22,c,17))-6
+shaft=seg2(I,c-6,c,c+38,c,6)
+teeth=np.minimum(seg2(I,c+22,c,c+22,c+16,5),seg2(I,c+34,c,c+34,c+13,5))
+I.paint(cov(np.minimum(np.minimum(ring,shaft),teeth),1.0),W); I.save("ui_feat_key")
+# question mark helper
+def qmark(I,c,col):
+    r=np.hypot(I.x-c,I.y-(c-14)); a=np.arctan2(I.y-(c-14),I.x-c)
+    arc=np.maximum(np.abs(r-18)-6.5,np.where((a>-math.pi)&(a<math.pi*0.55),-1.0,1.0)*0+(np.where((a>math.pi*0.55)&(a<math.pi*0.95),6.0,-6.0)))
+    arc=np.maximum(np.abs(r-18)-6.5,-np.minimum(-(a-math.pi*0.5)*20,(a-math.pi*0.98)*20)*0+np.where((a>math.pi*0.5)&(a<math.pi),3.0,-3.0))
+    stem=seg2(I,c,c+4,c,c+16,6.5); dot=sd_circle(I.x,I.y,c,c+32,7)
+    I.paint(cov(np.minimum(np.minimum(arc,stem),dot),1.0),col)
+I,c=disc("#C9C9D3","#83838F"); qmark(I,c,W); I.save("ui_feat_hidden")
+I,c=disc("#5B4E73","#2A2236"); qmark(I,c,W); I.save("ui_feat_mystery")
+# pointing hand (fingertip at top-left, around (26,14)); white with a dark outline
+I=Img(150,170)
+finger=sd_rrect(I.x,I.y,40,50,15,40,14)
+palm=sd_rrect(I.x,I.y,78,112,50,44,26)
+thumb=seg2(I,40,110,18,86,14)
+k=[sd_rrect(I.x,I.y,72+i*20,72,10,18,9) for i in range(3)]
+hand=np.minimum(np.minimum(finger,palm),thumb)
+for kk in k: hand=np.minimum(hand,kk)
+I.paint(cov(hand-6,1.0),hexc("#2A1B4A")); I.paint(cov(hand,1.0),hexc("#FFFFFF"))
+I.save("ui_hand")

@@ -46,6 +46,13 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Seconds the reveal punch lasts.")]
         [SerializeField, Min(0.01f)] private float _revealPunchDuration = 0.25f;
 
+        [Header("Blockers")]
+        [Tooltip("Ice / chain / padlock visuals for frozen, chained and locked spools (child of the spool root).")]
+        [SerializeField] private SpoolBlockers _blockers;
+
+        [Tooltip("Yarn tie drawn from this spool to its linked partner (only the left spool of a pair shows it).")]
+        [SerializeField] private LinkRope _linkRope;
+
         [Header("Badge")]
         [Tooltip("Count label lying on the top disc. Child of the spool root (not the spinning part), so it tilts with the spool but never spins. Move / rotate / resize it in the Spool prefab.")]
         [SerializeField] private TMP_Text _countText;
@@ -117,6 +124,24 @@ namespace ThreadPuzzle.Gameplay
         public bool IsPulling => Reserved > Filled;
         public bool IsComplete => Filled >= Capacity;
         public int Remaining => Capacity - Filled;
+
+        /// <summary>Cubes still to be collected before the ice breaks (0 = not frozen). Runtime state.</summary>
+        public int FrozenLeft { get; private set; }
+
+        /// <summary>Chained until a spool is taken from a column next to it. Runtime state.</summary>
+        public bool IsChained { get; private set; }
+
+        /// <summary>Locked until a key cube is pulled out of the figure. Runtime state.</summary>
+        public bool IsLocked { get; private set; }
+
+        /// <summary>A key cube is already flying to this locked spool (so the next key picks another lock). Runtime state.</summary>
+        public bool KeyIncoming { get; set; }
+
+        /// <summary>The spool this one is tied to (both go to the rack together), or null. Runtime state.</summary>
+        public Spool LinkPartner { get; set; }
+
+        /// <summary>Frozen, chained or locked: can't be tapped yet.</summary>
+        public bool IsBlocked => FrozenLeft > 0 || IsChained || IsLocked;
 
         /// <summary>Colour and count still hidden under the "?" cover.</summary>
         public bool IsMystery => _mysteryCover != null && _mysteryCover.IsCovered;
@@ -214,6 +239,93 @@ namespace ThreadPuzzle.Gameplay
             RefreshFill();
             SetTappable(true);
             SetMystery(mystery);
+            SetBlockers(0, false, false);
+            LinkPartner = null;
+            KeyIncoming = false;
+            HideLink();
+        }
+
+        /// <summary>Draws the yarn tie from this spool to its partner (call on the left spool of the pair).</summary>
+        public void ShowLink(Spool partner)
+        {
+            if (_linkRope != null && partner != null)
+            {
+                _linkRope.Bind(transform, partner.transform);
+            }
+        }
+
+        public void HideLink()
+        {
+            if (_linkRope != null)
+            {
+                _linkRope.Unbind();
+            }
+        }
+
+        /// <summary>Puts the spool in ice / chains / a padlock (level data). All off = a normal spool.</summary>
+        public void SetBlockers(int frozen, bool chained, bool locked)
+        {
+            FrozenLeft = Mathf.Max(0, frozen);
+            IsChained = chained;
+            IsLocked = locked;
+            if (_blockers != null)
+            {
+                _blockers.Show(FrozenLeft, chained, locked);
+            }
+        }
+
+        /// <summary>One cube was collected somewhere: the ice counts down. Returns true the moment it breaks.</summary>
+        public bool Thaw()
+        {
+            if (FrozenLeft <= 0)
+            {
+                return false;
+            }
+
+            FrozenLeft--;
+            if (_blockers != null)
+            {
+                _blockers.SetIceCount(FrozenLeft);
+                if (FrozenLeft == 0)
+                {
+                    _blockers.BreakIce();
+                }
+            }
+
+            return FrozenLeft == 0;
+        }
+
+        /// <summary>A neighbouring column gave up a spool: the chain snaps. Returns true if it was chained.</summary>
+        public bool BreakChain()
+        {
+            if (!IsChained)
+            {
+                return false;
+            }
+
+            IsChained = false;
+            if (_blockers != null)
+            {
+                _blockers.BreakChain();
+            }
+
+            return true;
+        }
+
+        /// <summary>A key reached this spool: the padlock opens.</summary>
+        public void Unlock()
+        {
+            if (!IsLocked)
+            {
+                return;
+            }
+
+            IsLocked = false;
+            KeyIncoming = false;
+            if (_blockers != null)
+            {
+                _blockers.BreakLock();
+            }
         }
 
         /// <summary>Waiting spools behind the front one keep their colour but turn a little see-through (shared material swap, no allocation).</summary>

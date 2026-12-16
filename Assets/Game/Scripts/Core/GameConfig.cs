@@ -57,6 +57,10 @@ namespace ThreadPuzzle.Core
         [Tooltip("Where the pulled cubes are turned to. 0 = straight at the camera (the unravelling part comes to the front, like the reference), 1 = toward their spools (down). In between = in front, a bit lower.")]
         [SerializeField, Range(0f, 1f)] private float _pullLeanSpoolBias = 0.2f;
 
+        [Header("Safety")]
+        [Tooltip("Seconds racked spools may wait while their colour's exposed cubes can't be seen (deep pits in 3D shapes); after that the nearest exposed cube is pulled anyway so the level never hangs.")]
+        [SerializeField, Min(0.1f)] private float _forcePullDelay = 2.5f;
+
         [Header("Power-ups")]
         [Tooltip("The +1 Slot power-up only works while the rack has fewer slots than this (more would run off the screen sides). The fail-screen revive is separate.")]
         [SerializeField, Min(1)] private int _maxBoosterRackSlots = 6;
@@ -139,6 +143,7 @@ namespace ThreadPuzzle.Core
         public float FillPunch => _fillPunch;
         public float ThreadHookPunch => _threadHookPunch;
         public int MaxBoosterRackSlots => _maxBoosterRackSlots;
+        public float ForcePullDelay => _forcePullDelay;
         public float ShuffleDuration => _shuffleDuration;
         public float BoosterJumpPower => _boosterJumpPower;
         public float ThreadHookPunchDuration => _threadHookPunchDuration;

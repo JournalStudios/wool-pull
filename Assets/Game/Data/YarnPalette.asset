@@ -14,68 +14,69 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Core.YarnPalette
   _colors:
   - _name: Red
-    _color: {r: 0.93, g: 0.26, b: 0.3, a: 1}
-    _material: {fileID: 2100000, guid: 585788b0053554f4099f182eb0e204d8, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: cffab4e4eae2940418df359ceb4fb6bf, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: a8e031e8fc97f554aa2e8831b12b1051, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 1fe3c7ee82a7f3742b17084030251016, type: 2}
+    _color: {r: 0.97618574, g: 0.31553286, b: 0.3164072, a: 1}
+    _material: {fileID: 2100000, guid: d8d88acb4f98aa147b5bdc1aa8922c54, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 1c78a75dea7af5240bb1e821d76c4d75, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: af213b1a11beac7408056151483969f3, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 2e6c48a02d7c344429db3c272e5920ac, type: 2}
   - _name: Blue
-    _color: {r: 0.22, g: 0.52, b: 0.95, a: 1}
-    _material: {fileID: 2100000, guid: 2f0d47d40bb19cb4cae6a89d5e50b0f2, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: a9ecd78640534d1439547d2daddd4fbc, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 7afac0a1606b27444813ddaa971d3e6e, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 9b1b6b73464eefd43b3949ff7656aa1b, type: 2}
+    _color: {r: 0.05364623, g: 0.44810194, b: 0.83313674, a: 1}
+    _material: {fileID: 2100000, guid: 21f3006c128f7204c88a6e1313861da6, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: d3fce3e8fc91e3045b311874acdcfb68, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: c0340d308502a9b4ca207e88e061e812, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: a92a1c5f5a2ac414ea9f84bf4e78382f, type: 2}
   - _name: Yellow
-    _color: {r: 1, g: 0.82, b: 0.2, a: 1}
-    _material: {fileID: 2100000, guid: c9130ffda9676ee4fbc4f374abe664e0, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: 54741d73802691f4faa23cd7ec9b9783, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: baf05c040040aae459b38a5395379b80, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 5a2f949875b4f7846b2082670988cd64, type: 2}
+    _color: {r: 0.92512, g: 0.80144113, b: 0.023256002, a: 1}
+    _material: {fileID: 2100000, guid: 05f928498683ebf4faea0cd85d3e9c9b, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 5502222a1d9860f4a81d3baf84e3e6de, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: c0d33b4ccdc6b7943a46eeaffa84275c, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 1b3391f96462d454687081bbd782e02e, type: 2}
   - _name: Green
-    _color: {r: 0.3, g: 0.8, b: 0.4, a: 1}
-    _material: {fileID: 2100000, guid: 3b8f9a4a875575d45a6260eecb300cf2, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: ec01f2fe9f7f6e8459ebb9ef3116be20, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 7ccffe9351d872149abf352d5c4f511d, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 36fc60172294142409714998f2f89edf, type: 2}
+    _color: {r: 0.07374493, g: 0.59935975, b: 0, a: 1}
+    _material: {fileID: 2100000, guid: 4304089ebb1305342aa6da05ce93e25e, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 0c1e26b9e0a46e0478baeacc2909d4ab, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 2ceebedafad202b439d844eb196a5ff8, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 6f2d630e005336c498056864ae02f3f4, type: 2}
   - _name: Purple
-    _color: {r: 0.62, g: 0.38, b: 0.9, a: 1}
-    _material: {fileID: 2100000, guid: 52d0fec169dad8d42a77773983b425d2, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: ef9a5899625491344b637174a72294bf, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 16a9feeb6d317864cafd809594c792b3, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 4fd8f69f799dd754cb3604f145e954fc, type: 2}
+    _color: {r: 0.6155759, g: 0.29296508, b: 0.97582406, a: 1}
+    _material: {fileID: 2100000, guid: f2b85251d68ec5e43b61c498f4e89c5f, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: e2d55064bd4ff8c4f93b979c0ad7a11d, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 7488e5b32f1f5e0409142fd4f03ee0cb, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 8bce8653156ac0e458ce3866487f7dd0, type: 2}
   - _name: Orange
-    _color: {r: 1, g: 0.55, b: 0.18, a: 1}
-    _material: {fileID: 2100000, guid: b889188e938bc564d9c799226a2a0239, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: 83111f0c88ceba747a24163ecd45d740, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 4359912fa5d96ef43831c9c6a882b542, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 3d656ed33170623418a98e13ab818645, type: 2}
+    _color: {r: 0.8412938, g: 0.48557943, b: 0.22215492, a: 1}
+    _material: {fileID: 2100000, guid: 33945cbe619733947aa3ef60a1609221, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 9f7c64f9bcb74ee40985a8c1eb7a50c9, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 6a442584a4a66a44f86b707f2dcb0304, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 513c67566078a6a44abe160a890b064c, type: 2}
   - _name: Pink
-    _color: {r: 0.96, g: 0.32, b: 0.62, a: 1}
-    _material: {fileID: 2100000, guid: 282593b383d532844b74a37fe930f28a, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: f4c51fadb94643d498d20cdd974a738d, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 2c82b758c1c0d3c4b8e0d76f293a0bf4, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 793badcfb103a6f4ea9e013a1cd5b77e, type: 2}
+    _color: {r: 0.9319661, g: 0.5419087, b: 0.6309823, a: 1}
+    _material: {fileID: 2100000, guid: ee16c15b31384dc4abc52ea9c1ea6c63, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 02b61147b30715d4089b166046baeaba, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 1ee79f2b73c232a48930ca0ab41f8c03, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 7c015e37fc9425c42b1d629357c987d2, type: 2}
   - _name: Brown
-    _color: {r: 0.56, g: 0.32, b: 0.18, a: 1}
-    _material: {fileID: 2100000, guid: f2e707168305ac742b45d12362d05bad, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: 127d045c2d788b24292ec3c3d2387e90, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 1ddd46b4067b44e48916c4a99ebfb324, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 3b154d8fce7a3c946b2488ec6a006503, type: 2}
+    _color: {r: 0.57032305, g: 0.3475011, b: 0.20783907, a: 1}
+    _material: {fileID: 2100000, guid: cb6348947ed42804abaeb7a26c8a3f35, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 857f65a9ac7920947bfa26c9ab0cd3fa, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: d3ebc4220fbfccb4aad5b6b9e2710512, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: a8028c337acafc14fb842f642e3fbd4d, type: 2}
   - _name: Cream
-    _color: {r: 0.92, g: 0.84, b: 0.68, a: 1}
-    _material: {fileID: 2100000, guid: 001736c534a75c549a4ac7202261f8cb, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: eb0d9444c545fc743ad76eba3ee703a3, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 13a79229a85cf1d4f9563d62d4646a47, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 1d689393ae1377540900041aada50fcc, type: 2}
+    _color: {r: 0.97859675, g: 0.89011854, b: 0.78698367, a: 1}
+    _material: {fileID: 2100000, guid: d3722a8511d949a48aee039cf09b86a2, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 54c24896629b15a4699cd8ecc6e7697c, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 04b3f05a7d164ed428ff10c2b8368f7e, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: bad08428bf30f2943919774c35bd2edb, type: 2}
   - _name: White
-    _color: {r: 0.95, g: 0.95, b: 0.93, a: 1}
-    _material: {fileID: 2100000, guid: e04b9984ccd953046a4eb6470aea1904, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: 9af9a94d6b63d1f45b72ed70e18faeae, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: daf3b5eb765f7c2428d975ea16248b1f, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: a5bb8668dceaf2a40adc5dcfeb0a89ee, type: 2}
+    _color: {r: 0.9398264, g: 0.9398264, b: 0.9398264, a: 1}
+    _material: {fileID: 2100000, guid: 34083e2a77b926e4b8d207658bdc8f0c, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: 9ce1076eb04357443812ee6f8ed75047, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 4e7572600820d0c4f9dc0b570daabfd5, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: de41993eb81a4ea4fa663f336c195f76, type: 2}
   - _name: Black
-    _color: {r: 0.2, g: 0.19, b: 0.23, a: 1}
-    _material: {fileID: 2100000, guid: 7def2c55a1f92ea489bdef6fee637f07, type: 2}
-    _woundMaterial: {fileID: 2100000, guid: 17c19e1abe909ad439fe6ecb80fa7fef, type: 2}
-    _plasticMaterial: {fileID: 2100000, guid: 92d065de470e1f14698ee33cc607bc3e, type: 2}
-    _plasticFadeMaterial: {fileID: 2100000, guid: 879230827d01dca40bda7eda4455333a, type: 2}
+    _color: {r: 0.3224387, g: 0.3319447, b: 0.33538878, a: 1}
+    _material: {fileID: 2100000, guid: 3d33d05ba2d49284c9c764a60c680553, type: 2}
+    _woundMaterial: {fileID: 2100000, guid: f42ba0513d5a72c4e9a5dd8ff6c60d85, type: 2}
+    _plasticMaterial: {fileID: 2100000, guid: 9caae134be3998844bc3244212762c89, type: 2}
+    _plasticFadeMaterial: {fileID: 2100000, guid: 49789a66ed981e948af6615890d489e7, type: 2}
+  _hiddenMaterial: {fileID: 2100000, guid: 183ebce614f9800449a1c444a1d6e408, type: 2}

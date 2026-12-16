@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71581edd72f9fe4fb9a14f7f1f78a13, type: 3}
+  m_Name: FeatureTutorials
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Tutorial.FeatureTutorialCatalog
+  _tutorials:
+  - _feature: 0
+    _level: 11
+    _title: Mystery Spool
+    _body: Black spools hide their colour. It shows when the spool reaches the front.
+    _icon: {fileID: 21300000, guid: d1b535dc81a1087418f57c9ad12a283f, type: 3}
+  - _feature: 1
+    _level: 13
+    _title: Frozen Spool
+    _body: Collect cubes to melt the ice. The number shows how many are still needed.
+    _icon: {fileID: 21300000, guid: c8149e4409cf6af49a67eef6e439de9e, type: 3}
+  - _feature: 2
+    _level: 20
+    _title: Chained Spool
+    _body: Take a spool from the column right next to it to break the chain.
+    _icon: {fileID: 21300000, guid: 31f1eea9bb8ad7745a188b3fc93916c7, type: 3}
+  - _feature: 3
+    _level: 27
+    _title: Linked Spools
+    _body: Tied spools go to the rack together - you need 2 free slots.
+    _icon: {fileID: 21300000, guid: c117457b096703a41b0c7518452a77eb, type: 3}
+  - _feature: 4
+    _level: 34
+    _title: Key & Lock
+    _body: Pull out the cube with the key to open a locked spool.
+    _icon: {fileID: 21300000, guid: 7e7cf4b50a93b654f9ffb45191ca02a0, type: 3}
+  - _feature: 5
+    _level: 41
+    _title: Hidden Cubes
+    _body: Grey cubes hide their colour. Pull a cube next to them to show it.
+    _icon: {fileID: 21300000, guid: ee1bb29ca83734d42ba51eb0c677c6bc, type: 3}

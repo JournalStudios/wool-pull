@@ -51,6 +51,13 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Spool columns. Use 'Generate Spool Columns' in this inspector, then tweak by hand if needed.")]
         [SerializeField] private List<SpoolColumn> _columns = new();
 
+        [Header("Figure Features")]
+        [Tooltip("Grid cells (x, y, z in the figure) holding a KEY cube: pulling it out opens one locked spool. Must be filled cells.")]
+        [SerializeField] private List<Vector3Int> _keyCells = new();
+
+        [Tooltip("Grid cells whose colour is HIDDEN (grey) until a cube next to them is pulled out; hidden cubes can't be pulled until then.")]
+        [SerializeField] private List<Vector3Int> _hiddenCells = new();
+
         public FigureData FigureData => _figureData;
         public Transform FigurePivot => _figurePivot;
         public float CubeSize => _cubeSize;
@@ -62,6 +69,12 @@ namespace ThreadPuzzle.Levels
         public int ColumnCount => _columns.Count;
 
         public SpoolColumn GetColumn(int index) => _columns[index];
+
+        /// <summary>Key cube cells (figure grid coordinates).</summary>
+        public List<Vector3Int> KeyCells => _keyCells;
+
+        /// <summary>Hidden-colour cube cells (figure grid coordinates).</summary>
+        public List<Vector3Int> HiddenCells => _hiddenCells;
 
         public int GetRackSlots(int configDefault) => _rackSlotOverride > UseConfigDefault ? _rackSlotOverride : configDefault;
 

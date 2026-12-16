@@ -1,0 +1,238 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3051368229172556911
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5358516516853403618}
+  m_Layer: 0
+  m_Name: TrayAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5358516516853403618
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3051368229172556911}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -1.6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 36063511709842697}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4895688101472041239
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 490824731430906206}
+  m_Layer: 0
+  m_Name: RackAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &490824731430906206
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4895688101472041239}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 36063511709842697}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7561968287745240932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 36063511709842697}
+  - component: {fileID: 4671555244454566927}
+  m_Layer: 0
+  m_Name: Level_43
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &36063511709842697
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7561968287745240932}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2638310012339760066}
+  - {fileID: 490824731430906206}
+  - {fileID: 5358516516853403618}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4671555244454566927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7561968287745240932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe50f2ef2d15ebf40abab298883713a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Levels.LevelHandler
+  _figureData: {fileID: 11400000, guid: a811860376ae4d24886267f470ce634a, type: 2}
+  _figurePivot: {fileID: 2638310012339760066}
+  _cubeSize: 0.32
+  _spoolPitch: -28
+  _spoolYaw: 0
+  _rackAnchor: {fileID: 490824731430906206}
+  _rackSlotOverride: 0
+  _rackSlotSpacing: 0.8
+  _trayAnchor: {fileID: 5358516516853403618}
+  _trayColumnSpacing: 0.8
+  _trayRowSpacing: 0.72
+  _columns:
+  - _spools:
+    - _color: 5
+      _count: 22
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+    - _color: 4
+      _count: 11
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+  - _spools:
+    - _color: 5
+      _count: 21
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+    - _color: 5
+      _count: 22
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 1
+  - _spools:
+    - _color: 2
+      _count: 18
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+    - _color: 5
+      _count: 21
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+  - _spools:
+    - _color: 5
+      _count: 22
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+    - _color: 4
+      _count: 9
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+  - _spools:
+    - _color: 4
+      _count: 12
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+    - _color: 5
+      _count: 22
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _locked: 0
+  _keyCells:
+  - {x: 5, y: 9, z: 0}
+  _hiddenCells:
+  - {x: 5, y: 6, z: 0}
+  - {x: 5, y: 6, z: 1}
+  - {x: 4, y: 5, z: 0}
+  - {x: 4, y: 5, z: 1}
+  - {x: 5, y: 4, z: 0}
+  - {x: 5, y: 4, z: 1}
+--- !u!1 &7939602980280017697
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2638310012339760066}
+  m_Layer: 0
+  m_Name: FigurePivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2638310012339760066
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7939602980280017697}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.05233596, y: 0, z: 0, w: 0.9986295}
+  m_LocalPosition: {x: -0.02, y: 3.05, z: 0.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 36063511709842697}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

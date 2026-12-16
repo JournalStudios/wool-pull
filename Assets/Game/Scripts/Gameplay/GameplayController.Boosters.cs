@@ -52,7 +52,10 @@ namespace ThreadPuzzle.Gameplay
             return _config.RackRelayoutDuration;
         }
 
-        /// <summary>Sends the most recently picked racked spool that has not pulled anything yet back to the front of its tray column.</summary>
+        /// <summary>
+        /// Sends the most recently picked racked spool that has not pulled anything yet back to the front of its tray
+        /// column. A linked spool goes back together with its partner (only if the partner hasn't pulled either).
+        /// </summary>
         private float UseUndo()
         {
             Spool spool = FindUndoSpool();
@@ -61,13 +64,26 @@ namespace ThreadPuzzle.Gameplay
                 return CannotUse;
             }
 
+            Spool partner = spool.LinkPartner;
+            SendBackToTray(spool);
+            if (partner != null)
+            {
+                SendBackToTray(partner);
+                Spool left = spool.HomeColumn < partner.HomeColumn ? spool : partner;
+                left.ShowLink(left == spool ? partner : spool);
+            }
+
+            return _config.SpoolToSlotDuration;
+        }
+
+        private void SendBackToTray(Spool spool)
+        {
             _rack.Free(spool.RackSlot);
             _outOfTray.Remove(spool);
             spool.StopWinding();
             spool.State = SpoolState.InTray;
             spool.SetTappable(true);
             _tray.PutBackFront(spool, spool.HomeColumn, _config.BoosterJumpPower, _config.SpoolToSlotDuration);
-            return _config.SpoolToSlotDuration;
         }
 
         private Spool FindUndoSpool()
@@ -75,7 +91,7 @@ namespace ThreadPuzzle.Gameplay
             for (int i = _outOfTray.Count - 1; i >= 0; i--)
             {
                 Spool spool = _outOfTray[i];
-                if (spool.State == SpoolState.InRack && spool.Reserved == 0 && spool.HomeColumn >= 0)
+                if (IsUndoable(spool) && (spool.LinkPartner == null || IsUndoable(spool.LinkPartner)))
                 {
                     return spool;
                 }
@@ -83,6 +99,9 @@ namespace ThreadPuzzle.Gameplay
 
             return null;
         }
+
+        private static bool IsUndoable(Spool spool) =>
+            spool.State == SpoolState.InRack && spool.Reserved == 0 && spool.HomeColumn >= 0;
 
         /// <summary>Re-deals the tray spools into new places (mystery covers stay unless a spool lands at the front).</summary>
         private float UseShuffle() =>

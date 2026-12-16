@@ -11,7 +11,7 @@ namespace ThreadPuzzle.Gameplay
     /// Spool columns waiting at the bottom. Only the FRONT spool of a column can be picked;
     /// the rest slide forward after a pick.
     /// </summary>
-    public sealed class SpoolTray
+    public sealed partial class SpoolTray
     {
         private const float Half = 0.5f;
         private const int Front = 0;
@@ -62,6 +62,7 @@ namespace ThreadPuzzle.Gameplay
                     spool.Setup(color, entry.Count, palette.GetPlasticMaterial(color), palette.GetPlasticFadeMaterial(color),
                         palette.GetWoundMaterial(color), entry.Mystery && column.Count > Front);
                     spool.TrayColumn = c;
+                    spool.SetBlockers(entry.Frozen, entry.Chained, entry.Locked);
                     spool.SetPose(GetPosition(c, column.Count), _spoolRotation);
                     column.Add(spool);
                     Remaining++;
@@ -69,6 +70,8 @@ namespace ThreadPuzzle.Gameplay
 
                 RefreshDim(column);
             }
+
+            LinkPairs(level);
         }
 
         public int ColumnCount => _columnCount;
@@ -134,7 +137,14 @@ namespace ThreadPuzzle.Gameplay
             _shuffleBuffer.Clear();
             for (int c = 0; c < _columnCount; c++)
             {
-                _shuffleBuffer.AddRange(_columns[c]);
+                List<Spool> column = _columns[c];
+                for (int r = 0; r < column.Count; r++)
+                {
+                    if (IsShuffleFree(column[r]))
+                    {
+                        _shuffleBuffer.Add(column[r]);
+                    }
+                }
             }
 
             if (_shuffleBuffer.Count < 2)
@@ -154,6 +164,11 @@ namespace ThreadPuzzle.Gameplay
                 List<Spool> column = _columns[c];
                 for (int r = 0; r < column.Count; r++)
                 {
+                    if (!IsShuffleFree(column[r]))
+                    {
+                        continue;
+                    }
+
                     Spool spool = _shuffleBuffer[next++];
                     column[r] = spool;
                     spool.TrayColumn = c;
@@ -188,6 +203,7 @@ namespace ThreadPuzzle.Gameplay
                 for (int r = 0; r < column.Count; r++)
                 {
                     column[r].KillTweens();
+                    column[r].HideLink();
                     _spoolPool.Release(column[r]);
                 }
 

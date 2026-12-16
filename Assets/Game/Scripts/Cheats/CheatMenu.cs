@@ -1,6 +1,7 @@
 using DG.Tweening;
 using ThreadPuzzle.Boosters;
 using ThreadPuzzle.Core;
+using ThreadPuzzle.Tutorial;
 using ThreadPuzzle.Gameplay;
 using ThreadPuzzle.Levels;
 using TMPro;
@@ -75,6 +76,9 @@ namespace ThreadPuzzle.Cheats
 
         [Tooltip("Power-up buttons controller (the 'Power-ups +3' cheat refills them).")]
         [SerializeField] private BoosterController _boosters;
+
+        [Tooltip("Feature intros (the 'Tutorials reset' cheat shows them all again).")]
+        [SerializeField] private TutorialController _tutorials;
 
         private Tween _errorTween;
         private float _timeScaleBeforePause = 1f;
@@ -250,6 +254,19 @@ namespace ThreadPuzzle.Cheats
 
             _boosters.AddToAll(Amount);
             Status("Power-ups +3");
+        }
+
+        /// <summary>QA: every feature intro (NEW! popup + hand) shows again on its level.</summary>
+        public void ResetTutorials()
+        {
+            if (_tutorials == null)
+            {
+                Status("No tutorial controller wired");
+                return;
+            }
+
+            _tutorials.ResetSeen();
+            Status("Tutorials reset");
         }
 
         public void ToggleAutoRotate()

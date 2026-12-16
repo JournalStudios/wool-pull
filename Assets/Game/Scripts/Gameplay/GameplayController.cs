@@ -123,6 +123,7 @@ namespace ThreadPuzzle.Gameplay
             _onThreadDone = OnThreadDone;
             _onThreadHooked = OnThreadHooked;
             _onMysteryRevealed = OnMysteryRevealed;
+            InitFeatures();
         }
 
         /// <summary>Auto-turns the figure and, while racked spools wait, re-checks for cubes turned toward the player.</summary>
@@ -150,6 +151,7 @@ namespace ThreadPuzzle.Gameplay
             if (HasWaitingSpool())
             {
                 AssignPulls();
+                TickForcePull(_config.VisibilityScanInterval);
             }
             else
             {
@@ -168,6 +170,7 @@ namespace ThreadPuzzle.Gameplay
 
             _level = level;
             _figure.Build(level.FigureData, level.FigurePivot, level.CubeSize, _palette);
+            _figure.ApplyFeatures(level.KeyCells, level.HiddenCells, _palette.HiddenMaterial);
             _rotator.SetPivot(level.FigurePivot);
             _rack.Setup(level.RackAnchor, level.GetRackSlots(_config.DefaultRackSlots), level.RackSlotSpacing);
             _rackSpoolRotation = level.GetSpoolRotation(level.RackAnchor);
@@ -188,6 +191,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _activeThreads.Clear();
+            StopKeyFlights();
             _figure.Clear();
             _tray.Clear();
             for (int i = _outOfTray.Count - 1; i >= 0; i--)
@@ -250,36 +254,6 @@ namespace ThreadPuzzle.Gameplay
             set => _rotator.AutoRotate = value;
         }
 
-        /// <summary>QA helper: a front spool worth tapping (its colour has cubes left), or null when the rack is full / nothing fits.</summary>
-        public Spool SuggestTap()
-        {
-            if (!IsPlaying || _rack.IsFull)
-            {
-                return null;
-            }
-
-            Spool fallback = null;
-            for (int c = 0; c < _tray.ColumnCount; c++)
-            {
-                Spool front = _tray.GetFront(c);
-                if (front == null)
-                {
-                    continue;
-                }
-
-                if (_figure.HasExposed(front.ColorIndex))
-                {
-                    return front;
-                }
-
-                if (fallback == null)
-                {
-                    fallback = front;
-                }
-            }
-
-            return fallback;
-        }
 
         /// <summary>Adds a rack slot and slides racked / incoming spools to the re-centred slots.</summary>
         private void AddRackSlotAndRelayout()
@@ -307,31 +281,7 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        public void OnSpoolTapped(Spool spool)
-        {
-            if (!IsPlaying || !_tray.IsFront(spool))
-            {
-                return;
-            }
-
-            int slot = _rack.FindFreeSlot();
-            if (slot < 0)
-            {
-                spool.PlayDenied(_config.DeniedShakeStrength, _config.DeniedShakeDuration);
-                TapRefused?.Invoke(spool);
-                return;
-            }
-
-            _tray.TakeFront(spool, _config.TrayShiftDuration, _onMysteryRevealed);
-            _rack.Place(slot, spool);
-            spool.State = SpoolState.MovingToRack;
-            spool.SetTappable(false);
-            _outOfTray.Add(spool);
-            _spoolsMoving++;
-            spool.MoveTo(_rack.GetSlotPosition(slot), _rackSpoolRotation, _config.SpoolJumpPower,
-                _config.SpoolToSlotDuration, () => OnSpoolArrived(spool));
-            SpoolPicked?.Invoke(spool);
-        }
+        public void OnSpoolTapped(Spool spool) => TryTapSpool(spool);
 
         /// <summary>Player drag: free rotate around the camera's up (drag X) and right (drag Y) axes.</summary>
         public void RotateFigure(Vector2 pixelDelta, Transform cameraTransform) => _rotator.Drag(pixelDelta, cameraTransform);
@@ -385,14 +335,25 @@ namespace ThreadPuzzle.Gameplay
                 return false;
             }
 
+            StartPull(spool, cube);
+            return true;
+        }
+
+        /// <summary>The spool starts unravelling this (already taken) cube: thread, lean, key, pull tween.</summary>
+        private void StartPull(Spool spool, YarnCube cube)
+        {
+            _waitingTime = 0f;
             spool.ReserveOne();
             spool.LastPullPosition = cube.transform.position;
             spool.HasLastPull = true;
             _pullsInFlight++;
             AttachThread(spool, cube);
             _rotator.LeanToward(cube.transform, spool.PullPoint);
+            if (cube.HasKey)
+            {
+                SendKey(cube);
+            }
             cube.PlayPull(spool, _config.PullDuration, 0f, _onCubeArrived);
-            return true;
         }
 
         private void AttachThread(Spool spool, YarnCube cube)
@@ -447,6 +408,7 @@ namespace ThreadPuzzle.Gameplay
             _pullsInFlight--;
             spool.AddFilled(_config.FillPunch, _config.FillPunchDuration);
             CubeUnravelled?.Invoke(spool);
+            _tray.ThawAll(_onBlockerCleared);
             if (spool.IsComplete)
             {
                 DetachThread(spool);
@@ -530,6 +492,11 @@ namespace ThreadPuzzle.Gameplay
             else if (_tray.Remaining == 0)
             {
                 Debug.LogWarning("[Gameplay] No spools left but the figure still has cubes - check this level's spool columns.");
+                Fail();
+            }
+            else if (_keyFlights.Count == 0 && !_tray.HasTakeableFront(_rack.SlotCount - _rack.Occupied))
+            {
+                // Every front spool is frozen / chained / locked (or a linked pair doesn't fit) and nothing can free them.
                 Fail();
             }
         }
