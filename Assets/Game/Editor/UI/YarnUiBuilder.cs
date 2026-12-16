@@ -15,12 +15,9 @@ namespace ThreadPuzzle.EditorTools.UI
     /// Positions are the mockup's pixels inside each panel sprite (from its top-left corner), every image native size.
     /// Runs once: a scene that already has the look is left alone, so later hand edits are safe.
     /// </summary>
-    public static class YarnUiBuilder
+    public static partial class YarnUiBuilder
     {
         private const string Art = "Assets/Game/Art/UI/Yarn/yarn_";
-        private const string FontPath = "Assets/Game/Art/Fonts/LilitaOne SDF.asset";
-        private const string OutlinePath = "Assets/Game/Art/Fonts/LilitaOne Outline.mat";
-        private const string PlumPath = "Assets/Game/Art/Fonts/LilitaOne Outline Plum.mat";
         private const string DoneMarker = "YarnBallLeft";
         private const float BoosterStep = 196f;
         private static readonly Color Ink = new(0.36f, 0.10f, 0.23f);
@@ -36,8 +33,8 @@ namespace ThreadPuzzle.EditorTools.UI
 
         public static string Apply()
         {
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-            _outline = PlumOutline();
+            _font = UiFont();
+            _outline = PlumOutline(_font);
             HudView hud = Find<HudView>();
             SettingsPanel settings = Find<SettingsPanel>();
             WinScreen win = Find<WinScreen>();
@@ -62,23 +59,6 @@ namespace ThreadPuzzle.EditorTools.UI
             Catalogs();
             EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
             return "yarn UI applied";
-        }
-
-        /// <summary>White text with a dark plum outline, same as the words drawn on the ribbons (the old navy outline stays for other uses).</summary>
-        private static Material PlumOutline()
-        {
-            Material plum = AssetDatabase.LoadAssetAtPath<Material>(PlumPath);
-            Material source = AssetDatabase.LoadAssetAtPath<Material>(OutlinePath);
-            if (plum != null || source == null)
-            {
-                return plum;
-            }
-
-            plum = new Material(source);
-            plum.SetColor("_OutlineColor", new Color(0.137f, 0.031f, 0.094f));
-            plum.SetColor("_UnderlayColor", new Color(0.137f, 0.031f, 0.094f, 0.85f));
-            AssetDatabase.CreateAsset(plum, PlumPath);
-            return plum;
         }
 
         // ---------------------------------------------------------------- screens

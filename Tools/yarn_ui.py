@@ -302,7 +302,17 @@ def build():
         stitches(b, 23, 20, 13, 4, colour=(255, 255, 240), alpha=0.75)
         save(b, "yarn_button_" + name)
 
-    g = recolour(load("settings_button"), 0.10)
+    g = load("settings_button")
+    # only the coloured button: Sand Truck's grey / white ring around it is cut away
+    hsv = cv2.cvtColor(g[..., :3], cv2.COLOR_RGB2HSV)
+    body = ((hsv[..., 1] > 0.5) & (g[..., 3] > 0.9)).astype(np.uint8)
+    edge, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    shape = np.zeros_like(body)
+    cv2.drawContours(shape, [max(edge, key=len)], -1, 1, cv2.FILLED)
+    dist = cv2.distanceTransform(cv2.resize(shape, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST), cv2.DIST_L2, 5) / 4
+    soft = cv2.GaussianBlur((dist > 0.9).astype(np.float32), (0, 0), 2.5)
+    g[..., 3] = cv2.resize(soft, (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)
+    g = recolour(g, 0.10)
     save(g, "yarn_button_settings")
     lb = load("level_bar")
     bar = slice9(recolour(lb, 0), 330, 92, (46, 40, 46, 40))
