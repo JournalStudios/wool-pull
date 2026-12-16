@@ -17,29 +17,29 @@ MonoBehaviour:
     _level: 11
     _title: Mystery Spool
     _body: Black spools hide their colour. It shows when the spool reaches the front.
-    _icon: {fileID: 21300000, guid: d1b535dc81a1087418f57c9ad12a283f, type: 3}
+    _icon: {fileID: 21300000, guid: eb179613241fb684aaec6e3e47758bde, type: 3}
   - _feature: 1
     _level: 13
     _title: Frozen Spool
     _body: Collect cubes to melt the ice. The number shows how many are still needed.
-    _icon: {fileID: 21300000, guid: c8149e4409cf6af49a67eef6e439de9e, type: 3}
+    _icon: {fileID: 21300000, guid: 2956befd287ec9b40825340f992b95da, type: 3}
   - _feature: 2
     _level: 20
     _title: Chained Spool
     _body: Take a spool from the column right next to it to break the chain.
-    _icon: {fileID: 21300000, guid: 31f1eea9bb8ad7745a188b3fc93916c7, type: 3}
+    _icon: {fileID: 21300000, guid: c160c9cc76e38a14cbf5b479ecddb8cc, type: 3}
   - _feature: 3
     _level: 27
     _title: Linked Spools
     _body: Tied spools go to the rack together - you need 2 free slots.
-    _icon: {fileID: 21300000, guid: c117457b096703a41b0c7518452a77eb, type: 3}
+    _icon: {fileID: 21300000, guid: ede8f3a4f740ec249b697e97cdf48ba9, type: 3}
   - _feature: 4
     _level: 34
     _title: Key & Lock
     _body: Pull out the cube with the key to open a locked spool.
-    _icon: {fileID: 21300000, guid: 7e7cf4b50a93b654f9ffb45191ca02a0, type: 3}
+    _icon: {fileID: 21300000, guid: 6e18426c560b17b49aa154b83a5015b7, type: 3}
   - _feature: 5
     _level: 41
     _title: Hidden Cubes
     _body: Grey cubes hide their colour. Pull a cube next to them to show it.
-    _icon: {fileID: 21300000, guid: ee1bb29ca83734d42ba51eb0c677c6bc, type: 3}
+    _icon: {fileID: 21300000, guid: 0c7be5c96066be3458b98585d1b069e1, type: 3}

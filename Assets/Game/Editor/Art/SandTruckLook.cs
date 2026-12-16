@@ -10,7 +10,7 @@ namespace ThreadPuzzle.EditorTools.Art
     /// Sand Truck look: builds this game's spool / cube / coil materials from the untouched truck materials in
     /// Art/SandTruck/Source (shader "SandTruck/Pastel Truck") and points the yarn palette at them.
     /// Colours and light values are copied as they are. Only four things are refitted to our meshes: the gradient
-    /// range (truck size), the fake light direction (the truck camera looks down, ours looks forward), the
+    /// range (truck size), the key light (ours comes from the upper left, with rim / bounce / fake occlusion), the
     /// highlight strength (flat cube faces) and the baked AO (painted for the truck's UVs, so it is off). The old Plastic_ / Yarn_ materials stay in the project.
     /// </summary>
     public static class SandTruckLook
@@ -20,11 +20,14 @@ namespace ThreadPuzzle.EditorTools.Art
         private const string MaterialFolder = Root + "/Materials";
         private const string TextureFolder = "Assets/Game/Art/Generated";
         private const string PalettePath = "Assets/Game/Data/YarnPalette.asset";
-        private const string TruckShader = "SandTruck/Pastel Truck";
         private const string YarnShader = "ThreadPuzzle/Pastel Yarn";
 
-        // Sand Truck's camera looks 70 degrees down; its light direction is turned by this so it hits our front faces the same way.
-        private const float TruckCameraPitch = 70f;
+        // Soft "studio" key light for our forward camera (Sand Truck's own direction is made for a camera that looks down).
+        private static readonly Vector4 KeyLightDirection = new Vector4(-0.62f, 0.72f, -0.62f, 0f);
+        private const float KeyLightSharpness = 0.5f;
+        private const float KeyLightCutoff = 0.57f;
+        private const float EdgeDarkening = 0.12f;
+
         private const float FadedAlpha = 0.82f;
         private const float CoilTwistRepeats = 18f;
 
@@ -42,9 +45,8 @@ namespace ThreadPuzzle.EditorTools.Art
         public static void ApplyColours()
         {
             YarnPalette palette = AssetDatabase.LoadAssetAtPath<YarnPalette>(PalettePath);
-            Shader truck = Shader.Find(TruckShader);
             Shader yarn = Shader.Find(YarnShader);
-            if (palette == null || truck == null || yarn == null)
+            if (palette == null || yarn == null)
             {
                 Debug.LogWarning("[SandTruckLook] Palette or shaders missing - nothing changed.");
                 return;
@@ -64,13 +66,17 @@ namespace ThreadPuzzle.EditorTools.Art
                     continue;
                 }
 
-                Material spool = Build($"Spool_{name}", truck, source, BobbinGradient, SpoolHighlight);
+                Material spool = Build($"Spool_{name}", yarn, source, BobbinGradient, SpoolHighlight);
                 Material faded = Build($"SpoolFade_{name}", yarn, source, BobbinGradient, SpoolHighlight);
+                SpoolLight(spool);
+                SpoolLight(faded);
                 Fade(faded);
                 Material cube = Build($"Cube_{name}", yarn, source, CubeGradient, CubeHighlight);
                 Stitch(cube, knit, knitNormal, Vector2.one, 0.6f, 1.15f);
+                CubeLight(cube);
                 Material wound = Build($"Coil_{name}", yarn, source, BobbinGradient, CubeHighlight);
                 Stitch(wound, coil, coilNormal, new Vector2(CoilTwistRepeats, 1f), 1f, 1.25f);
+                Light(wound, 0.35f, 0.25f);
 
                 // [HDR] shader colours are linear; the palette colour (threads, pops) is a normal sRGB colour.
                 Color screen = Color.Lerp(source.GetColor("_MiddleColor"), source.GetColor("_TopColor"), PaletteTopShare).gamma;
@@ -140,18 +146,38 @@ namespace ThreadPuzzle.EditorTools.Art
             m.SetFloat("_GradientMin", gradient.x);
             m.SetFloat("_GradientMax", gradient.y);
             m.SetFloat("_HighlightStrength", source.GetFloat("_HighlightStrength") * highlight);
-            Vector3 light = Quaternion.Euler(-TruckCameraPitch, 0f, 0f) * source.GetVector("_FakeLightDirection");
-            m.SetVector("_FakeLightDirection", light);
-            if (shader.name == TruckShader)
-            {
-                m.SetFloat("_UseAOMap", 0f);
-                m.SetTexture("_AOMap", null);
-                m.DisableKeyword("_USE_AO_MAP");
-            }
-
+            // Key light from the upper left: the figure's left side is bright and its right side is in soft shade, so it reads as 3D.
+            m.SetVector("_FakeLightDirection", KeyLightDirection.normalized);
+            m.SetFloat("_FakeShadowSharpness", KeyLightSharpness);
+            m.SetFloat("_FakeShadowCutoff", KeyLightCutoff);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        private static void Light(Material m, float rim, float bounce)
+        {
+            m.SetFloat("_RimStrength", rim);
+            m.SetFloat("_BounceStrength", bounce);
+            m.SetFloat("_RichShade", 1f);
+            m.SetFloat("_EdgeDarkening", EdgeDarkening);
+        }
+
+        private static void SpoolLight(Material m)
+        {
+            Light(m, 0.6f, 0.3f);
+            m.SetFloat("_GlossStrength", 0.35f);
+            m.SetFloat("_WaistStrength", 0.45f);
+            m.SetFloat("_SideStrength", 0.16f);
+        }
+
+        private static void CubeLight(Material m)
+        {
+            Light(m, 0.4f, 0.25f);
+            m.SetFloat("_SeamStrength", 0.45f);
+            m.SetFloat("_SeamWidth", 0.14f);
+            m.SetVector("_HeightRange", new Vector4(-0.2f, 3.6f, 0f, 0f));
+            m.SetFloat("_HeightStrength", 0.12f);
         }
 
         private static void Stitch(Material m, Texture2D albedo, Texture2D normal, Vector2 tiling, float relief, float boost)
@@ -173,6 +199,54 @@ namespace ThreadPuzzle.EditorTools.Art
         }
 
         private static Texture2D Texture(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{TextureFolder}/{name}.png");
+
+        // ---------------------------------------------------------------- contact shadow
+
+        private const string SpoolPrefab = "Assets/Game/Prefabs/Spool.prefab";
+        private const string ShadowName = "ContactShadow";
+        private const int ShadowQueueOffset = -50;
+        private static readonly Color ShadowColor = new Color(0.05f, 0.08f, 0.20f, 0.85f);
+        private static readonly Vector3 ShadowPosition = new Vector3(0.035f, -0.262f, -0.03f);
+        private static readonly Vector3 ShadowScale = new Vector3(0.82f, 0.82f, 1f);
+
+        /// <summary>One soft dark quad under the spool (no realtime shadows). Only adds the child when it is missing.</summary>
+        [MenuItem("Thread Puzzle/Art/Add Spool Contact Shadow")]
+        public static void AddContactShadow()
+        {
+            string path = $"{MaterialFolder}/SpoolShadow.mat";
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                Material blob = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/BlobShadow.mat");
+                m = new Material(blob);
+                m.SetColor("_BaseColor", ShadowColor);
+                m.SetFloat("_QueueOffset", ShadowQueueOffset); // drawn before the see-through back spools
+                m.renderQueue = (int)RenderQueue.Transparent + ShadowQueueOffset;
+                m.enableInstancing = true;
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(SpoolPrefab);
+            if (root.transform.Find(ShadowName) == null)
+            {
+                GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quad.name = ShadowName;
+                Object.DestroyImmediate(quad.GetComponent<Collider>());
+                quad.transform.SetParent(root.transform, false);
+                quad.transform.SetLocalPositionAndRotation(ShadowPosition, Quaternion.Euler(90f, 0f, 0f));
+                quad.transform.localScale = ShadowScale;
+                MeshRenderer renderer = quad.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = m;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                PrefabUtility.SaveAsPrefabAsset(root, SpoolPrefab);
+            }
+
+            PrefabUtility.UnloadPrefabContents(root);
+            AssetDatabase.SaveAssets();
+        }
 
         // ---------------------------------------------------------------- background
 

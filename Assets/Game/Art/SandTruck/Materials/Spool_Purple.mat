@@ -8,11 +8,12 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Spool_Purple
-  m_Shader: {fileID: 4800000, guid: e2cac3ccd7bd9fd4881fd18f585ab7b2, type: 3}
+  m_Shader: {fileID: 4800000, guid: a3f04976184f47644b43c5ccd7c006e9, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _USE_AO_MAP
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
@@ -24,36 +25,64 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _AOMap:
+        m_Texture: {fileID: 2800000, guid: 0e7c6bfc6e7eb414488d669b65c83057, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AOStrength: 0.192
+    - _Alpha: 1
     - _Ambient: 0.64
+    - _BounceStrength: 0.3
+    - _BumpScale: 1
     - _DarkStrength: 0.719
-    - _EdgeDarkening: 0.5
+    - _DstBlend: 0
+    - _EdgeDarkening: 0.12
     - _FakeLightIntensity: 0.167
-    - _FakeShadowCutoff: 0.521
+    - _FakeShadowCutoff: 0.57
     - _FakeShadowIntensity: 0.46
     - _FakeShadowSharpness: 0.5
+    - _GlossSize: 60
+    - _GlossStrength: 0.35
     - _GradientMax: 0.45
     - _GradientMin: -1.55
     - _GradientPower: 0.91
+    - _HeightStrength: 0
     - _HighlightSize: 6.8
     - _HighlightStrength: 0.104
     - _LightWrap: 0.42
     - _RealLightInfluence: 0.237
+    - _RichShade: 1
+    - _RimStrength: 0.6
     - _Saturation: 1.04
-    - _UseAOMap: 0
+    - _SeamStrength: 0
+    - _SeamWidth: 0.14
+    - _SideRadius: 0.25
+    - _SideStrength: 0.16
+    - _SrcBlend: 1
+    - _StitchBoost: 1
+    - _StitchStrength: 1
+    - _UseAOMap: 1
+    - _WaistStrength: 0.45
     m_Colors:
     - _BottomColor: {r: 0.13462064, g: 0.0117647005, b: 0.41960785, a: 1}
+    - _BounceColor: {r: 0.35, g: 0.45, b: 0.65, a: 1}
     - _DarkTint: {r: 0.19793104, g: 0.12941177, b: 0.42352942, a: 1}
     - _FakeLightColor: {r: 0.6830212, g: 0.5803922, b: 1, a: 1}
-    - _FakeLightDirection: {r: -0.18, g: 0.7272941, b: -0.79946446, a: 0}
+    - _FakeLightDirection: {r: -0.5464729, g: 0.63461375, b: -0.5464729, a: 0}
     - _FakeShadowColor: {r: 0.02099023, g: 0.016420439, b: 0.028301895, a: 1}
+    - _HeightRange: {r: 0, g: 4, b: 0, a: 0}
     - _HighlightColor: {r: 0.7853284, g: 0.72156864, b: 1, a: 1}
     - _MiddleColor: {r: 0.32157984, g: 0.08627453, b: 0.81960785, a: 1}
+    - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _TopColor: {r: 0.34365225, g: 0.062745094, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

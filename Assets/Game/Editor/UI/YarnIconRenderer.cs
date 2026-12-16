@@ -1,0 +1,299 @@
+using System;
+using System.IO;
+using ThreadPuzzle.Core;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+
+namespace ThreadPuzzle.EditorTools.UI
+{
+    /// <summary>
+    /// Photographs the game's own spool / cube prefabs on a transparent background for the UI (power-up icon, fail popup,
+    /// NEW FEATURE pictures). Writes Tools/ui_source/render_*.png; Tools/yarn_ui.py turns them into the final sprites.
+    /// Nothing is saved in the scene. Edit mode only.
+    /// </summary>
+    public static class YarnIconRenderer
+    {
+        private const string OutputFolder = "Tools/ui_source";
+        private const string SpoolPath = "Assets/Game/Prefabs/Spool.prefab";
+        private const string CubePath = "Assets/Game/Prefabs/YarnCube.prefab";
+        private const string KeyPath = "Assets/Game/Prefabs/KeyFlyer.prefab";
+        private const string PalettePath = "Assets/Game/Data/YarnPalette.asset";
+        private const int PictureWidth = 1120;
+        private const int PictureHeight = 700;
+        private const int IconSize = 512;
+        private const int Samples = 8;
+        private const float SpoolPitch = -28f;
+        private static readonly Vector3 Stage = new(500f, 500f, 500f);
+
+        private static YarnPalette _palette;
+        private static Transform _root;
+        private static Material _gold;
+
+        [MenuItem("Thread Puzzle/UI/Render Yarn Icons")]
+        public static void RenderAll()
+        {
+            if (Application.isPlaying)
+            {
+                Debug.LogWarning("[YarnIconRenderer] Stop Play mode first.");
+                return;
+            }
+
+            _palette = AssetDatabase.LoadAssetAtPath<YarnPalette>(PalettePath);
+            _gold = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/Feature_Gold.mat"));
+            _gold.SetFloat("_Metallic", 0f);
+            _gold.SetFloat("_Smoothness", 0.7f);
+            _gold.SetColor("_BaseColor", new Color(1f, 0.74f, 0.12f));
+            Picture("render_slot", IconSize, IconSize, 0.40f, () => Spool("Orange", Vector3.zero, 5));
+            Picture("render_fail", PictureWidth, PictureHeight, 0.46f, () =>
+            {
+                Spool("Pink", new Vector3(-0.49f, 0.04f, 0.2f), 5);
+                Spool("Yellow", Vector3.zero, 5);
+                Spool("Blue", new Vector3(0.49f, 0.04f, 0.2f), 5);
+            });
+            Picture("render_mystery", PictureWidth, PictureHeight, 0.40f, () =>
+            {
+                Cover(Spool("Red", new Vector3(-0.3f, 0f, 0f), 0));
+                Cover(Spool("Red", new Vector3(0.3f, 0f, 0f), 0));
+            });
+            Picture("render_frozen", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Orange", Vector3.zero, 5), "Blockers/Ice"));
+            Picture("render_chained", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Yellow", Vector3.zero, 0), "Blockers/Chain"));
+            Picture("render_linked", PictureWidth, PictureHeight, 0.40f, () =>
+            {
+                Spool("Pink", new Vector3(-0.36f, 0f, 0f), 5);
+                Spool("Blue", new Vector3(0.36f, 0f, 0f), 5);
+                Rope();
+            });
+            Picture("render_key", PictureWidth, PictureHeight, 0.40f, () =>
+            {
+                Show(Spool("Green", new Vector3(0.24f, 0f, 0f), 0), "Blockers/Lock");
+                Key(new Vector3(-0.30f, 0.02f, -0.2f));
+            });
+            Picture("render_hidden", PictureWidth, PictureHeight, 0.42f, () =>
+            {
+                Cube(_palette.HiddenMaterial, 0, 0);
+                Cube(Wool("Red"), 1, 0);
+                Cube(Wool("Yellow"), 2, 0);
+                Cube(Wool("Red"), 0, 1);
+                Cube(_palette.HiddenMaterial, 1, 1);
+                Cube(_palette.HiddenMaterial, 2, 1);
+            });
+            Object.DestroyImmediate(_gold);
+            Debug.Log("[YarnIconRenderer] Icons rendered to " + OutputFolder + " - now run Tools/yarn_ui.py.");
+        }
+
+        private static void Picture(string name, int width, int height, float halfHeight, Action build)
+        {
+            _root = new GameObject("YarnIconStage") { hideFlags = HideFlags.HideAndDontSave }.transform;
+            _root.position = Stage;
+            RenderTexture target = null;
+            Texture2D image = null;
+            try
+            {
+                build();
+                GameObject eye = new("Eye");
+                eye.transform.SetParent(_root, false);
+                Gild(_root);
+                eye.transform.localPosition = new Vector3(0f, 0f, -5f);
+                Camera camera = eye.AddComponent<Camera>();
+                camera.orthographic = true;
+                camera.orthographicSize = halfHeight;
+                camera.nearClipPlane = 0.1f;
+                camera.farClipPlane = 20f;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.clear;
+                camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
+                target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = Samples };
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                image = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                image.Apply();
+                RenderTexture.active = null;
+                camera.targetTexture = null;
+                File.WriteAllBytes($"{OutputFolder}/{name}.png", image.EncodeToPNG());
+            }
+            finally
+            {
+                Object.DestroyImmediate(_root.gameObject);
+                if (target != null)
+                {
+                    target.Release();
+                    Object.DestroyImmediate(target);
+                }
+
+                if (image != null)
+                {
+                    Object.DestroyImmediate(image);
+                }
+            }
+        }
+
+        private static int ColorIndex(string color)
+        {
+            for (int i = 0; i < _palette.Count; i++)
+            {
+                if (_palette.GetName(i) == color)
+                {
+                    return i;
+                }
+            }
+
+            return 0;
+        }
+
+        private static Material Wool(string color) => _palette.GetMaterial(ColorIndex(color));
+
+        private static GameObject Add(string path, Vector3 position, Quaternion rotation)
+        {
+            GameObject go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path), _root);
+            go.transform.SetLocalPositionAndRotation(position, rotation);
+            go.SetActive(true);
+            return go;
+        }
+
+        private static GameObject Spool(string color, Vector3 position, int coils)
+        {
+            GameObject spool = Add(SpoolPath, position, Quaternion.Euler(SpoolPitch, 0f, 0f));
+            int index = ColorIndex(color);
+            foreach (Transform part in spool.transform)
+            {
+                bool body = part.name == "Visual";
+                part.gameObject.SetActive(body);
+            }
+
+            foreach (MeshRenderer renderer in spool.transform.Find("Visual").GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.name.StartsWith("Coil_", StringComparison.Ordinal))
+                {
+                    renderer.gameObject.SetActive(true);
+                    renderer.enabled = int.Parse(renderer.name.Substring(5)) < coils;
+                    renderer.sharedMaterial = _palette.GetWoundMaterial(index);
+                }
+                else if (renderer.name == "Body")
+                {
+                    renderer.sharedMaterial = _palette.GetPlasticMaterial(index);
+                }
+            }
+
+            return spool;
+        }
+
+        private static void Show(GameObject spool, string path)
+        {
+            Transform part = Find(spool.transform, path);
+            if (part == null)
+            {
+                Debug.LogWarning($"[YarnIconRenderer] {path} not found on the spool prefab.");
+                return;
+            }
+
+            for (Transform t = part; t != spool.transform; t = t.parent)
+            {
+                if (!t.gameObject.activeSelf)
+                {
+                    t.gameObject.SetActive(true);
+                    foreach (Transform sibling in t.parent)
+                    {
+                        if (sibling != t && t.parent != spool.transform)
+                        {
+                            sibling.gameObject.SetActive(false);
+                        }
+                    }
+                }
+            }
+
+            foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.gameObject.SetActive(true);
+                renderer.enabled = true;
+            }
+        }
+
+        /// <summary>The dark "?" spool: body in the cover material + the question mark.</summary>
+        private static void Cover(GameObject spool)
+        {
+            Material dark = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/MysteryCover.mat");
+            foreach (MeshRenderer renderer in spool.GetComponentsInChildren<MeshRenderer>())
+            {
+                renderer.sharedMaterial = dark;
+            }
+
+            Show(spool, "MysteryCover/Mark");
+        }
+
+        /// <summary>Metallic gold needs a sky to reflect; on the empty stage a bright matte gold photographs better.</summary>
+        private static void Gild(Transform part)
+        {
+            foreach (MeshRenderer renderer in part.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer.sharedMaterial != null && renderer.sharedMaterial.name == "Feature_Gold")
+                {
+                    renderer.sharedMaterial = _gold;
+                }
+            }
+        }
+
+        private static Transform Find(Transform root, string path)
+        {
+            Transform direct = root.Find(path);
+            if (direct != null)
+            {
+                return direct;
+            }
+
+            string leaf = path.Substring(path.LastIndexOf('/') + 1);
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == leaf)
+                {
+                    return t;
+                }
+            }
+
+            return null;
+        }
+
+        private static void Rope()
+        {
+            GameObject rope = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            rope.transform.SetParent(_root, false);
+            rope.transform.SetLocalPositionAndRotation(new Vector3(0f, -0.01f, -0.06f), Quaternion.Euler(0f, 0f, 90f));
+            rope.transform.localScale = new Vector3(0.07f, 0.2f, 0.07f);
+            rope.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/Feature_Rope.mat");
+        }
+
+        private static void Key(Vector3 position)
+        {
+            GameObject key = Add(KeyPath, position, Quaternion.Euler(0f, 0f, 35f));
+            Bounds bounds = new(key.transform.position, Vector3.zero);
+            foreach (Renderer renderer in key.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.gameObject.SetActive(true);
+                renderer.enabled = true;
+                bounds.Encapsulate(renderer.bounds);
+            }
+
+            key.transform.localScale *= 0.55f / Mathf.Max(0.01f, bounds.size.x);
+        }
+
+        private static void Cube(Material material, int column, int row)
+        {
+            const float Size = 0.3f;
+            GameObject cube = Add(CubePath, Vector3.zero, Quaternion.identity);
+            Quaternion turn = Quaternion.Euler(14f, 28f, 0f);
+            cube.transform.SetLocalPositionAndRotation(turn * new Vector3((column - 1) * Size, (0.5f - row) * Size, 0f), turn);
+            cube.transform.localScale = Vector3.one * Size;
+            foreach (Transform child in cube.transform)
+            {
+                child.gameObject.SetActive(false);
+            }
+
+            MeshRenderer renderer = cube.GetComponentInChildren<MeshRenderer>(true);
+            renderer.enabled = true;
+            renderer.sharedMaterial = material;
+        }
+    }
+}

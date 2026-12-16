@@ -1,0 +1,432 @@
+"""Yarn UI sprites: Sand Truck's UI pieces (Tools/ui_source) turned into this game's own "knitted" look.
+
+What changes against Sand Truck: blue parts -> ACCENT colour, cold white panels -> warm cream, knit texture on the coloured
+parts, a stitched (dashed thread) line inside every edge, yarn balls on the panels, own texts and icons.
+Run:  python Tools/yarn_ui.py    (writes Assets/Game/Art/UI/Yarn, then re-import in Unity)
+Colour change: edit ACCENT_HUE (degrees) and run again. Needs numpy, Pillow, opencv-python.
+"""
+import os
+import sys
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "Tools", "ui_source")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "Assets", "Game", "Art", "UI", "Yarn")
+FONT = os.path.join(ROOT, "Assets", "Game", "Art", "Fonts", "LilitaOne-Regular.ttf")
+
+ACCENT_HUE = float(os.environ.get("ACCENT_HUE", 338))   # raspberry wool
+SOURCE_HUE = 216.0                                       # Sand Truck blue
+ACCENT_SAT = 0.94
+CREAM = np.array([1.035, 1.0, 0.93])                     # tint of the white panels
+INSET = np.array([1.07, 0.90, 1.04])                    # rosy tint of the sunk picture boxes
+THREAD = (255, 246, 226)
+
+
+# ------------------------------------------------------------------ helpers
+
+def load(name):
+    return np.asarray(Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")).astype(np.float32) / 255
+
+
+def save(img, name, size=None):
+    im = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+    if size:
+        im = im.resize(size, Image.LANCZOS)
+    im.save(os.path.join(OUT, name + ".png"))
+
+
+def over(dst, src, x, y):
+    """Alpha-composites src onto dst (both straight alpha, float)."""
+    h, w = src.shape[:2]
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, dst.shape[1]), min(y + h, dst.shape[0])
+    s, d = src[y0 - y:y1 - y, x0 - x:x1 - x], dst[y0:y1, x0:x1]
+    sa, da = s[..., 3:], d[..., 3:]
+    a = sa + da * (1 - sa)
+    d[..., :3] = np.where(a > 0, (s[..., :3] * sa + d[..., :3] * da * (1 - sa)) / np.maximum(a, 1e-5), 0)
+    d[..., 3:] = a
+
+
+def knit(w, h, cell=26):
+    """Rows of V stitches, 0 (groove) .. 1 (top of the yarn)."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = (x / cell) % 1.0
+    v = y / (cell * 0.72) + np.abs(u - 0.5) * 1.15
+    return (0.5 + 0.5 * np.cos(2 * np.pi * v)) * np.clip(1 - np.abs(np.abs(u - 0.5) - 0.25) * 3.2, 0.25, 1)
+
+
+def recolour(img, texture=0.10):
+    """Blue -> accent (with a faint knit in it), cold greys / whites -> warm ones. Alpha and shading stay."""
+    rgb = np.clip(img[..., :3], 0, 1).astype(np.float32)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    blue = np.clip((hsv[..., 1] - 0.22) / 0.16, 0, 1) * ((hsv[..., 0] > 180) & (hsv[..., 0] < 262))
+    shifted = hsv.copy()
+    shifted[..., 0] = (ACCENT_HUE + (hsv[..., 0] - SOURCE_HUE) * 0.45) % 360
+    shifted[..., 1] = np.clip(hsv[..., 1] * ACCENT_SAT, 0, 1)
+    accent = cv2.cvtColor(shifted, cv2.COLOR_HSV2RGB)
+    if texture > 0:
+        accent = accent * (1 + (knit(img.shape[1], img.shape[0]) - 0.45)[..., None] * texture * 2)
+    cold = ((hsv[..., 1] <= 0.4) & (hsv[..., 0] > 190) & (hsv[..., 0] < 275)).astype(np.float32)
+    grey = hsv[..., 2:3]
+    warm = np.clip(grey * CREAM * (1 - hsv[..., 1:2] * np.array([0.12, 0.42, 0.30])), 0, 1)
+    out = rgb * (1 - cold[..., None]) + warm * cold[..., None]
+    out = out * (1 - blue[..., None]) + accent * blue[..., None]
+    return np.dstack([out, img[..., 3]])
+
+
+def stitches(img, inset, dash=20, gap=13, width=5, box=None, colour=THREAD, alpha=0.95, solid=0.85):
+    """Dashed thread that follows the shape's edge at 'inset' pixels. box = (x0, y0, x1, y1) limits it to one part."""
+    h, w = img.shape[:2]
+    mask = (img[..., 3] > solid).astype(np.uint8)
+    if box:
+        keep = np.zeros_like(mask)
+        keep[box[1]:box[3], box[0]:box[2]] = 1
+        mask *= keep
+    # holes inside the shape (see-through pixels) must not bend the thread
+    outside, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(mask, outside, -1, 1, cv2.FILLED)
+    dist = cv2.distanceTransform(cv2.copyMakeBorder(mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.DIST_L2, 5)[1:-1, 1:-1]
+    inner = cv2.GaussianBlur((dist >= inset).astype(np.float32), (0, 0), 2.5)
+    contours, _ = cv2.findContours((inner > 0.5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not contours:
+        return
+    pts = max(contours, key=len)[:, 0].astype(np.float32)
+    k = 9
+    pad = np.vstack([pts[-k:], pts, pts[:k]])
+    pts = np.stack([np.convolve(pad[:, i], np.ones(2 * k + 1) / (2 * k + 1), "valid") for i in (0, 1)], 1)
+    seg = np.hypot(*np.diff(np.vstack([pts, pts[:1]]), axis=0).T)
+    along = np.concatenate([[0], np.cumsum(seg)])
+    total = along[-1]
+    count = max(4, int(round(total / (dash + gap))))
+    step = total / count
+    s = 4
+    layer = Image.new("L", (w * s, h * s), 0)
+    draw = ImageDraw.Draw(layer)
+    loop = np.vstack([pts, pts[:1]])
+    for i in range(count):
+        t = np.linspace(i * step, i * step + dash, 8)
+        line = [(float(np.interp(v % total, along, loop[:, 0]) + 0.5) * s, float(np.interp(v % total, along, loop[:, 1]) + 0.5) * s) for v in t]
+        draw.line(line, fill=255, width=width * s, joint="curve")
+        for p in (line[0], line[-1]):
+            r = width * s / 2
+            draw.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=255)
+    a = np.asarray(layer.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    shadow = np.roll(a, 2, axis=0)
+    over(img, np.dstack([np.zeros((h, w, 3)), shadow * 0.28]).astype(np.float32), 0, 0)
+    over(img, np.dstack([np.ones((h, w, 3)) * np.array(colour) / 255, a * alpha]).astype(np.float32), 0, 0)
+
+
+def slice9(tile, w, h, m):
+    """Stretches the middle of a tile, keeps its corners. m = (left, top, right, bottom)."""
+    th, tw = tile.shape[:2]
+    xs = np.concatenate([np.arange(m[0]), np.linspace(m[0], tw - m[2] - 1, w - m[0] - m[2]), np.arange(tw - m[2], tw)]).round().astype(int)
+    ys = np.concatenate([np.arange(m[1]), np.linspace(m[1], th - m[3] - 1, h - m[1] - m[3]), np.arange(th - m[3], th)]).round().astype(int)
+    return tile[ys][:, xs].copy()
+
+
+def text(word, size, spacing=0):
+    """White Lilita One with a thick black outline and a short drop, like Sand Truck's titles."""
+    s = 3
+    font = ImageFont.truetype(FONT, size * s)
+    stroke = int(size * 0.075 * s)
+    box = font.getbbox(word, stroke_width=stroke)
+    w, h = box[2] - box[0] + 8 * s, box[3] - box[1] + 16 * s
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    o = (4 * s - box[0], 4 * s - box[1])
+    d.text((o[0], o[1] + 5 * s), word, font=font, fill=(35, 8, 24, 255), stroke_width=stroke, stroke_fill=(35, 8, 24, 255))
+    d.text(o, word, font=font, fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=(35, 8, 24, 255))
+    im = im.resize((w // s, h // s), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32) / 255
+
+
+def yarn_ball(size, hue, outline=True):
+    """A wound ball of wool with a loose tail, drawn big and scaled down."""
+    n = size * 3
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    c, r = n * 0.46, n * 0.36
+    dx, dy = (x - c) / r, (y - c) / r
+    d = np.hypot(dx, dy)
+    z = np.sqrt(np.clip(1 - d * d, 0, 1))
+    shade = np.clip(0.62 + 0.42 * (-dx * 0.45 - dy * 0.6 + z * 0.65), 0.35, 1.12)
+    wound = np.zeros((n, n), np.float32)
+    # three bundles of parallel strands, each lying over the previous one
+    for ang, shift, half, freq in ((0.35, 0.0, 2.0, 13), (-0.75, 0.16, 0.50, 13), (1.35, -0.28, 0.36, 13)):
+        u = dx * np.cos(ang) + dy * np.sin(ang)
+        v = -dx * np.sin(ang) + dy * np.cos(ang)
+        band = v - shift + (u * u) * 0.30 * (1 if shift >= 0 else -1)
+        inside = np.abs(band) < half
+        strand = 0.5 + 0.5 * np.cos(band * freq * np.pi)
+        edge = np.clip((half - np.abs(band)) / 0.05, 0, 1)
+        wound = np.where(inside, (0.45 + 0.55 * strand) * (0.55 + 0.45 * edge), wound)
+    hsv = np.zeros((n, n, 3), np.float32)
+    hsv[..., 0] = hue
+    hsv[..., 1] = np.clip(0.92 - 0.26 * wound * shade, 0, 1)
+    hsv[..., 2] = np.clip((0.74 + 0.36 * wound) * (0.35 + 0.65 * shade), 0, 1)
+    rgb = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+    alpha = np.clip((1 - d) * r / 2, 0, 1)
+    img = np.zeros((n, n, 4), np.float32)
+    tail = [(c + r * 0.25, c + r * 0.93), (c + r * 0.75, c + r * 1.18), (c + r * 1.15, c + r * 1.02), (c + r * 1.38, c + r * 1.24)]
+    t = np.linspace(0, 1, 60)[:, None]
+    p = [np.array(q, np.float32) for q in tail]
+    curve = (1 - t) ** 3 * p[0] + 3 * (1 - t) ** 2 * t * p[1] + 3 * (1 - t) * t ** 2 * p[2] + t ** 3 * p[3]
+    for width, colour in ((n * 0.075, (35, 8, 24, 255)), (n * 0.043, tuple(int(v * 255) for v in cv2.cvtColor(np.float32([[[hue, 0.66, 0.95]]]), cv2.COLOR_HSV2RGB)[0, 0]) + (255,))):
+        im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        dr.line([tuple(q) for q in curve], fill=colour, width=int(width), joint="curve")
+        for q in (curve[0], curve[-1]):
+            dr.ellipse((q[0] - width / 2, q[1] - width / 2, q[0] + width / 2, q[1] + width / 2), fill=colour)
+        over(img, np.asarray(im).astype(np.float32) / 255, 0, 0)
+    if outline:
+        ring = np.clip((1.085 - d) * r / 2, 0, 1)
+        over(img, np.dstack([np.ones((n, n, 3)) * np.array([35, 8, 24]) / 255, ring]).astype(np.float32), 0, 0)
+    over(img, np.dstack([rgb, alpha]), 0, 0)
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").resize((size, size), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32) / 255
+
+
+# ------------------------------------------------------------------ panels
+
+PLATE_OVERLAP = 57      # the title plate sticks out this far above the panel body
+
+
+def panel_parts():
+    p = load("panel")
+    top, row, bottom = p[PLATE_OVERLAP:215].copy(), p[600:601], p[800:1047].copy()
+    top[:, 100:748] = top[:, 104:105]
+    tile = np.vstack([top, np.repeat(row, 40, 0), bottom])
+    inset = p[238:556, 98:752].copy()
+    plate = p[0:172, 112:736].copy()
+    plate[:, 62:562] = plate[:, 62:63]
+    x = np.linspace(-1, 1, 500)[None, :, None]
+    glow = np.clip(1 - x * x, 0, 1) * 0.09
+    rows = np.clip(1 - ((np.arange(172) - 76) / 70.0) ** 2, 0, 1)[:, None, None]
+    plate[:, 62:562, :3] = np.clip(plate[:, 62:562, :3] + glow * rows * (plate[:, 62:562, 2:3] > 0.5), 0, 1)
+    return tile, inset, plate
+
+
+def panel(name, height, insets, plate_width):
+    tile, inset, plate = panel_parts()
+    body = slice9(tile, 848, height, (110, 150, 110, 120))
+    body = recolour(body, 0)
+    stitches(body, 24, 22, 14, 5, box=(0, 0, 848, height - 11), colour=(226, 150, 176), alpha=0.9)
+    img = np.zeros((height + PLATE_OVERLAP, 848, 4), np.float32)
+    over(img, body, 0, PLATE_OVERLAP)
+    for x, y, w, h in insets:
+        box = recolour(slice9(inset, w + 30, h + 30, (75, 75, 75, 75)), 0)
+        dark = np.clip((0.77 - box[..., 2:3]) / 0.07, 0, 1)         # only the sunk part, not its light rim
+        box[..., :3] *= 1 + dark * (INSET - 1)
+        over(img, box, x - 15, y - 15)
+    if plate_width:
+        pl = recolour(slice9(plate, plate_width, 172, (70, 60, 70, 60)), 0.11)
+        stitches(pl, 19, 20, 13, 5, box=(0, 0, plate_width, 159))
+        over(img, pl, (848 - plate_width) // 2, 0)
+    save(img, name)
+
+
+# ------------------------------------------------------------------ ribbon banner
+
+def banner(name, word, size):
+    b = load("banner_complete")
+    h, w = b.shape[:2]
+    ref_x, x0, x1 = 196, 200, 690
+
+    def edges(x):
+        y = np.where(b[:, x, 3] > 0.9)[0]
+        return y.min(), y.max()
+
+    xs = np.arange(x0, x1)
+    tops = np.array([edges(x)[0] for x in xs], np.float32)
+    bots = np.array([edges(x)[1] for x in xs], np.float32)
+    fit = lambda v: np.polyval(np.polyfit(xs, v, 2), xs)
+    tops, bots = fit(tops), fit(bots)
+    t0, b0 = edges(ref_x)
+    col, clean = b[:, ref_x].copy(), b.copy()
+    yy = np.arange(h, dtype=np.float32)
+    for i, x in enumerate(xs):
+        src = np.interp(yy, [tops[i] - 8, tops[i], bots[i], bots[i] + 14], [t0 - 8, t0, b0, b0 + 14])
+        for c in range(4):
+            clean[:, x, c] = np.interp(src, yy, col[:, c])
+        clean[(yy < tops[i] - 8) | (yy > bots[i] + 14), x, 3] = 0
+        m = 1 + 0.07 * (1 - ((x - 445) / 250.0) ** 2)
+        clean[:, x, :3] = np.clip(clean[:, x, :3] * m, 0, 1)
+    img = recolour(clean, 0.11)
+    # stitches along the top and bottom curve of the middle part
+    curve_x = np.arange(118, 772)
+    c_top, c_bot = np.polyval(np.polyfit(xs, tops, 2), curve_x) + 19, np.polyval(np.polyfit(xs, bots, 2), curve_x) - 23
+    s = 4
+    layer = Image.new("L", (w * s, h * s), 0)
+    d = ImageDraw.Draw(layer)
+    for line in (c_top, c_bot):
+        for k in range(0, len(curve_x) - 20, 34):
+            p = [((curve_x[k + j]) * s, line[k + j] * s) for j in range(0, 21, 4)]
+            d.line(p, fill=255, width=5 * s, joint="curve")
+            for q in (p[0], p[-1]):
+                d.ellipse((q[0] - 2.5 * s, q[1] - 2.5 * s, q[0] + 2.5 * s, q[1] + 2.5 * s), fill=255)
+    a = np.asarray(layer.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    over(img, np.dstack([np.zeros((h, w, 3)), np.roll(a, 2, 0) * 0.28]).astype(np.float32), 0, 0)
+    over(img, np.dstack([np.ones((h, w, 3)) * np.array(THREAD) / 255, a * 0.95]).astype(np.float32), 0, 0)
+    # the word bends with the ribbon
+    t = text(word, size)
+    th, tw = t.shape[:2]
+    left = (w - tw) // 2
+    curve = np.polyfit(xs, (tops + bots) / 2, 2)
+    mid = np.polyval(curve, np.arange(left, left + tw))
+    bent = np.zeros((h, tw, 4), np.float32)
+    ty = np.arange(h, dtype=np.float32)
+    for x in range(tw):
+        src = ty - (mid[x] - th / 2)
+        for c in range(4):
+            bent[:, x, c] = np.interp(src, np.arange(th), t[:, x, c], 0, 0)
+    over(img, bent, left, 0)
+    save(img, name)
+
+
+# ------------------------------------------------------------------ small pieces
+
+def build():
+    os.makedirs(OUT, exist_ok=True)
+    pink, teal, yellow = ACCENT_HUE, 178, 44
+
+    panel("yarn_panel_settings", 740, [(99, 225, 650, 220)], 560)
+    panel("yarn_panel_fail", 990, [(99, 225, 650, 280)], 620)
+    panel("yarn_panel_feature", 1100, [(79, 250, 690, 370)], 0)
+    banner("yarn_banner_win", "WELL DONE!", 88)
+    banner("yarn_banner_feature", "NEW FEATURE!", 80)
+
+    for name in ("green", "teal"):
+        b = load("button_" + name)
+        b = slice9(b, 542, 170, (60, 50, 60, 50))
+        b[..., :3] *= 1 + (knit(542, 170, 30) - 0.45)[..., None] * 0.09 * (b[..., 1:2] > 0.3)
+        stitches(b, 23, 20, 13, 4, colour=(255, 255, 240), alpha=0.75)
+        save(b, "yarn_button_" + name)
+
+    g = recolour(load("settings_button"), 0.10)
+    save(g, "yarn_button_settings")
+    lb = load("level_bar")
+    bar = slice9(recolour(lb, 0), 330, 92, (46, 40, 46, 40))
+    solid = cv2.erode((bar[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
+    inner = np.clip((1 - bar[..., 3:]) / 0.45, 0, 1) * solid     # the see-through middle, with its soft edge
+    bar[..., :3] = bar[..., :3] * (1 - inner) + np.array([0.36, 0.13, 0.25]) * inner
+    stitches(bar, 16, 12, 9, 3, alpha=0.55, solid=0.3)
+    save(bar, "yarn_level_bar")
+
+    size = (164, 165)
+    box = recolour(load("booster_box"), 0.10)
+    stitches(box, 27, 13, 9, 4, alpha=0.8)
+    save(box, "yarn_booster_box", size)
+    locked = recolour(load("booster_locked"), 0)
+    stitches(locked, 27, 13, 9, 4, alpha=0.45)
+    save(locked, "yarn_booster_locked", size)
+    save(recolour(load("booster_level_bar"), 0), "yarn_booster_level_bar", (118, 46))
+    save(recolour(load("booster_count"), 0), "yarn_booster_count", (64, 64))
+    save(load("booster_plus"), "yarn_booster_plus", (64, 64))
+    save(load("close"), "yarn_close")
+    for name in ("sound", "music", "haptics", "red_line"):
+        save(load(name), "yarn_" + name)
+    for name in ("star_big", "star_left", "star_right"):
+        st = load(name)
+        stitches(st, 17, 13, 9, 4, colour=(255, 250, 225), alpha=0.85)
+        save(st, "yarn_" + name)
+    save(recolour(load("stars_inlet"), 0.08), "yarn_stars_inlet")
+    save(load("flares"), "yarn_flares")
+    save(load("hand")[60:1000, 120:960], "yarn_hand", (170, 190))
+    for name, hue in (("pink", pink), ("teal", teal), ("yellow", yellow)):
+        save(yarn_ball(230, hue), "yarn_ball_" + name)
+        save(yarn_ball(170, hue), "yarn_ball_small_" + name)
+
+
+
+
+def arrow(points, width, head, size, top, bottom):
+    """Fat glossy arrow along a curve (undo icon), same look as the shuffle icon: gradient, light edge, dark outline."""
+    s = 4
+    n = size * s
+    p = np.array(points, np.float32) * s
+
+    def shape(grow):
+        im = Image.new("L", (n, n), 0)
+        d = ImageDraw.Draw(im)
+        w = (width + grow * 2) * s
+        d.line([tuple(q) for q in p], fill=255, width=int(w), joint="curve")
+        d.ellipse((p[0][0] - w / 2, p[0][1] - w / 2, p[0][0] + w / 2, p[0][1] + w / 2), fill=255)
+        way = p[-1] - p[-6]
+        way /= np.hypot(*way)
+        side = np.array([-way[1], way[0]])
+        tip, base, half = p[-1] + way * (head * 0.95 * s), p[-1] - way * (head * 0.10 * s), head * 0.82 * s
+        tri = [tuple(tip), tuple(base + side * half), tuple(base - side * half)]
+        d.polygon(tri, fill=255)
+        r = (5 + grow) * s
+        for a, b in zip(tri, tri[1:] + tri[:1]):
+            d.line((a, b), fill=255, width=int(r * 2))
+            d.ellipse((a[0] - r, a[1] - r, a[0] + r, a[1] + r), fill=255)
+        return np.asarray(im.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255
+
+    y = np.linspace(0, 1, size)[:, None, None]
+    fill = np.array(top) / 255 * (1 - y) + np.array(bottom) / 255 * y
+    img = np.zeros((size, size, 4), np.float32)
+    dark = np.ones((size, size, 3)) * np.array([35, 8, 24]) / 255
+    body = shape(0)
+    over(img, np.dstack([dark, np.roll(shape(5), 3, 0)]).astype(np.float32), 0, 0)
+    over(img, np.dstack([dark, shape(5)]).astype(np.float32), 0, 0)
+    over(img, np.dstack([np.broadcast_to(fill, (size, size, 3)), body]).astype(np.float32), 0, 0)
+    light = np.clip(body - np.roll(body, 4, 0), 0, 1)
+    over(img, np.dstack([np.ones((size, size, 3)), light * 0.75]).astype(np.float32), 0, 0)
+    twist = knit(size, size, 12)
+    img[..., :3] *= 1 + (twist - 0.45)[..., None] * 0.10 * body[..., None]
+    return img
+
+
+def trimmed(name, pad=0):
+    img = load(name)
+    ys, xs = np.where(img[..., 3] > 0.02)
+    return img[max(ys.min() - pad, 0):ys.max() + pad, max(xs.min() - pad, 0):xs.max() + pad]
+
+
+def fit(img, w, h):
+    k = min(w / img.shape[1], h / img.shape[0])
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").resize((int(img.shape[1] * k), int(img.shape[0] * k)), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32) / 255
+
+
+def outlined(img, px):
+    """Dark outline around a photographed prefab so it matches the drawn icons."""
+    img = np.pad(img, ((px + 2,) * 2, (px + 2,) * 2, (0, 0)))
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (px * 2 + 1,) * 2)
+    a = cv2.GaussianBlur(cv2.dilate(img[..., 3], k), (0, 0), 0.7)
+    out = np.dstack([np.ones(a.shape + (3,)) * np.array([35, 8, 24]) / 255, a]).astype(np.float32)
+    over(out, img, 0, 0)
+    return out
+
+
+def icons():
+    """Power-up icons and popup pictures (need Tools/ui_source/render_*.png from 'Thread Puzzle/UI/Render Yarn Icons')."""
+    spool = outlined(fit(trimmed("render_slot"), 70, 82), 3)
+    icon = np.zeros((112, 112, 4), np.float32)
+    over(icon, spool, 4, 112 - spool.shape[0])
+    plus = text("+1", 54)
+    over(icon, plus, 112 - plus.shape[1], 0)
+    save(icon, "yarn_icon_slot")
+
+    t = np.linspace(np.radians(150), np.radians(150 + 235), 60)[::-1]
+    points = np.stack([58 + 30 * np.cos(t), 62 + 30 * np.sin(t)], 1)
+    save(arrow(points, 15, 27, 116, (255, 226, 92), (250, 160, 20)), "yarn_icon_undo", (112, 112))
+
+    shuffle = load("icon_shuffle")
+    hsv = cv2.cvtColor(shuffle[..., :3].astype(np.float32), cv2.COLOR_RGB2HSV)
+    purple = (hsv[..., 0] > 240) & (hsv[..., 0] < 330)
+    hsv[..., 0] = np.where(purple, 178, hsv[..., 0])
+    shuffle[..., :3] = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+    save(shuffle, "yarn_icon_shuffle", (112, 112))
+
+    for name in ("mystery", "frozen", "chained", "linked", "key", "hidden"):
+        pic = outlined(fit(trimmed("render_" + name), 560, 300), 4)
+        save(pic, "yarn_feat_" + name)
+    save(outlined(fit(trimmed("render_fail"), 520, 226), 4), "yarn_pic_fail")
+
+
+if __name__ == "__main__":
+    build()
+    icons()
+    print("written to", OUT)

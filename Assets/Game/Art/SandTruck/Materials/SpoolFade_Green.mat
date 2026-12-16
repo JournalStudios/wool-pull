@@ -37,33 +37,47 @@ Material:
     m_Floats:
     - _Alpha: 0.82
     - _Ambient: 0.64
+    - _BounceStrength: 0.3
     - _BumpScale: 1
     - _DarkStrength: 0.719
     - _DstBlend: 10
-    - _EdgeDarkening: 0.5
+    - _EdgeDarkening: 0.12
     - _FakeLightIntensity: 0.167
-    - _FakeShadowCutoff: 0.521
+    - _FakeShadowCutoff: 0.57
     - _FakeShadowIntensity: 0.46
     - _FakeShadowSharpness: 0.5
+    - _GlossSize: 60
+    - _GlossStrength: 0.35
     - _GradientMax: 0.45
     - _GradientMin: -1.55
     - _GradientPower: 0.91
+    - _HeightStrength: 0
     - _HighlightSize: 6.8
     - _HighlightStrength: 0.127
     - _LightWrap: 0.42
     - _RealLightInfluence: 0.237
+    - _RichShade: 1
+    - _RimStrength: 0.6
     - _Saturation: 0.752
+    - _SeamStrength: 0
+    - _SeamWidth: 0.14
+    - _SideRadius: 0.25
+    - _SideStrength: 0.16
     - _SrcBlend: 5
     - _StitchBoost: 1
     - _StitchStrength: 1
+    - _WaistStrength: 0.45
     m_Colors:
     - _BottomColor: {r: 0, g: 0.1509434, b: 0, a: 1}
+    - _BounceColor: {r: 0.35, g: 0.45, b: 0.65, a: 1}
     - _DarkTint: {r: 0.040249437, g: 0.1882353, b: 0.003921565, a: 1}
     - _FakeLightColor: {r: 0.7, g: 1, b: 0.42, a: 1}
-    - _FakeLightDirection: {r: -0.18, g: 0.7272941, b: -0.79946446, a: 0}
+    - _FakeLightDirection: {r: -0.5464729, g: 0.63461375, b: -0.5464729, a: 0}
     - _FakeShadowColor: {r: 0.028107515, g: 0.2509804, b: 0.007843138, a: 1}
+    - _HeightRange: {r: 0, g: 4, b: 0, a: 0}
     - _HighlightColor: {r: 0.4395623, g: 1, b: 0.41960788, a: 1}
     - _MiddleColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _TopColor: {r: 0.009171673, g: 0.45400003, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

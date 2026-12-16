@@ -31,7 +31,21 @@ namespace ThreadPuzzle.UI
         [Tooltip("Colours picked for the pieces.")]
         [SerializeField] private Color[] _confettiColors = { Color.red, Color.yellow, Color.cyan, Color.magenta, Color.green };
 
+        [Header("Stars")]
+        [Tooltip("Stars that pop in one after the other (left to right) when the screen opens. Empty = no stars.")]
+        [SerializeField] private RectTransform[] _stars = Array.Empty<RectTransform>();
+
+        [Tooltip("Seconds before the first star pops in (lets the screen open first).")]
+        [SerializeField, Min(0f)] private float _starDelay = 0.2f;
+
+        [Tooltip("Seconds between two stars.")]
+        [SerializeField, Min(0f)] private float _starStep = 0.14f;
+
+        [Tooltip("Seconds one star takes to pop in.")]
+        [SerializeField, Min(0.01f)] private float _starDuration = 0.35f;
+
         private Sequence _confettiSequence;
+        private Sequence _starSequence;
         private Image[] _confettiImages = Array.Empty<Image>();
 
         public event Action NextPressed;
@@ -50,6 +64,7 @@ namespace ThreadPuzzle.UI
         {
             base.OnDestroy();
             _confettiSequence?.Kill();
+            _starSequence?.Kill();
             _nextButton.onClick.RemoveListener(HandleNext);
         }
 
@@ -57,6 +72,18 @@ namespace ThreadPuzzle.UI
         {
             ShowScreen();
             PlayConfetti();
+            PlayStars();
+        }
+
+        private void PlayStars()
+        {
+            _starSequence?.Kill();
+            _starSequence = DOTween.Sequence().SetUpdate(true);
+            for (int i = 0; i < _stars.Length; i++)
+            {
+                _stars[i].localScale = Vector3.zero;
+                _starSequence.Insert(_starDelay + (i * _starStep), _stars[i].DOScale(Vector3.one, _starDuration).SetEase(Ease.OutBack));
+            }
         }
 
         private void PlayConfetti()

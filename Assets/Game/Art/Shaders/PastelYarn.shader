@@ -1,6 +1,7 @@
 // Sand Truck's "Pastel Truck" lighting (same gradient, fake light / shadow, highlight and saturation maths), plus what
 // this game needs on top: the yarn stitch albedo + normal, vertex colour (threads) and opacity (waiting back spools).
-// With no stitch textures, white vertex colour and Opacity 1 it looks identical to SandTruck/Pastel Truck without AO.
+// On top of that a cheap "studio light": rim, ground bounce, gloss and fake occlusion - all maths, no extra lights,
+// shadow maps or textures. With those at 0 it matches SandTruck/Pastel Truck without AO.
 Shader "ThreadPuzzle/Pastel Yarn"
 {
     Properties
@@ -21,7 +22,6 @@ Shader "ThreadPuzzle/Pastel Yarn"
         _FakeLightDirection ("Fake Light Direction", Vector) = (-0.1, 1, 0.47, 0)
         [HDR] _FakeLightColor ("Fake Light Color", Color) = (1, 0.72, 0.84, 1)
         _FakeLightIntensity ("Fake Light Intensity", Range(0, 2)) = 0.55
-        _RealLightInfluence ("Real Light Influence", Range(0, 1)) = 0.18
 
         [Header(Fake Shadow)]
         [HDR] _FakeShadowColor ("Fake Shadow Color", Color) = (0.48, 0.04, 0.20, 1)
@@ -29,9 +29,7 @@ Shader "ThreadPuzzle/Pastel Yarn"
         _FakeShadowIntensity ("Fake Shadow Intensity", Range(0, 1)) = 0.62
         _FakeShadowSharpness ("Fake Shadow Sharpness", Range(0.5, 16)) = 5
 
-        [Header(Scene Light Blend)]
-        _LightWrap ("Light Wrap", Range(0, 1)) = 0.35
-        _Ambient ("Ambient", Range(0, 1)) = 0.76
+        [Header(Colour)]
         _Saturation ("Saturation", Range(0, 1.5)) = 0.88
 
         [Header(Soft Highlight)]
@@ -46,6 +44,31 @@ Shader "ThreadPuzzle/Pastel Yarn"
         _BumpScale ("Stitch Relief", Range(0, 3)) = 1
         _StitchStrength ("Stitch Darkness (0 = none)", Range(0, 1)) = 1
         _StitchBoost ("Stitch Brightness Make-up", Range(0.5, 3)) = 1
+
+        [Header(Soft Studio Light)]
+        // Light edge on the upper silhouette, like a second lamp behind the object. 0 = off.
+        _RimStrength ("Rim Light", Range(0, 1)) = 0
+        [HDR] _RimColor ("Rim Colour", Color) = (1, 1, 1, 1)
+        // Cool light coming back up from the blue ground onto undersides. 0 = off.
+        _BounceStrength ("Ground Bounce", Range(0, 1)) = 0
+        [HDR] _BounceColor ("Ground Bounce Colour", Color) = (0.35, 0.45, 0.65, 1)
+        // Small sharp shine, makes plastic look glossy. 0 = off (wool).
+        _GlossStrength ("Gloss", Range(0, 1)) = 0
+        // 1 = dark parts stay rich in their own hue (yellow goes to orange, not olive), 0 = plain darkening.
+        _RichShade ("Rich Shade Colour", Range(0, 1)) = 0
+
+        [Header(Fake Occlusion)]
+        // Darker seams where two cubes meet (uses the cube's 0-1 face UVs). 0 = off.
+        _SeamStrength ("Cube Seams", Range(0, 1)) = 0
+        _SeamWidth ("Cube Seam Width", Range(0.01, 0.5)) = 0.14
+        // Shade on the spool's waist under the top disc (object space). 0 = off.
+        _WaistStrength ("Spool Waist Shade", Range(0, 1)) = 0
+        // Flat tops go from bright (left) to soft shade (right), so a disc does not look like a sticker. 0 = off.
+        _SideStrength ("Side Shade", Range(0, 1)) = 0
+        _SideRadius ("Side Shade Radius (object half width)", Float) = 0.25
+        // The figure gets darker from this height (Y) down to this height (X), world units. Strength 0 = off.
+        _HeightRange ("Height Shade Range (X dark, Y light)", Vector) = (0, 4, 0, 0)
+        _HeightStrength ("Height Shade", Range(0, 1)) = 0
 
         [Header(Opacity)]
         _Alpha ("Opacity (needs the transparent blend values)", Range(0, 1)) = 1
@@ -73,13 +96,11 @@ Shader "ThreadPuzzle/Pastel Yarn"
             #pragma target 3.0
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -100,12 +121,9 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 half _GradientPower;
                 half _DarkStrength;
                 half _FakeLightIntensity;
-                half _RealLightInfluence;
                 half _FakeShadowCutoff;
                 half _FakeShadowIntensity;
                 half _FakeShadowSharpness;
-                half _LightWrap;
-                half _Ambient;
                 half _Saturation;
                 half _HighlightStrength;
                 half _HighlightSize;
@@ -115,6 +133,19 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 half _StitchStrength;
                 half _StitchBoost;
                 half _Alpha;
+                half4 _RimColor;
+                half4 _BounceColor;
+                float4 _HeightRange;
+                half _RimStrength;
+                half _BounceStrength;
+                half _GlossStrength;
+                half _RichShade;
+                half _SeamStrength;
+                half _SeamWidth;
+                half _WaistStrength;
+                half _HeightStrength;
+                half _SideStrength;
+                float _SideRadius;
             CBUFFER_END
 
             struct Attributes
@@ -134,12 +165,23 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 half3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 half fogFactor : TEXCOORD3;
-                half gradient : TEXCOORD4;
+                half3 paint : TEXCOORD4;
+                half3 hue : TEXCOORD7;
                 half4 tangentWS : TEXCOORD5;
-                half4 color : COLOR;
+                half3 darkTint : COLOR;
+                half3 faceUvOcclusion : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
+
+            half3 PastelGradient(half t)
+            {
+                t = pow(saturate(t), _GradientPower);
+                half lower = smoothstep(0.0h, 0.55h, t);
+                half upper = smoothstep(0.45h, 1.0h, t);
+                half3 color = lerp(_BottomColor.rgb, _MiddleColor.rgb, lower);
+                return lerp(color, _TopColor.rgb, upper);
+            }
 
             Varyings Vert(Attributes input)
             {
@@ -154,22 +196,24 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 output.positionWS = positions.positionWS;
                 output.normalWS = normals.normalWS;
                 output.tangentWS = half4(normals.tangentWS, input.tangentOS.w * GetOddNegativeScale());
-                output.color = input.color;
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.fogFactor = ComputeFogFactor(positions.positionCS.z);
 
                 float range = max(_GradientMax - _GradientMin, 0.0001);
-                output.gradient = saturate((input.positionOS.y - _GradientMin) / range);
-                return output;
-            }
+                // Paint colour changes slowly over the object: worked out per vertex, the pixels only read it.
+                half3 paint = PastelGradient(saturate((input.positionOS.y - _GradientMin) / range)) * input.color.rgb;
+                output.paint = paint;
+                output.hue = paint / max(max(paint.r, max(paint.g, paint.b)), 0.001h);
+                output.darkTint = _DarkTint.rgb * input.color.rgb;
 
-            half3 PastelGradient(half t)
-            {
-                t = pow(saturate(t), _GradientPower);
-                half lower = smoothstep(0.0h, 0.55h, t);
-                half upper = smoothstep(0.45h, 1.0h, t);
-                half3 color = lerp(_BottomColor.rgb, _MiddleColor.rgb, lower);
-                return lerp(color, _TopColor.rgb, upper);
+                // Slow-changing occlusion is worked out per vertex, so it costs the pixels nothing.
+                half waist = (1.0h - smoothstep(0.1h, 0.24h, length(input.positionOS.xz))) * step(input.positionOS.y, 0.19);
+                half height = saturate((positions.positionWS.y - _HeightRange.x) / max(_HeightRange.y - _HeightRange.x, 0.001));
+                half occlusion = (1.0h - (waist * _WaistStrength)) * (1.0h - ((1.0h - height) * _HeightStrength));
+                half side = clamp((positions.positionWS.x - UNITY_MATRIX_M._m03) / _SideRadius, -1.0, 1.0);
+                occlusion *= 1.0h - (side * _SideStrength);
+                output.faceUvOcclusion = half3(input.uv, occlusion);
+                return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -180,14 +224,12 @@ Shader "ThreadPuzzle/Pastel Yarn"
                 half3 bitangent = input.tangentWS.w * cross(input.normalWS, input.tangentWS.xyz);
                 half3 normalWS = normalize(TransformTangentToWorld(normalTS, half3x3(input.tangentWS.xyz, bitangent, input.normalWS)));
                 half3 viewDir = SafeNormalize(GetWorldSpaceViewDir(input.positionWS));
-                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
-                Light mainLight = GetMainLight(shadowCoord);
 
-                half3 baseColor = PastelGradient(input.gradient) * input.color.rgb;
+                half3 baseColor = input.paint;
 
-                // The fake light stays stable in world space, giving every rotated truck the same
-                // art-directed key light. Real scene lighting can be mixed back in when desired.
-                half3 fakeLightDir = SafeNormalize(_FakeLightDirection.xyz);
+                // The key light stays fixed in world space (the scene's Directional Light is not used).
+                // SandTruckLook saves the direction already normalised.
+                half3 fakeLightDir = _FakeLightDirection.xyz;
                 half fakeNdl = dot(normalWS, fakeLightDir);
                 half fakeLight01 = saturate(fakeNdl * 0.5h + 0.5h);
                 half shadowWidth = rcp(max(_FakeShadowSharpness * 12.0h, 1.0h));
@@ -196,30 +238,35 @@ Shader "ThreadPuzzle/Pastel Yarn"
                     _FakeShadowCutoff + shadowWidth,
                     fakeLight01);
 
-                half realNdl = dot(normalWS, mainLight.direction);
-                half wrappedLight = saturate((realNdl + _LightWrap) / (1.0h + _LightWrap));
-                wrappedLight = smoothstep(0.0h, 1.0h, wrappedLight);
-                half realLightAmount = saturate(
-                    _Ambient + (1.0h - _Ambient) * wrappedLight * mainLight.shadowAttenuation);
-                half litMask = lerp(fakeLitMask, realLightAmount, _RealLightInfluence);
+                half litMask = fakeLitMask;
                 half darkMask = (1.0h - litMask) * _FakeShadowIntensity;
 
                 half3 shadowedColor = lerp(baseColor, baseColor * _FakeShadowColor.rgb, darkMask);
-                half3 litColor = lerp(shadowedColor, _DarkTint.rgb * input.color.rgb, darkMask * _DarkStrength);
+                half3 litColor = lerp(shadowedColor, input.darkTint, darkMask * _DarkStrength);
                 litColor += baseColor * _FakeLightColor.rgb * fakeLitMask * _FakeLightIntensity * 0.22h;
-                litColor *= lerp(half3(1, 1, 1), mainLight.color, _RealLightInfluence * 0.35h);
 
-                litColor *= stitch;
+                // One occlusion value: stitch grooves x cube seams x slow vertex shade.
+                half2 toEdge = min(input.faceUvOcclusion.xy, 1.0h - input.faceUvOcclusion.xy);
+                half seam = saturate(min(toEdge.x, toEdge.y) / _SeamWidth);
+                half occlusion = stitch * lerp(1.0h, seam, _SeamStrength) * input.faceUvOcclusion.z;
+                // Darkening keeps the paint's own hue: the strongest channel fades last.
+                litColor *= occlusion * lerp(half3(1, 1, 1), input.hue, _RichShade * saturate(1.0h - occlusion));
+                litColor += baseColor * _BounceColor.rgb * (_BounceStrength * saturate(0.5h - (normalWS.y * 0.5h)));
 
-                half3 highlightDirection = SafeNormalize(lerp(fakeLightDir, mainLight.direction, _RealLightInfluence));
-                half3 halfDir = SafeNormalize(highlightDirection + viewDir);
-                half specular = pow(saturate(dot(normalWS, halfDir)), _HighlightSize);
-                half highlightShadow = lerp(1.0h, mainLight.shadowAttenuation, _RealLightInfluence);
-                specular *= _HighlightStrength * litMask * highlightShadow;
+                half3 halfDir = normalize(fakeLightDir + viewDir);
+                half specularShape = pow(saturate(dot(normalWS, halfDir)), _HighlightSize);
+                half specular = specularShape * _HighlightStrength * litMask;
                 litColor += _HighlightColor.rgb * specular;
+                half gloss = specularShape * specularShape;
+                gloss *= gloss;
+                gloss *= gloss;
+                litColor += gloss * _GlossStrength;
 
-                half fresnel = pow(1.0h - saturate(dot(normalWS, viewDir)), 2.0h);
+                half facing = 1.0h - saturate(dot(normalWS, viewDir));
+                half fresnel = facing * facing;
                 litColor *= 1.0h - fresnel * _EdgeDarkening;
+                half rim = fresnel * facing * saturate((normalWS.y * 0.6h) + 0.4h);
+                litColor += (baseColor + 0.15h) * _RimColor.rgb * (rim * _RimStrength);
 
                 half luminance = dot(litColor, half3(0.2126h, 0.7152h, 0.0722h));
                 litColor = lerp(luminance.xxx, litColor, _Saturation);
