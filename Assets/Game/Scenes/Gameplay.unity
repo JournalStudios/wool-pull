@@ -863,12 +863,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Tutorial.TutorialController
   _catalog: {fileID: 11400000, guid: 094fa29eaae6a8e48a171a10e6613ede, type: 2}
+  _boosters: {fileID: 11400000, guid: 7093b1bde6122b946a62df2577fbed0a, type: 2}
   _popup: {fileID: 306803990}
   _hand: {fileID: 2113583100}
   _gameplay: {fileID: 447282340}
   _levelManager: {fileID: 447282338}
   _worldCamera: {fileID: 330585545}
   _popupDelay: 0.5
+  _showHand: 0
   _handTimeout: 7
 --- !u!1 &820894064
 GameObject:

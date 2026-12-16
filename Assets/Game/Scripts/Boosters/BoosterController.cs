@@ -20,6 +20,9 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Power-up buttons, top first. Extra buttons (more than catalog entries) are hidden.")]
         [SerializeField] private BoosterButtonView[] _buttons;
 
+        [Tooltip("Bubble that says when a locked power-up unlocks. Empty = no message.")]
+        [SerializeField] private BoosterToast _toast;
+
         [Header("Wiring")]
         [Tooltip("Gameplay that performs the power-ups.")]
         [SerializeField] private GameplayController _gameplay;
@@ -109,6 +112,11 @@ namespace ThreadPuzzle.Boosters
         private void HandleLevelLoaded(int level)
         {
             _level = level;
+            if (_toast != null)
+            {
+                _toast.HideNow();
+            }
+
             EndBusy();
         }
 
@@ -120,7 +128,18 @@ namespace ThreadPuzzle.Boosters
                 return;
             }
 
-            if (_level < def.UnlockLevel || _inventory.GetCount(def) <= 0)
+            if (_level < def.UnlockLevel)
+            {
+                view.PlayRefused();
+                if (_toast != null)
+                {
+                    _toast.ShowUnlock(def, (RectTransform)view.transform);
+                }
+
+                return;
+            }
+
+            if (_inventory.GetCount(def) <= 0)
             {
                 view.PlayRefused();
                 return;

@@ -23,17 +23,18 @@ namespace ThreadPuzzle.EditorTools.Art
         private const string SparkleName = "RevealSparkle";
 
         // Cloth shape (metres, spool local space). The bobbin is 0.252 wide (radius) and reaches from -0.25 to 0.252.
+        // Seen from the front it must stay inside the spool's own outline: the rows are tight, a longer or wider hem hangs over the next spool.
         private const int Around = 88;
         private const int TopRings = 3;
         private const int CornerRings = 4;
         private const int SkirtRings = 9;
-        private const float TopY = 0.264f;
-        private const float RimRadius = 0.262f;
+        private const float TopY = 0.258f;
+        private const float RimRadius = 0.254f;
         private const float CornerRadius = 0.03f;
-        private const float WaistRadius = 0.236f;
-        private const float HemRadius = 0.272f;
-        private const float HemY = -0.228f;
-        private const float FoldDepth = 0.032f;
+        private const float WaistRadius = 0.220f;
+        private const float HemRadius = 0.238f;
+        private const float HemY = -0.172f;
+        private const float FoldDepth = 0.024f;
 
         [MenuItem("Thread Puzzle/Art/Build Mystery Cloth + Pop Dots")]
         public static void Build()

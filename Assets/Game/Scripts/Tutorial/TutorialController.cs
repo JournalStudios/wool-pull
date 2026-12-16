@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using DG.Tweening;
+using ThreadPuzzle.Boosters;
 using ThreadPuzzle.Gameplay;
 using ThreadPuzzle.Levels;
 using UnityEngine;
@@ -6,19 +8,23 @@ using UnityEngine;
 namespace ThreadPuzzle.Tutorial
 {
     /// <summary>
-    /// Feature intros: on the level where a feature first appears, shows the "NEW!" popup (game paused), then a hand
-    /// points at the feature in play until the player acts (picks a spool, a blocker breaks, a hidden cube shows) or a
-    /// few seconds pass. Each intro shows once per device (PlayerPrefs "tut_Feature").
+    /// Intro panels: on the level where a feature first appears, or where a power-up unlocks, shows the "NEW!" panel
+    /// (game paused). Each shows once per device (PlayerPrefs "tut_Feature" / "tut_Booster_Type"). With Show Hand on, a
+    /// hand then points at the feature in play until the player acts or a few seconds pass (off: panels only).
     /// </summary>
     public sealed class TutorialController : MonoBehaviour
     {
         private const string SeenPrefix = "tut_";
+        private const string BoosterPrefix = "tut_Booster_";
         private const int Seen = 1;
         private const float Paused = 0f;
 
         [Header("Data")]
         [Tooltip("Feature intros (level, text, icon).")]
         [SerializeField] private FeatureTutorialCatalog _catalog;
+
+        [Tooltip("Power-ups: each gets an intro panel on the level where it unlocks (its Intro Text). Empty = no power-up panels.")]
+        [SerializeField] private BoosterCatalog _boosters;
 
         [Header("Wiring")]
         [Tooltip("The NEW! popup.")]
@@ -40,10 +46,15 @@ namespace ThreadPuzzle.Tutorial
         [Tooltip("Seconds after the level loads before the popup shows (let the level settle in).")]
         [SerializeField, Min(0f)] private float _popupDelay = 0.5f;
 
+        [Tooltip("ON: after a feature's panel a hand points at it in the level. OFF: only the panel, no hand.")]
+        [SerializeField] private bool _showHand;
+
         [Tooltip("Seconds the hand keeps pointing if the player does nothing.")]
         [SerializeField, Min(0.5f)] private float _handTimeout = 7f;
 
+        private readonly Queue<BoosterDef> _boosterQueue = new();
         private FeatureTutorial _current;
+        private BoosterDef _currentBooster;
         private Tween _delay;
         private Tween _handTimer;
         private TweenCallback _showPopup;
@@ -115,6 +126,11 @@ namespace ThreadPuzzle.Tutorial
                 PlayerPrefs.DeleteKey(SeenPrefix + _catalog.Get(i).Feature);
             }
 
+            for (int i = 0; _boosters != null && i < _boosters.Count; i++)
+            {
+                PlayerPrefs.DeleteKey(BoosterPrefix + _boosters.Get(i).Type);
+            }
+
             PlayerPrefs.Save();
         }
 
@@ -122,41 +138,85 @@ namespace ThreadPuzzle.Tutorial
         {
             StopAll();
             FeatureTutorial tutorial = _catalog != null ? _catalog.ForLevel(level) : null;
-            if (tutorial == null || PlayerPrefs.GetInt(SeenPrefix + tutorial.Feature, 0) == Seen)
+            if (tutorial != null && !IsSeen(SeenPrefix + tutorial.Feature))
             {
-                return;
+                _current = tutorial;
             }
 
-            _current = tutorial;
-            _delay = DOVirtual.DelayedCall(_popupDelay, _showPopup);
+            for (int i = 0; _boosters != null && i < _boosters.Count; i++)
+            {
+                BoosterDef booster = _boosters.Get(i);
+                if (booster.UnlockLevel == level && !string.IsNullOrEmpty(booster.IntroText) && !IsSeen(BoosterPrefix + booster.Type))
+                {
+                    _boosterQueue.Enqueue(booster);
+                }
+            }
+
+            if (_current != null || _boosterQueue.Count > 0)
+            {
+                _delay = DOVirtual.DelayedCall(_popupDelay, _showPopup);
+            }
+        }
+
+        private static bool IsSeen(string key) => PlayerPrefs.GetInt(key, 0) == Seen;
+
+        private static void MarkSeen(string key)
+        {
+            PlayerPrefs.SetInt(key, Seen);
+            PlayerPrefs.Save();
         }
 
         private void ShowPopup()
         {
             _delay = null;
-            if (_current == null || _popup == null || !_gameplay.IsPlaying)
+            if (_popup == null || !_gameplay.IsPlaying)
             {
                 return;
             }
 
+            if (_current != null)
+            {
+                Pause();
+                _popup.Show(_current);
+            }
+            else if (_boosterQueue.Count > 0)
+            {
+                _currentBooster = _boosterQueue.Dequeue();
+                Pause();
+                _popup.Show(_currentBooster);
+            }
+        }
+
+        private void Pause()
+        {
             _timeScaleBefore = Time.timeScale;
             Time.timeScale = Paused;
             _paused = true;
-            _popup.Show(_current);
         }
 
         private void HandlePopupClosed()
         {
             Resume();
-            if (_current == null)
+            if (_currentBooster != null)
             {
-                return;
+                MarkSeen(BoosterPrefix + _currentBooster.Type);
+                _currentBooster = null;
+            }
+            else if (_current != null)
+            {
+                MarkSeen(SeenPrefix + _current.Feature);
+                PointAt(_current.Feature);
+                _current = null;
             }
 
-            PlayerPrefs.SetInt(SeenPrefix + _current.Feature, Seen);
-            PlayerPrefs.Save();
-            Transform target = FindTarget(_current.Feature);
-            if (target != null && _hand != null)
+            // A level can bring a feature and a power-up: their panels come one after the other.
+            ShowPopup();
+        }
+
+        private void PointAt(FeatureId feature)
+        {
+            Transform target = _showHand && _hand != null ? FindTarget(feature) : null;
+            if (target != null)
             {
                 _hand.Point(target, _worldCamera);
                 _handTimer?.Kill();
@@ -219,6 +279,8 @@ namespace ThreadPuzzle.Tutorial
             Resume();
             HideHand();
             _current = null;
+            _currentBooster = null;
+            _boosterQueue.Clear();
         }
 
         private void Resume()

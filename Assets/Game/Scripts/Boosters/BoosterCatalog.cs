@@ -11,7 +11,7 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Which power-up this entry describes.")]
         [SerializeField] private BoosterType _type;
 
-        [Tooltip("Short name (for logs / future popups).")]
+        [Tooltip("Short name shown in the unlock message.")]
         [SerializeField] private string _displayName = "Booster";
 
         [Tooltip("White icon drawn on the round button.")]
@@ -23,18 +23,22 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("How many the player gets for free the first time it unlocks (saved on the device).")]
         [SerializeField, Min(0)] private int _startCount = 3;
 
+        [Tooltip("One or two short lines for the intro panel on the level where this power-up unlocks. Empty = no panel.")]
+        [SerializeField, TextArea] private string _introText = "";
+
         public BoosterType Type => _type;
         public string DisplayName => _displayName;
         public Sprite Icon => _icon;
         public int UnlockLevel => _unlockLevel;
         public int StartCount => _startCount;
+        public string IntroText => _introText;
     }
 
     /// <summary>All power-ups (ONE catalog drives the one button layout - add an entry, not a new button script).</summary>
     [CreateAssetMenu(fileName = "BoosterCatalog", menuName = "Thread Puzzle/Booster Catalog")]
     public sealed class BoosterCatalog : ScriptableObject
     {
-        [Tooltip("Power-ups, top button first.")]
+        [Tooltip("Power-ups in the order of the bottom bar, left button first.")]
         [SerializeField] private List<BoosterDef> _boosters = new();
 
         public int Count => _boosters.Count;

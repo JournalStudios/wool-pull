@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: BoosterCatalog
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Boosters.BoosterCatalog
   _boosters:
-  - _type: 0
-    _displayName: +1 Slot
-    _icon: {fileID: 21300000, guid: a1347cda7c912414abe2de87c668de6c, type: 3}
-    _unlockLevel: 3
-    _startCount: 3
   - _type: 1
     _displayName: Undo
     _icon: {fileID: 21300000, guid: 09ff721856745c2458a0bed169473c85, type: 3}
-    _unlockLevel: 5
+    _unlockLevel: 3
     _startCount: 3
+    _introText: Sends your last spool back to the tray, as long as it has not pulled any yarn yet.
   - _type: 2
     _displayName: Shuffle
     _icon: {fileID: 21300000, guid: 0cd522843d53be449afa34c360b55b95, type: 3}
-    _unlockLevel: 8
+    _unlockLevel: 9
     _startCount: 3
+    _introText: Mixes the waiting spools and gives them all new places.
+  - _type: 0
+    _displayName: +1 Slot
+    _icon: {fileID: 21300000, guid: a1347cda7c912414abe2de87c668de6c, type: 3}
+    _unlockLevel: 16
+    _startCount: 3
+    _introText: Gives you one more place on the rack for this whole level.

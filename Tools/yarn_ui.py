@@ -285,6 +285,30 @@ def banner(name, word, size):
 
 # ------------------------------------------------------------------ small pieces
 
+def bubble(name, w, h, tail):
+    """Small speech bubble for toasts: cream wool patch, knitted raspberry rim, plum outline, tail in the middle pointing down."""
+    s, pad = 4, 8
+    mask = Image.new("L", (w * s, h * s), 0)
+    d = ImageDraw.Draw(mask)
+    bottom = h - tail - pad
+    d.rounded_rectangle((pad * s, pad * s, (w - pad) * s, bottom * s), radius=44 * s, fill=255)
+    d.polygon([((w / 2 - 26) * s, (bottom - 4) * s), ((w / 2 + 26) * s, (bottom - 4) * s), (w / 2 * s, (h - pad - 2) * s)], fill=255)
+    shape = cv2.GaussianBlur(np.asarray(mask).astype(np.float32) / 255, (0, 0), 3 * s)       # rounds the tail's corners
+    dist = cv2.distanceTransform((shape > 0.5).astype(np.uint8), cv2.DIST_L2, 5) / s
+    layer = lambda inset: cv2.resize(np.clip((dist - inset) * s, 0, 1), (w, h), interpolation=cv2.INTER_AREA)[..., None]
+    flat = lambda rgb: np.ones((h, w, 3), np.float32) * np.array(rgb, np.float32) / 255
+    y = np.linspace(0, 1, h)[:, None, None]
+    img = np.zeros((h, w, 4), np.float32)
+    shadow = np.roll(cv2.GaussianBlur(layer(0)[..., 0], (0, 0), 3), 4, 0)[..., None] * 0.32
+    over(img, np.dstack([flat((30, 14, 46)), shadow]).astype(np.float32), 0, 0)
+    over(img, np.dstack([flat((44, 10, 36)), layer(0)]).astype(np.float32), 0, 0)
+    rim = flat((240, 52, 128)) * (1.08 - 0.26 * y) * (1 + (knit(w, h, 22)[..., None] - 0.45) * 0.22)
+    over(img, np.dstack([rim, layer(4)]).astype(np.float32), 0, 0)
+    over(img, np.dstack([flat((255, 246, 230)) * (1.0 - 0.05 * y), layer(12)]).astype(np.float32), 0, 0)
+    stitches(img, 18, 13, 9, 3, box=(0, 0, w, bottom), colour=(226, 150, 176), alpha=0.85)
+    save(img, name)
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     pink, teal, yellow = ACCENT_HUE, 178, 44
@@ -294,6 +318,7 @@ def build():
     panel("yarn_panel_feature", 1100, [(79, 250, 690, 370)], 0)
     banner("yarn_banner_win", "WELL DONE!", 88)
     banner("yarn_banner_feature", "NEW FEATURE!", 80)
+    banner("yarn_banner_booster", "NEW BOOSTER!", 80)
 
     for name in ("green", "teal"):
         b = load("button_" + name)
@@ -332,6 +357,7 @@ def build():
     save(recolour(load("booster_level_bar"), 0), "yarn_booster_level_bar", (118, 46))
     save(recolour(load("booster_count"), 0), "yarn_booster_count", (64, 64))
     save(load("booster_plus"), "yarn_booster_plus", (64, 64))
+    bubble("yarn_toast", 468, 158, 24)
     save(load("close"), "yarn_close")
     for name in ("sound", "music", "haptics", "red_line"):
         save(load(name), "yarn_" + name)
