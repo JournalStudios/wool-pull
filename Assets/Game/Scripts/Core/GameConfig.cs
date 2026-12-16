@@ -74,16 +74,9 @@ namespace ThreadPuzzle.Core
         [Tooltip("Hop height (metres) of spools during Shuffle and when Undo sends a spool back to the tray.")]
         [SerializeField, Min(0f)] private float _boosterJumpPower = 0.6f;
 
-        [Header("Thread Hook")]
-        [Tooltip("Scale punch on a spool the moment its thread first lands on it (the 'hooked' feel). 0 = none.")]
-        [SerializeField, Min(0f)] private float _threadHookPunch = 0.12f;
-
-        [Tooltip("Seconds that hook punch lasts.")]
-        [SerializeField, Min(0.01f)] private float _threadHookPunchDuration = 0.18f;
-
         [Header("Feedback")]
-        [Tooltip("Scale punch strength on a spool every time a cube lands in it.")]
-        [SerializeField, Min(0f)] private float _fillPunch = 0.05f;
+        [Tooltip("Scale punch strength on a spool every time a cube lands in it, on top of its turning. 0.025 = 2.5 % bigger. 0 = none.")]
+        [SerializeField, Min(0f)] private float _fillPunch = 0.025f;
 
         [Tooltip("Seconds of the fill punch.")]
         [SerializeField, Min(0.01f)] private float _fillPunchDuration = 0.1f;
@@ -144,13 +137,11 @@ namespace ThreadPuzzle.Core
         public float PullLeanSpeed => _pullLeanSpeed;
         public float PullLeanSmoothing => _pullLeanSmoothing;
         public float PullLeanSpoolBias => _pullLeanSpoolBias;
-        public float FillPunch => _fillPunch;
-        public float ThreadHookPunch => _threadHookPunch;
         public int MaxBoosterRackSlots => _maxBoosterRackSlots;
         public float ForcePullDelay => _forcePullDelay;
         public float ShuffleDuration => _shuffleDuration;
         public float BoosterJumpPower => _boosterJumpPower;
-        public float ThreadHookPunchDuration => _threadHookPunchDuration;
+        public float FillPunch => _fillPunch;
         public float FillPunchDuration => _fillPunchDuration;
         public float DeniedShakeStrength => _deniedShakeStrength;
         public float DeniedShakeDuration => _deniedShakeDuration;

@@ -298,7 +298,7 @@ namespace ThreadPuzzle.EditorTools.Art
         // Width of one ground texture in the world: same zoom as on Sand Truck's Level 1 screen.
         private const float GroundWorldWidth = 28.8f;
         private const float GroundAspect = 852f / 1846f;
-        private static readonly Color GroundTint = new Color(0.89f, 0.89f, 0.89f);
+        private static readonly Color GroundTint = new Color(0.67f, 0.70f, 0.77f); // darker than Sand Truck (0.89) so the colours stand out
 
         /// <summary>Sand Truck Level 1: ground on the existing background quad (its transform is not touched), without its props.</summary>
         [MenuItem("Thread Puzzle/Art/Apply Sand Truck Level 1 Background (open Gameplay scene)")]

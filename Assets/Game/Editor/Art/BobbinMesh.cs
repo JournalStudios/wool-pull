@@ -58,9 +58,24 @@ namespace ThreadPuzzle.EditorTools.Art
             mesh.SetUVs(0, uvs);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
+            CloseSeam(mesh, sides * rings, rings);
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>First and last side sit on the same spot: give them one shared normal, or a line of light turns with the spool.</summary>
+        private static void CloseSeam(Mesh mesh, int lastSide, int rings)
+        {
+            Vector3[] normals = mesh.normals;
+            for (int p = 0; p < rings; p++)
+            {
+                Vector3 shared = (normals[p] + normals[lastSide + p]).normalized;
+                normals[p] = shared;
+                normals[lastSide + p] = shared;
+            }
+
+            mesh.normals = normals;
         }
     }
 }

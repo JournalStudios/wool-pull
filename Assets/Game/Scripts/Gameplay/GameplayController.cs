@@ -343,7 +343,7 @@ namespace ThreadPuzzle.Gameplay
         private void StartPull(Spool spool, YarnCube cube)
         {
             _waitingTime = 0f;
-            spool.ReserveOne();
+            spool.ReserveOne(_config.PullDuration);
             spool.LastPullPosition = cube.transform.position;
             spool.HasLastPull = true;
             _pullsInFlight++;
@@ -377,13 +377,12 @@ namespace ThreadPuzzle.Gameplay
             spool.StopWinding();
         }
 
-        /// <summary>The thread reached its spool: punch the spool and tell feedback (haptic) listeners.</summary>
+        /// <summary>The thread reached its spool: tell feedback (haptic) listeners.</summary>
         private void OnThreadHooked(ThreadLine thread)
         {
             Spool spool = _rack.FindByThread(thread);
             if (spool != null)
             {
-                spool.PlayThreadHook(_config.ThreadHookPunch, _config.ThreadHookPunchDuration);
                 ThreadHooked?.Invoke(spool);
             }
         }

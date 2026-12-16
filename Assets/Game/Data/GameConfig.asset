@@ -24,7 +24,7 @@ MonoBehaviour:
   _visibilityScanInterval: 0.1
   _autoRotateSpeed: 10
   _autoRotateResumeDelay: 1.5
-  _fillPunch: 0.05
+  _fillPunch: 0.025
   _fillPunchDuration: 0.1
   _deniedShakeStrength: 0.12
   _deniedShakeDuration: 0.3

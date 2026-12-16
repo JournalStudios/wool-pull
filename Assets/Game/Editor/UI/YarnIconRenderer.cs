@@ -45,29 +45,29 @@ namespace ThreadPuzzle.EditorTools.UI
             _gold.SetFloat("_Metallic", 0f);
             _gold.SetFloat("_Smoothness", 0.7f);
             _gold.SetColor("_BaseColor", new Color(1f, 0.74f, 0.12f));
-            Picture("render_slot", IconSize, IconSize, 0.40f, () => Spool("Orange", Vector3.zero, 5));
+            Picture("render_slot", IconSize, IconSize, 0.40f, () => Spool("Orange", Vector3.zero, true));
             Picture("render_fail", PictureWidth, PictureHeight, 0.46f, () =>
             {
-                Spool("Pink", new Vector3(-0.49f, 0.04f, 0.2f), 5);
-                Spool("Yellow", Vector3.zero, 5);
-                Spool("Blue", new Vector3(0.49f, 0.04f, 0.2f), 5);
+                Spool("Pink", new Vector3(-0.49f, 0.04f, 0.2f), true);
+                Spool("Yellow", Vector3.zero, true);
+                Spool("Blue", new Vector3(0.49f, 0.04f, 0.2f), true);
             });
             Picture("render_mystery", PictureWidth, PictureHeight, 0.40f, () =>
             {
-                Cover(Spool("Red", new Vector3(-0.3f, 0f, 0f), 0));
-                Cover(Spool("Red", new Vector3(0.3f, 0f, 0f), 0));
+                Cover(Spool("Red", new Vector3(-0.3f, 0f, 0f), false));
+                Cover(Spool("Red", new Vector3(0.3f, 0f, 0f), false));
             });
-            Picture("render_frozen", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Orange", Vector3.zero, 5), "Blockers/Ice"));
-            Picture("render_chained", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Yellow", Vector3.zero, 0), "Blockers/Chain"));
+            Picture("render_frozen", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Orange", Vector3.zero, true), "Blockers/Ice"));
+            Picture("render_chained", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Yellow", Vector3.zero, false), "Blockers/Chain"));
             Picture("render_linked", PictureWidth, PictureHeight, 0.40f, () =>
             {
-                Spool("Pink", new Vector3(-0.36f, 0f, 0f), 5);
-                Spool("Blue", new Vector3(0.36f, 0f, 0f), 5);
+                Spool("Pink", new Vector3(-0.36f, 0f, 0f), true);
+                Spool("Blue", new Vector3(0.36f, 0f, 0f), true);
                 Rope();
             });
             Picture("render_key", PictureWidth, PictureHeight, 0.40f, () =>
             {
-                Show(Spool("Green", new Vector3(0.24f, 0f, 0f), 0), "Blockers/Lock");
+                Show(Spool("Green", new Vector3(0.24f, 0f, 0f), false), "Blockers/Lock");
                 Key(new Vector3(-0.30f, 0.02f, -0.2f));
             });
             Picture("render_hidden", PictureWidth, PictureHeight, 0.42f, () =>
@@ -154,7 +154,7 @@ namespace ThreadPuzzle.EditorTools.UI
             return go;
         }
 
-        private static GameObject Spool(string color, Vector3 position, int coils)
+        private static GameObject Spool(string color, Vector3 position, bool wound)
         {
             GameObject spool = Add(SpoolPath, position, Quaternion.Euler(SpoolPitch, 0f, 0f));
             int index = ColorIndex(color);
@@ -166,10 +166,9 @@ namespace ThreadPuzzle.EditorTools.UI
 
             foreach (MeshRenderer renderer in spool.transform.Find("Visual").GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (renderer.name.StartsWith("Coil_", StringComparison.Ordinal))
+                if (renderer.name == "Coils")
                 {
-                    renderer.gameObject.SetActive(true);
-                    renderer.enabled = int.Parse(renderer.name.Substring(5)) < coils;
+                    renderer.enabled = wound;
                     renderer.sharedMaterial = _palette.GetWoundMaterial(index);
                 }
                 else if (renderer.name == "Body")

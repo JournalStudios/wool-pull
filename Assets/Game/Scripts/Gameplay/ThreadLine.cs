@@ -111,6 +111,9 @@ namespace ThreadPuzzle.Gameplay
         private Action<ThreadLine> _onDone;
         private Action<ThreadLine> _onAttached;
 
+        /// <summary>World direction from the spool axis to where the thread touches the yarn (the spool turns its yarn's end there).</summary>
+        public Vector3 EntryDirection => _entryDir;
+
         private void Awake()
         {
             BuildMesh();
