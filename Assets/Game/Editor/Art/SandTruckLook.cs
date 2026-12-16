@@ -225,6 +225,7 @@ namespace ThreadPuzzle.EditorTools.Art
             importer.sRGBTexture = false;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.mipmapEnabled = true;
+            importer.filterMode = FilterMode.Trilinear; // no sudden sharp / soft jump while the figure turns
             importer.anisoLevel = 4;
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);

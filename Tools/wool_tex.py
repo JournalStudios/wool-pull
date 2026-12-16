@@ -1,8 +1,12 @@
-"""Raised wool for the figure's cubes: one cube face = 2 columns x 4 rows of plump, overlapping V stitches on a soft pillow.
+"""Raised wool for the figure's cubes: one cube face = 2 columns x 4 rows of plump, overlapping V stitches.
 
 Everything comes from ONE height field, so light, shade and depth always agree (nothing is painted on):
   Wool_Cube.png         R = shade (creases and cube edges dark, plus faint fibres), G = height (parallax in the shader)
   Wool_Cube_Normal.png  normal map of the same height field
+
+Must not flicker while the figure turns: a cube is only 30-50 pixels wide on a phone, so any line thinner than about two
+pixels (4 % of a face) blinks. That is why the knit fades into ONE soft even shade at the cube edge (no bright lip next to a
+dark line - the rounded mesh already catches the light there) and the creases are blurred before they are saved.
 Run:  python Tools/wool_tex.py [output folder]      Needs numpy, Pillow, opencv-python.
 """
 import os
@@ -20,8 +24,12 @@ COLUMNS, ROWS = 2, 4  # V columns and stitch rows on one cube face
 SKEW = 0.80           # how far a stitch runs down towards the middle of its V (in rows)
 LOBE = 0.10           # roundness of the stitch ends
 STITCH = 0.074        # height of a stitch (1 = cube width)
-PILLOW = 0.034        # how far the whole face bulges above its edges
-EDGE = 0.120          # width of the rounded cube edge
+SEAM = 0.130          # the knit fades out this close to the cube edge (smaller = more knit, but the seams flicker)
+SEAM_SHADE = 0.62     # brightness of the plain strip at the cube edge (1 = no seam shade)
+SOFT_NORMAL = 0.013   # blur of the light / dark sides of a stitch (smaller = crisper, but it flickers)
+SOFT_SHADE = 0.012    # blur of the dark creases
+FIBRE = 0.020         # strength of the thin fibres
+NEUTRAL_HEIGHT = 0.75 # height that the shader's parallax leaves in place
 MARGIN = 0.018        # the knit starts this far inside the face
 
 
@@ -49,12 +57,9 @@ def height_field(n):
     fibre = cv2.remap(streak, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP) - 0.5
     twist = 0.65 * np.sin((across * 3.5 + p * 0.9) * 2 * np.pi) + 0.7 * fibre
     edge = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y))
-    e = np.clip(edge / EDGE, 0, 1)
-    pillow = np.sqrt(1 - (1 - e) ** 2)
-    knit = np.clip(edge / 0.10, 0, 1)                                # stitches sink softly into the cube edge, no frame around them
-    knit = 0.25 + 0.75 * knit * knit * (3 - 2 * knit)
-    h = pillow * PILLOW + (stitch + twist * 0.05 * stitch) * STITCH * knit
-    return h, stitch, twist, pillow, knit
+    seam = np.clip(edge / SEAM, 0, 1)
+    seam = seam * seam * (3 - 2 * seam)                              # 0 = cube edge, 1 = full knit
+    return (stitch + twist * FIBRE * stitch) * STITCH, stitch, twist, seam
 
 
 def blur(a, sigma):
@@ -63,23 +68,24 @@ def blur(a, sigma):
 
 def build():
     n = SIZE * SUPER
-    h, stitch, twist, pillow, knit = height_field(n)
-    soft = blur(h, n * 0.0034)
+    h, stitch, twist, seam = height_field(n)
+    soft = blur(h, n * SOFT_NORMAL)
     gx = cv2.Sobel(soft, cv2.CV_32F, 1, 0, ksize=3) / 8 * n
     gy = cv2.Sobel(soft, cv2.CV_32F, 0, 1, ksize=3) / 8 * n
-    normal = np.dstack([-gx, gy, np.ones_like(gx)])                 # y up, like Unity
+    normal = np.dstack([-gx * seam, gy * seam, np.ones_like(gx)])   # y up, like Unity
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
 
-    # shade = how much lower a point is than what surrounds it, at three distances (creases, stitches, cube edge)
+    # shade = how much lower a point is than what surrounds it, at three distances (creases, stitches, whole face)
     shade = np.ones_like(h)
     for sigma, strength in ((0.012, 34.0), (0.030, 20.0), (0.07, 6.0)):
         shade *= np.clip(1 - np.clip(blur(h, n * sigma) - h, 0, None) * strength, 0.25, 1)
-    shade *= 0.50 + 0.50 * np.clip(pillow * 1.15 - 0.1, 0, 1)
     shade *= 0.74 + 0.26 * np.clip(stitch * 1.1, 0, 1) ** 1.3        # full bellies catch the most light: plump, not carved
-    shade *= 1 + 0.06 * twist * stitch
+    shade *= 1 + 1.2 * FIBRE * twist * stitch
     shade = np.clip(shade, 0, 1)
+    shade = blur(np.clip(shade / np.percentile(shade, 97), 0, 1), n * SOFT_SHADE)
     shade = np.clip(shade / np.percentile(shade, 97), 0, 1)
-    top = h / h.max()
+    shade = SEAM_SHADE + (shade - SEAM_SHADE) * seam
+    top = NEUTRAL_HEIGHT + (h / h.max() - NEUTRAL_HEIGHT) * seam
 
     down = lambda a: cv2.resize(a.astype(np.float32), (SIZE, SIZE), interpolation=cv2.INTER_AREA)
     nd = down(normal)
