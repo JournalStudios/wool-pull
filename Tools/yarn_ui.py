@@ -410,25 +410,47 @@ def outlined(img, px):
     return out
 
 
+def booster_icon(name, layers, size=112, fit_to=104, outline=3.4, inner=2.0, ss=4, shift=(0, 0)):
+    """Power-up icon from the Blender renders (Tools/booster_icons.py), back layer first: plum outline around the whole
+    icon, a thinner one wherever a front layer crosses the one behind it."""
+    renders = [load("booster_%s_%d" % (name, k)) for k in range(layers)]
+    ys, xs = np.where(np.max([r[..., 3] for r in renders], 0) > 0.03)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    big = size * ss
+    k = (fit_to - 2 * outline) * ss / max(x1 - x0, y1 - y0)
+    w, h = round((x1 - x0) * k), round((y1 - y0) * k)
+    x, y = (big - w) // 2 + shift[0] * ss, (big - h) // 2 + shift[1] * ss
+    plum = np.array([0x2C, 0x0A, 0x24], np.float32) / 255
+
+    def ring(mask, px):
+        far = cv2.distanceTransform((mask < 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+        return np.clip(px * ss - far + 0.5, 0, 1)[..., None]
+
+    parts = []
+    for r in renders:
+        r = r[y0:y1, x0:x1].copy()
+        r[..., :3] *= r[..., 3:]
+        part = np.zeros((big, big, 4), np.float32)
+        part[y:y + h, x:x + w] = np.clip(cv2.resize(r, (w, h), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC), 0, 1)
+        parts.append(part)
+    edge = ring(np.max([p[..., 3] for p in parts], 0), outline)
+    out = np.dstack([plum * edge, edge])
+    for i, part in enumerate(parts):
+        if i:
+            edge = ring(part[..., 3], inner)
+            out = np.dstack([plum * edge, edge]) + out * (1 - edge)
+        out = part + out * (1 - part[..., 3:])
+    out = np.clip(cv2.resize(out, (size, size), interpolation=cv2.INTER_AREA), 0, 1)
+    out[..., :3] /= np.maximum(out[..., 3:], 1e-4)
+    return out.astype(np.float32)
+
+
 def icons():
-    """Power-up icons and popup pictures (need Tools/ui_source/render_*.png from 'Thread Puzzle/UI/Render Yarn Icons')."""
-    spool = outlined(fit(trimmed("render_slot"), 70, 82), 3)
-    icon = np.zeros((112, 112, 4), np.float32)
-    over(icon, spool, 4, 112 - spool.shape[0])
-    plus = text("+1", 54)
-    over(icon, plus, 112 - plus.shape[1], 0)
-    save(icon, "yarn_icon_slot")
-
-    t = np.linspace(np.radians(150), np.radians(150 + 235), 60)[::-1]
-    points = np.stack([58 + 30 * np.cos(t), 62 + 30 * np.sin(t)], 1)
-    save(arrow(points, 15, 27, 116, (255, 226, 92), (250, 160, 20)), "yarn_icon_undo", (112, 112))
-
-    shuffle = load("icon_shuffle")
-    hsv = cv2.cvtColor(shuffle[..., :3].astype(np.float32), cv2.COLOR_RGB2HSV)
-    purple = (hsv[..., 0] > 240) & (hsv[..., 0] < 330)
-    hsv[..., 0] = np.where(purple, 178, hsv[..., 0])
-    shuffle[..., :3] = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
-    save(shuffle, "yarn_icon_shuffle", (112, 112))
+    """Power-up icons and popup pictures (Tools/ui_source: booster_*.png from Tools/booster_icons.py, render_*.png from
+    'Thread Puzzle/UI/Render Yarn Icons')."""
+    save(booster_icon("slot", 3, fit_to=101, shift=(-2, -2)), "yarn_icon_slot")  # up-left: clear of the count badge
+    save(booster_icon("undo", 1), "yarn_icon_undo")
+    save(booster_icon("shuffle", 2), "yarn_icon_shuffle")
 
     for name in ("mystery", "frozen", "chained", "linked", "key", "hidden"):
         pic = outlined(fit(trimmed("render_" + name), 560, 300), 4)
