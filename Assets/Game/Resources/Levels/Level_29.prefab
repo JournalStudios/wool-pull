@@ -226,7 +226,7 @@ MonoBehaviour:
       _count: 7
       _mystery: 0
       _frozen: 0
-      _chained: 0
+      _chained: 1
       _linkRight: 0
       _locked: 0
     - _color: 6

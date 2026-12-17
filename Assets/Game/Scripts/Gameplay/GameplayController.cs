@@ -178,6 +178,7 @@ namespace ThreadPuzzle.Gameplay
             _tray.Build(level, _palette, _spoolRoot);
             _validator.WarnIfCountsMismatch(level, _palette);
             _validator.WarnIfIceTooThick(level);
+            _validator.WarnIfTrayCanJam(level);
             IsPlaying = _figure.Remaining > 0;
         }
 
@@ -296,6 +297,11 @@ namespace ThreadPuzzle.Gameplay
             _spoolsMoving--;
             spool.State = SpoolState.InRack;
             SpoolLanded?.Invoke(spool);
+            if (spool.LinkPartner != null && spool.LinkPartner.State == SpoolState.InRack)
+            {
+                spool.SnapLink();
+            }
+
             _tray.ThawAll(_onBlockerCleared, _onIceBurst); // ice counts the spools sent to the rack
             AssignPulls();
             Evaluate();

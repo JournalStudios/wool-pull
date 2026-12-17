@@ -127,7 +127,8 @@ MonoBehaviour:
       _mystery: 0
       _frozen: 0
       _chained: 0
-      _linkRight: 0
+      _linkRight: 1
+      _linkOffset: {x: 1, y: 1}
       _locked: 0
     - _color: 4
       _count: 22
@@ -135,14 +136,16 @@ MonoBehaviour:
       _frozen: 0
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
   - _spools:
     - _color: 4
       _count: 22
       _mystery: 0
       _frozen: 0
-      _chained: 1
+      _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
     - _color: 6
       _count: 21
@@ -150,6 +153,7 @@ MonoBehaviour:
       _frozen: 0
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
   - _spools:
     - _color: 4
@@ -158,6 +162,7 @@ MonoBehaviour:
       _frozen: 3
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
     - _color: 4
       _count: 22
@@ -165,6 +170,7 @@ MonoBehaviour:
       _frozen: 0
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
   - _spools:
     - _color: 9
@@ -173,6 +179,7 @@ MonoBehaviour:
       _frozen: 0
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
   _keyCells: []
   _hiddenCells: []

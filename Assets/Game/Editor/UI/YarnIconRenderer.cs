@@ -1,3 +1,4 @@
+using ThreadPuzzle.Gameplay;
 using System;
 using System.IO;
 using ThreadPuzzle.Core;
@@ -64,11 +65,14 @@ namespace ThreadPuzzle.EditorTools.UI
                 Show(frozen, "Blockers/Ice");
             });
             Picture("render_chained", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Yellow", Vector3.zero, false), "Blockers/Chain"));
-            Picture("render_linked", PictureWidth, PictureHeight, 0.40f, () =>
+            Picture("render_linked", PictureWidth, PictureHeight, 0.46f, () =>
             {
-                Spool("Pink", new Vector3(-0.36f, 0f, 0f), true);
-                Spool("Blue", new Vector3(0.36f, 0f, 0f), true);
-                Rope();
+                GameObject left = Spool("Pink", new Vector3(-0.42f, -0.05f, 0f), false);
+                GameObject right = Spool("Blue", new Vector3(0.42f, -0.05f, 0f), false);
+                left.transform.Find("LinkRope").gameObject.SetActive(true);
+                Show(left, "Plunger");
+                Show(right, "Plunger");
+                left.GetComponent<Spool>().ShowLink(right.GetComponent<Spool>(), _palette.GetColor(ColorIndex("Pink")), _palette.GetColor(ColorIndex("Blue")));
             });
             Picture("render_key", PictureWidth, PictureHeight, 0.40f, () =>
             {
@@ -257,15 +261,6 @@ namespace ThreadPuzzle.EditorTools.UI
             }
 
             return null;
-        }
-
-        private static void Rope()
-        {
-            GameObject rope = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            rope.transform.SetParent(_root, false);
-            rope.transform.SetLocalPositionAndRotation(new Vector3(0f, -0.01f, -0.06f), Quaternion.Euler(0f, 0f, 90f));
-            rope.transform.localScale = new Vector3(0.07f, 0.2f, 0.07f);
-            rope.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Materials/Feature_Rope.mat");
         }
 
         private static void Key(Vector3 position)

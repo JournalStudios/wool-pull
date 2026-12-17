@@ -84,6 +84,7 @@ namespace ThreadPuzzle.Gameplay
             if (!SpoolTray.IsPickable(spool))
             {
                 spool.PlayDenied(_config.DeniedShakeStrength, _config.DeniedShakeDuration);
+                spool.TugLink();
                 TapRefused?.Invoke(spool);
                 PickRefused?.Invoke(RefusalOf(spool));
                 return;

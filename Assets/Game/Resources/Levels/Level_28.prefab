@@ -127,7 +127,7 @@ MonoBehaviour:
       _mystery: 0
       _frozen: 0
       _chained: 0
-      _linkRight: 1
+      _linkRight: 0
       _locked: 0
     - _color: 9
       _count: 4
@@ -141,7 +141,7 @@ MonoBehaviour:
       _count: 16
       _mystery: 0
       _frozen: 0
-      _chained: 0
+      _chained: 1
       _linkRight: 0
       _locked: 0
     - _color: 0

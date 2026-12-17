@@ -24,12 +24,12 @@ MonoBehaviour:
     _body: Send that many spools to the rack to break the ice.
     _icon: {fileID: 21300000, guid: 2956befd287ec9b40825340f992b95da, type: 3}
   - _feature: 2
-    _level: 20
+    _level: 27
     _title: Chained Spool
     _body: Take a spool from the column right next to it to break the chain.
     _icon: {fileID: 21300000, guid: c160c9cc76e38a14cbf5b479ecddb8cc, type: 3}
   - _feature: 3
-    _level: 27
+    _level: 20
     _title: Linked Spools
     _body: Tied spools go to the rack together - you need 2 free slots.
     _icon: {fileID: 21300000, guid: ede8f3a4f740ec249b697e97cdf48ba9, type: 3}

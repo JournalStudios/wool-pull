@@ -71,7 +71,7 @@ namespace ThreadPuzzle.Gameplay
                 RefreshDim(column);
             }
 
-            LinkPairs(level);
+            LinkPairs(level, palette);
         }
 
         public int ColumnCount => _columnCount;

@@ -1,35 +1,44 @@
 using System;
 using System.Collections.Generic;
+using ThreadPuzzle.Core;
 using ThreadPuzzle.Levels;
+using UnityEngine;
 
 namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
     /// Tray rules for special spools: frozen (its ice breaks after N spools were sent to the rack), chained (freed when a neighbouring
-    /// column gives up a spool), linked pairs (go to the rack together) and locked (opened by key cubes).
+    /// column gives up a spool), linked pairs (any two columns / rows; go to the rack together) and locked (opened by key cubes).
     /// </summary>
     public sealed partial class SpoolTray
     {
         private const int LinkSpan = 1;
 
-        /// <summary>Ties every "link right" spool to the spool in the same row of the next column.</summary>
-        private void LinkPairs(LevelHandler level)
+        /// <summary>Ties every linked spool to its partner: any column to the right, any row (SpoolEntry Link Offset).</summary>
+        private void LinkPairs(LevelHandler level, YarnPalette palette)
         {
-            for (int c = 0; c + LinkSpan < _columnCount; c++)
+            for (int c = 0; c < _columnCount; c++)
             {
                 SpoolColumn data = level.GetColumn(c);
                 List<Spool> column = _columns[c];
-                List<Spool> right = _columns[c + LinkSpan];
-                for (int r = 0; r < data.Count && r < column.Count && r < right.Count; r++)
+                for (int r = 0; r < data.Count && r < column.Count; r++)
                 {
                     if (!data.Get(r).LinkRight)
                     {
                         continue;
                     }
 
-                    column[r].LinkPartner = right[r];
-                    right[r].LinkPartner = column[r];
-                    column[r].ShowLink(right[r]);
+                    Vector2Int at = new Vector2Int(c, r) + data.Get(r).LinkOffset;
+                    Spool partner = at.x < _columnCount && at.y >= 0 && at.y < _columns[at.x].Count ? _columns[at.x][at.y] : null;
+                    if (partner == null || partner.LinkPartner != null || column[r].LinkPartner != null)
+                    {
+                        Debug.LogWarning($"[SpoolTray] The linked spool in column {c} row {r} has no free partner in column {at.x} row {at.y} - not linked.");
+                        continue;
+                    }
+
+                    column[r].LinkPartner = partner;
+                    partner.LinkPartner = column[r];
+                    column[r].ShowLink(partner, palette.GetColor(column[r].ColorIndex), palette.GetColor(partner.ColorIndex));
                 }
             }
         }

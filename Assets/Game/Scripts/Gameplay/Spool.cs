@@ -47,8 +47,11 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Ice / chain / padlock visuals for frozen, chained and locked spools (child of the spool root).")]
         [SerializeField] private SpoolBlockers _blockers;
 
-        [Tooltip("Yarn tie drawn from this spool to its linked partner (only the left spool of a pair shows it).")]
+        [Tooltip("Rope from this spool's plunger to its linked partner's (only the left spool of a pair draws it).")]
         [SerializeField] private LinkRope _linkRope;
+
+        [Tooltip("Red plunger on the top disc that the rope is tied to (shown only while linked).")]
+        [SerializeField] private LinkPlunger _plunger;
 
         [Header("Badge")]
         [Tooltip("Count label lying on the top disc. Child of the spool root (not the spinning part), so it tilts with the spool but never spins. Move / rotate / resize it in the Spool prefab.")]
@@ -250,21 +253,51 @@ namespace ThreadPuzzle.Gameplay
             HideLink();
         }
 
-        /// <summary>Draws the yarn tie from this spool to its partner (call on the left spool of the pair).</summary>
-        public void ShowLink(Spool partner)
+        /// <summary>Plungers on both spools and a rope between them, half in each colour (call on the left spool of the pair).</summary>
+        public void ShowLink(Spool partner, Color color, Color partnerColor)
         {
-            if (_linkRope != null && partner != null)
+            if (_linkRope == null || _plunger == null || partner == null)
             {
-                _linkRope.Bind(transform, partner.transform);
+                return;
             }
+
+            _plunger.Show(true);
+            partner._plunger.Show(false);
+            _linkRope.Bind(_plunger, partner._plunger, color, partnerColor);
         }
 
+        /// <summary>Rope and plunger gone at once (pool, level unloaded).</summary>
         public void HideLink()
         {
             if (_linkRope != null)
             {
                 _linkRope.Unbind();
+                _plunger.Hide(false);
             }
+        }
+
+        /// <summary>Both linked spools stand in the rack: their rope snaps and the plungers pop off.</summary>
+        public void SnapLink()
+        {
+            RopeOfPair()?.Snap();
+            if (LinkPartner != null)
+            {
+                LinkPartner.LinkPartner = null;
+                LinkPartner = null;
+            }
+        }
+
+        /// <summary>A linked spool can't go now: the rope jiggles.</summary>
+        public void TugLink() => RopeOfPair()?.Tug();
+
+        private LinkRope RopeOfPair()
+        {
+            if (LinkPartner == null || _linkRope == null)
+            {
+                return null;
+            }
+
+            return _linkRope.IsTied ? _linkRope : LinkPartner._linkRope;
         }
 
         /// <summary>Puts the spool in ice / chains / a padlock (level data). All off = a normal spool.</summary>

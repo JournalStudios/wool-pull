@@ -23,8 +23,11 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Chained spool: can't be tapped until a spool is taken from a column right next to it (left or right), which breaks the chain.")]
         [SerializeField] private bool _chained;
 
-        [Tooltip("Linked to the spool in the SAME ROW of the next column to the right: tapping either sends both to the rack (needs 2 free slots, both must be at the front).")]
+        [Tooltip("Linked by a rope to another spool (see Link Offset): tapping either sends both to the rack. Both must be at the front of their columns, and it needs 2 free slots.")]
         [SerializeField] private bool _linkRight;
+
+        [Tooltip("Where the linked partner is: X = columns to the right (1 or more), Y = rows further back (negative = further forward). 0, 0 = the next column, same row.")]
+        [SerializeField] private Vector2Int _linkOffset;
 
         [Tooltip("Locked spool: opens when a KEY cube is pulled out of the figure (one key opens one lock, front-most lock first). Set the key cubes on the LevelHandler.")]
         [SerializeField] private bool _locked;
@@ -35,6 +38,10 @@ namespace ThreadPuzzle.Levels
         public int Frozen => _frozen;
         public bool Chained => _chained;
         public bool LinkRight => _linkRight;
+
+        /// <summary>Columns to the right (x) and rows back (y) of the linked partner.</summary>
+        public Vector2Int LinkOffset => _linkOffset.x > 0 ? _linkOffset : Vector2Int.right;
+
         public bool Locked => _locked;
 
         public SpoolEntry(int color, int count, bool mystery = false)
@@ -45,6 +52,7 @@ namespace ThreadPuzzle.Levels
             _frozen = 0;
             _chained = false;
             _linkRight = false;
+            _linkOffset = Vector2Int.zero;
             _locked = false;
         }
     }

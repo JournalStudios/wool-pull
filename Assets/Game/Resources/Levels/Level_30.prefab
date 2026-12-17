@@ -127,16 +127,8 @@ MonoBehaviour:
       _mystery: 0
       _frozen: 0
       _chained: 0
-      _linkRight: 1
+      _linkRight: 0
       _locked: 0
-    - _color: 4
-      _count: 21
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 1
-      _locked: 0
-  - _spools:
     - _color: 4
       _count: 21
       _mystery: 0
@@ -144,11 +136,19 @@ MonoBehaviour:
       _chained: 0
       _linkRight: 0
       _locked: 0
+  - _spools:
+    - _color: 4
+      _count: 21
+      _mystery: 0
+      _frozen: 0
+      _chained: 1
+      _linkRight: 0
+      _locked: 0
     - _color: 10
       _count: 14
       _mystery: 0
       _frozen: 0
-      _chained: 0
+      _chained: 1
       _linkRight: 0
       _locked: 0
   - _spools:

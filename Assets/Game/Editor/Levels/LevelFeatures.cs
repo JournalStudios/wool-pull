@@ -25,9 +25,13 @@ namespace ThreadPuzzle.EditorTools.Levels
             {
                 ReserveTrap(columns, used, plan.TrapDepth);
             }
-            for (int k = 0; k < plan.Linked; k++)
+            for (int k = 0; plan.Ties != null && k < plan.Ties.GetLength(0); k++)
             {
-                PlaceLinked(columns, used, k == 0 ? Front : Second);
+                Vector2Int from = new(plan.Ties[k, 0], plan.Ties[k, 1]);
+                Vector2Int to = new(plan.Ties[k, 2], plan.Ties[k, 3]);
+                Tie(columns, from, to);
+                used.Add(from);
+                used.Add(to);
             }
 
             for (int k = 0; k < plan.Chained; k++)
@@ -82,24 +86,18 @@ namespace ThreadPuzzle.EditorTools.Levels
             }
         }
 
-        private static void PlaceLinked(SerializedProperty columns, HashSet<Vector2Int> used, int preferredRow)
+        /// <summary>Ropes two spools together: the partner is any column further right, any row.</summary>
+        public static void Tie(SerializedProperty columns, Vector2Int from, Vector2Int to)
         {
-            for (int pass = 0; pass < 2; pass++)
+            if (!Exists(columns, from) || !Exists(columns, to) || to.x <= from.x)
             {
-                int row = pass == 0 ? preferredRow : Second + 1;
-                for (int c = 0; c + 1 < columns.arraySize; c++)
-                {
-                    Vector2Int a = new(c, row);
-                    Vector2Int b = new(c + 1, row);
-                    if (Exists(columns, a) && Exists(columns, b) && !used.Contains(a) && !used.Contains(b) && FrontsStayPlain(columns, used, a, b))
-                    {
-                        Entry(columns, a).FindPropertyRelative("_linkRight").boolValue = true;
-                        used.Add(a);
-                        used.Add(b);
-                        return;
-                    }
-                }
+                Debug.LogWarning($"[LevelFeatures] Can't link {from} to {to}.");
+                return;
             }
+
+            SerializedProperty entry = Entry(columns, from);
+            entry.FindPropertyRelative("_linkRight").boolValue = true;
+            entry.FindPropertyRelative("_linkOffset").vector2IntValue = to - from;
         }
 
         /// <summary>A lock on the LAST spool of a column (nothing waits behind it, so its key can't deadlock). Returns where, or (-1,-1).</summary>

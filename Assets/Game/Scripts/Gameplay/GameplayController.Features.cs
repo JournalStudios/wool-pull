@@ -7,7 +7,7 @@ namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
     /// Special spools and cubes: taps on frozen / chained / locked spools are refused, linked pairs go to the rack
-    /// together, taking a spool snaps chains next to it, every spool that reaches the rack counts the ice down, key cubes fly a key to a locked spool,
+    /// together (their rope snaps once both are there), taking a spool snaps chains next to it, every spool that reaches the rack counts the ice down, key cubes fly a key to a locked spool,
     /// hidden cubes show their colour when a neighbour leaves. Also the QA tap suggestion.
     /// </summary>
     public sealed partial class GameplayController
@@ -79,19 +79,23 @@ namespace ThreadPuzzle.Gameplay
             }
 
             Spool partner = spool.LinkPartner;
-            TakeSpool(spool, false);
-            if (partner != null)
+            if (partner == null)
             {
-                spool.HideLink();
-                partner.HideLink();
-                TakeSpool(partner, false);
-                LinkedPicked?.Invoke(spool);
+                TakeSpool(spool, false);
+                return;
             }
+
+            // The left one takes the left slot, so the pair never flies through each other.
+            bool tappedLeft = spool.TrayColumn < partner.TrayColumn;
+            TakeSpool(tappedLeft ? spool : partner, false);
+            TakeSpool(tappedLeft ? partner : spool, false);
+            LinkedPicked?.Invoke(spool);
         }
 
         private void Refuse(Spool spool)
         {
             spool.PlayDenied(_config.DeniedShakeStrength, _config.DeniedShakeDuration);
+            spool.TugLink();
             TapRefused?.Invoke(spool);
         }
 

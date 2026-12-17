@@ -32,9 +32,9 @@ namespace ThreadPuzzle.EditorTools.Art
             Material chain = LitMaterial("Feature_Chain", new Color(0.42f, 0.44f, 0.5f), 0.75f, 0.85f, false);
             Material gold = LitMaterial("Feature_Gold", new Color(1f, 0.76f, 0.2f), 0.8f, 0.9f, false);
             Material dark = LitMaterial("Feature_Dark", new Color(0.12f, 0.08f, 0.04f), 0.3f, 0f, false);
-            Material rope = LitMaterial("Feature_Rope", new Color(0.96f, 0.93f, 0.86f), 0.25f, 0f, false);
             string log = BuildHiddenMaterial();
-            log += BuildSpool(ice, chain, gold, dark, rope);
+            log += BuildSpool(ice, chain, gold, dark);
+            LinkRopeBuilder.Build();
             log += BuildCube(gold, dark);
             log += BuildFlyer(gold, dark);
             AssetDatabase.SaveAssets();
@@ -43,7 +43,7 @@ namespace ThreadPuzzle.EditorTools.Art
 
         // ---------- Spool: ice, chains, padlock, link rope ----------
 
-        private static string BuildSpool(Material ice, Material chain, Material gold, Material dark, Material rope)
+        private static string BuildSpool(Material ice, Material chain, Material gold, Material dark)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(SpoolPath);
             Spool spool = root.GetComponent<Spool>();
@@ -95,9 +95,7 @@ namespace ThreadPuzzle.EditorTools.Art
 
             GameObject linkGo = Child("LinkRope", root.transform);
             LinkRope link = linkGo.AddComponent<LinkRope>();
-            GameObject tube = Primitive(PrimitiveType.Cylinder, "Rope", linkGo.transform, rope);
-            Set(link, "_rope", tube.transform);
-            tube.SetActive(false);
+            link.enabled = false; // rope halves + plungers: LinkRopeBuilder
 
             so.FindProperty("_blockers").objectReferenceValue = blockers;
             so.FindProperty("_linkRope").objectReferenceValue = link;

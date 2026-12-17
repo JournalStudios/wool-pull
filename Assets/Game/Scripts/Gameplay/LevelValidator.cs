@@ -24,6 +24,82 @@ namespace ThreadPuzzle.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Plays the tray rules alone (no colours, no rack limit): take every front spool that may go until nothing is left.
+        /// Logs the level if some spools can never go, e.g. two linked pairs that wait behind each other.
+        /// </summary>
+        public void WarnIfTrayCanJam(LevelHandler level)
+        {
+            int[] front = new int[level.ColumnCount];
+            int sent = 0;
+            int total = 0;
+            for (int c = 0; c < level.ColumnCount; c++)
+            {
+                total += level.GetColumn(c).Count;
+            }
+
+            bool moved = true;
+            while (moved)
+            {
+                moved = false;
+                for (int c = 0; c < level.ColumnCount; c++)
+                {
+                    SpoolColumn column = level.GetColumn(c);
+                    if (front[c] >= column.Count || column.Get(front[c]).Frozen > sent)
+                    {
+                        continue;
+                    }
+
+                    Vector2Int at = new(c, front[c]);
+                    if (TryFindPartner(level, at, out Vector2Int partner))
+                    {
+                        if (front[partner.x] != partner.y || level.GetColumn(partner.x).Get(partner.y).Frozen > sent)
+                        {
+                            continue;
+                        }
+
+                        front[partner.x]++;
+                        sent++;
+                    }
+
+                    front[c]++;
+                    sent++;
+                    moved = true;
+                }
+            }
+
+            if (sent < total)
+            {
+                Debug.LogWarning($"[Gameplay] {level.name}: {total - sent} tray spools can never go (linked pairs or ice waiting for each other). Change their links / numbers.");
+            }
+        }
+
+        private static bool TryFindPartner(LevelHandler level, Vector2Int spool, out Vector2Int partner)
+        {
+            for (int c = 0; c < level.ColumnCount; c++)
+            {
+                SpoolColumn column = level.GetColumn(c);
+                for (int r = 0; r < column.Count; r++)
+                {
+                    if (!column.Get(r).LinkRight)
+                    {
+                        continue;
+                    }
+
+                    Vector2Int a = new(c, r);
+                    Vector2Int b = a + column.Get(r).LinkOffset;
+                    if (a == spool || b == spool)
+                    {
+                        partner = a == spool ? b : a;
+                        return partner.x < level.ColumnCount && partner.y >= 0 && partner.y < level.GetColumn(partner.x).Count;
+                    }
+                }
+            }
+
+            partner = default;
+            return false;
+        }
+
         /// <summary>Logs a frozen spool whose number is higher than all the spools that can be sent without it (its ice could never break).</summary>
         public void WarnIfIceTooThick(LevelHandler level)
         {
