@@ -25,6 +25,10 @@ namespace ThreadPuzzle.EditorTools.Levels
         private const int Empty = -1;
         private const int Colors = 16;
         private const float PatchSpan = 2.3f; // a layered solid is this wide (metres): it clears the power-up row while turning
+        private const int ReviveGames = 40;
+        private const int ReviveMoves = 3;      // GameConfig Rush Revive Moves
+        private const float ReviveNeeded = 0.8f; // framework: common fails of a hard level are saved by ONE revive
+        private const float InBand = 0.001f;
 
         [MenuItem("Thread Puzzle/Levels/Rebuild All 50 Levels (Level Book)")]
         private static void BuildFromMenu() => Debug.Log("[LevelBook]\n" + Build(1, 50));
@@ -52,6 +56,8 @@ namespace ThreadPuzzle.EditorTools.Levels
                 return $"L{page.Level}: figure {page.Figure} not found";
             }
 
+            figure = LevelBookLength.Shape(figure, page); // thicker for play time, buried colours on medium / hard levels
+
             int[] cells = new int[figure.CellCount];
             int[] counts = new int[Colors];
             for (int i = 0; i < cells.Length; i++)
@@ -69,9 +75,11 @@ namespace ThreadPuzzle.EditorTools.Levels
             List<int> solution = new();
             float bestMiss = float.MaxValue;
             float bestRate = 0f;
+            float bestRevive = 1f;
+            bool hard = page.Tier >= Tier.Hard;
             int tries = 0;
             float[] depth = ColourDepths(cells, figure.Size);
-            for (; tries < Tries && bestMiss > 0f; tries++)
+            for (; tries < Tries && bestMiss > InBand; tries++)
             {
                 List<LabSpool> spools = Split(counts, page, random);
                 Order(spools, depth, page.Tier, random);
@@ -88,11 +96,19 @@ namespace ThreadPuzzle.EditorTools.Levels
                 }
 
                 float rate = lab.SensibleWinRate(Games, random);
-                float miss = Miss(page.Tier, rate);
+                float miss = LevelBookLength.Miss(page, rate);
+                float revive = 1f;
+                if (hard && miss < InBand) // only a tray in its band is worth the (slower) revive check
+                {
+                    revive = lab.ReviveRate(ReviveGames, random, ReviveMoves);
+                    miss += Mathf.Max(0f, ReviveNeeded - revive);
+                }
+
                 if (miss < bestMiss)
                 {
                     bestMiss = miss;
                     bestRate = rate;
+                    bestRevive = revive;
                     best = columns;
                     bestSolution = new List<int>(solution);
                     _basket = basket;
@@ -112,8 +128,12 @@ namespace ThreadPuzzle.EditorTools.Levels
                 spoolCount += column.Count;
             }
 
-            return $"L{page.Level} {page.Tier}{(bestMiss > 0f ? " (!) not in its band" : "")}: sensible player wins {bestRate:P0}, luck {lucky:P0}, "
-                + $"{spoolCount} spools, {bestSolution.Count} taps, {tries} tries";
+            Vector2 band = LevelBookLength.TargetFail(page);
+            int cubes = LevelBookLength.Count(figure);
+            float seconds = LevelBookLength.EstimateSeconds(cubes, bestSolution.Count, page.EveryTap);
+            return $"L{page.Level} {page.Tier}{(bestMiss > InBand ? " (!) not in its band" : "")}: fail {1f - bestRate:P0} (target {band.x:P0} +-{band.y:P0}), luck wins {lucky:P0}, "
+                + (hard ? $"revive saves {bestRevive:P0}, " : "")
+                + $"{spoolCount} spools, {bestSolution.Count} taps, {cubes} cubes {figure.Size}, ~{seconds:F0} s (target {LevelBookLength.TargetSeconds(page):F0}), {tries} tries";
         }
 
         private static bool[] _basket;
@@ -145,15 +165,6 @@ namespace ThreadPuzzle.EditorTools.Levels
             return figure;
         }
 
-        /// <summary>How far a win rate is from what the tier wants (0 = fits).</summary>
-        private static float Miss(Tier tier, float rate) => tier switch
-        {
-            Tier.Easy => Mathf.Max(0f, 0.93f - rate),
-            Tier.Normal => Mathf.Max(0f, 0.6f - rate),
-            Tier.Hard => Mathf.Max(0f, 0.16f - rate) + Mathf.Max(0f, rate - 0.52f),
-            _ => Mathf.Max(0f, rate - 0.18f)
-        };
-
         // ---------- spools ----------
 
         /// <summary>Cuts every colour's cubes into spools so the level has about page.Spools of them (never more than fit on screen).</summary>
@@ -168,9 +179,9 @@ namespace ThreadPuzzle.EditorTools.Levels
                 total += n;
             }
 
-            // Easy / normal levels: spools in proportion to the cubes. Hard ones try uneven cuts too (a small buried colour
+            // Easy levels: spools in proportion to the cubes. Medium and hard ones try uneven cuts too (a small buried colour
             // in several little spools), because with 5 slots only many "useless for now" spools make a level hard.
-            bool uneven = page.Tier >= Tier.Hard;
+            bool uneven = page.Tier >= Tier.Normal; // medium too: a hidden colour in several small spools is what makes 5 slots fill up
             float power = uneven ? 0.15f + (0.85f * (float)random.NextDouble()) : 1f;
             float[] weight = new float[Colors];
             float weights = 0f;
@@ -235,7 +246,7 @@ namespace ThreadPuzzle.EditorTools.Levels
 
         /// <summary>
         /// The order the spools are dealt in (first = front row). Easy: colours on the outside of the figure come first,
-        /// so the first taps always work. Normal: shuffled. Hard / Super Hard: buried colours come first - the front
+        /// so the first taps always work. Normal: mostly shuffled, with a random share of buried colours first. Hard / Super Hard: buried colours come first - the front
         /// rows are "not yet" spools and the player has to dig for the right one - with a random share of shuffle, so
         /// the search finds a tray exactly as hard as wanted.
         /// </summary>
@@ -244,7 +255,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             float bury = tier switch
             {
                 Tier.Easy => -1f,
-                Tier.Normal => 0f,
+                Tier.Normal => 0.2f + (0.8f * (float)random.NextDouble()), // Medium (framework 5-15 % fail): some digging
                 _ => 0.25f + (0.75f * (float)random.NextDouble())
             };
             float deepest = 0.001f;

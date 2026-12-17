@@ -4648,6 +4648,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 1, g: 0.3, b: 0.22, a: 1}
   - {r: 0.7, g: 0.42, b: 1, a: 1}
+  _settingsImage: {fileID: 187590224347840792}
+  _settingsSprites:
+  - {fileID: 21300000, guid: 35ba1abe0095b004fbd8582ed199ae1d, type: 3}
+  - {fileID: 21300000, guid: c191e687137005e4ab95966ab490ec02, type: 3}
+  - {fileID: 21300000, guid: 674185079c4d844408590a2cdb78b321, type: 3}
+  _boosters: {fileID: 7483687961803322332}
   _banner: {fileID: 1466815597563997285}
   _bannerSprites:
   - {fileID: 0}
@@ -4694,6 +4700,10 @@ MonoBehaviour:
   - {fileID: 574430953855154943}
   - {fileID: 3595628230667315964}
   - {fileID: 4901726451528767507}
+  _boxSprites:
+  - {fileID: 21300000, guid: 0b22efda141ae4b499486b752a5bd7f3, type: 3}
+  - {fileID: 21300000, guid: 35dc70a18c9d77d4988ae21e4e843af0, type: 3}
+  - {fileID: 21300000, guid: 214e4c5d519947a45a9bde541fc0088a, type: 3}
   _toast: {fileID: 5612838800004449652}
   _wallet: {fileID: 0}
   _buyPopup: {fileID: 0}

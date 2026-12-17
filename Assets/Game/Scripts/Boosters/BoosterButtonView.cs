@@ -44,6 +44,8 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Purple background when unlocked.")]
         [SerializeField] private Sprite _unlockedSprite;
 
+        private bool _unlocked;
+
         [Tooltip("Grey background while locked.")]
         [SerializeField] private Sprite _lockedSprite;
 
@@ -87,9 +89,25 @@ namespace ThreadPuzzle.Boosters
             _lockText.SetText(LevelFormat, def.UnlockLevel);
         }
 
+        /// <summary>Level colour (hard = red, super hard = violet): the box of an unlocked button takes this picture.</summary>
+        public void SetBox(Sprite box)
+        {
+            if (box == null || box == _unlockedSprite)
+            {
+                return;
+            }
+
+            _unlockedSprite = box;
+            if (_unlocked)
+            {
+                _background.sprite = box;
+            }
+        }
+
         /// <summary>Shows locked / count / empty, and dims the button while another power-up is busy.</summary>
         public void Refresh(bool unlocked, int count, bool busy)
         {
+            _unlocked = unlocked;
             _background.sprite = unlocked ? _unlockedSprite : _lockedSprite;
             _icon.enabled = unlocked;
             _lockGroup.SetActive(!unlocked);

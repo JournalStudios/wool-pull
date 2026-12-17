@@ -565,6 +565,8 @@ def build():
     g[..., 3] = cv2.resize(soft, (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)
     g = recolour(g, 0.10)
     save(g, "yarn_button_settings")
+    save(tint(g, 12, 1.05), "yarn_button_settings_hard")                       # hard levels: the whole HUD turns
+    save(tint(g, 272, 0.95, 0.82), "yarn_button_settings_super")
     lb = load("level_bar")
     bar = slice9(recolour(lb, 0), 330, 92, (46, 40, 46, 40))
     solid = cv2.erode((bar[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
@@ -591,6 +593,8 @@ def build():
     box = recolour(load("booster_box"), 0.10)
     stitches(box, 27, 13, 9, 4, alpha=0.8)
     save(box, "yarn_booster_box", size)
+    save(tint(box, 12, 1.05), "yarn_booster_box_hard", size)
+    save(tint(box, 272, 0.95, 0.82), "yarn_booster_box_super", size)
     locked = recolour(load("booster_locked"), 0)
     stitches(locked, 27, 13, 9, 4, alpha=0.45)
     save(locked, "yarn_booster_locked", size)

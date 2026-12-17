@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe50f2ef2d15ebf40abab298883713a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Levels.LevelHandler
-  _figureData: {fileID: 11400000, guid: fb64c1e23ec71e642892aa6fedd33a33, type: 2}
+  _figureData: {fileID: 11400000, guid: da3b1567d26e3f74a90d05ee4c6b9a19, type: 2}
   _figurePivot: {fileID: 2638310012339760066}
   _cubeSize: 0.34
   _spoolPitch: -28
@@ -132,30 +132,8 @@ MonoBehaviour:
       _locked: 0
       _key: 0
       _rush: 0
-    - _color: 7
-      _count: 19
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-      _key: 0
-      _rush: 0
-    _basket: 0
-  - _spools:
     - _color: 6
-      _count: 23
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-      _key: 0
-      _rush: 0
-    - _color: 7
-      _count: 18
+      _count: 25
       _mystery: 0
       _frozen: 0
       _chained: 0
@@ -166,6 +144,26 @@ MonoBehaviour:
       _rush: 0
     _basket: 0
   - _spools:
+    - _color: 7
+      _count: 33
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 7
+      _count: 25
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
     - _color: 6
       _count: 29
       _mystery: 0
@@ -176,8 +174,20 @@ MonoBehaviour:
       _locked: 0
       _key: 0
       _rush: 0
+    _basket: 0
+  - _spools:
     - _color: 7
-      _count: 19
+      _count: 31
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 6
+      _count: 29
       _mystery: 0
       _frozen: 0
       _chained: 0
@@ -190,7 +200,7 @@ MonoBehaviour:
   _keyCells: []
   _hiddenCells: []
   _difficulty: 0
-  _solution: 000000000000000001000000010000000200000002000000
+  _solution: 00000000000000000100000001000000010000000200000002000000
   _autoSendLast: 0
 --- !u!1 &7939602980280017697
 GameObject:

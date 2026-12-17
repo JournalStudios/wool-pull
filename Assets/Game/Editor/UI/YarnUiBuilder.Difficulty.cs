@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace ThreadPuzzle.EditorTools.UI
 {
     /// <summary>
-    /// Hard-level look of the HUD (coloured level pill and a small word under it) and the data of
+    /// Hard-level look of the HUD (coloured level pill, gear and power-up boxes, a small word under the pill) and the data of
     /// the intro panels for the current feature set (Mystery 4, Frozen 10, Linked 17, Yarn Basket 23, Key and Lock 30,
     /// Bomb 41; Shuffle unlocks on 8). HUD parts that already exist are left alone; the panel data is rewritten.
     /// </summary>
@@ -41,6 +41,7 @@ namespace ThreadPuzzle.EditorTools.UI
             _font = UiFont();
             _outline = PlumOutline(_font);
             string log = Edit("Canvas_HUD", HardHud) ? "hard-level HUD built; " : "";
+            log += Edit("Canvas_HUD", HardTheme) ? "gear + power-up boxes turn with the level; " : "";
             log += IntroData();
             TutorialController tutorials = Find<TutorialController>();
             BoosterController bar = Find<BoosterController>();
@@ -78,6 +79,28 @@ namespace ThreadPuzzle.EditorTools.UI
             SerializedObject so = new(hud);
             SetSprites(so.FindProperty("_pillSprites"), "level_bar", "level_bar_hard", "level_bar_super");
             so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
+        /// <summary>On hard levels the gear button and the power-up boxes turn red / violet too, like the pill (one look).</summary>
+        private static bool HardTheme(Transform root)
+        {
+            HudView hud = root.GetComponent<HudView>();
+            BoosterController bar = root.GetComponent<BoosterController>();
+            Transform gear = root.Find("SettingsButton");
+            SerializedObject so = new(hud);
+            if (hud == null || bar == null || gear == null || so.FindProperty("_settingsImage").objectReferenceValue != null)
+            {
+                return false;
+            }
+
+            Wire(hud, ("_settingsImage", gear.GetComponent<Image>()), ("_boosters", bar));
+            so.Update();
+            SetSprites(so.FindProperty("_settingsSprites"), "button_settings", "button_settings_hard", "button_settings_super");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SerializedObject boxes = new(bar);
+            SetSprites(boxes.FindProperty("_boxSprites"), "booster_box", "booster_box_hard", "booster_box_super");
+            boxes.ApplyModifiedPropertiesWithoutUndo();
             return true;
         }
 

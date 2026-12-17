@@ -21,6 +21,9 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Power-up buttons, top first. Extra buttons (more than catalog entries) are hidden.")]
         [SerializeField] private BoosterButtonView[] _buttons;
 
+        [Tooltip("Box of an unlocked power-up button per level difficulty: normal, hard, super hard (the whole HUD turns with the level).")]
+        [SerializeField] private Sprite[] _boxSprites = System.Array.Empty<Sprite>();
+
         [Tooltip("Bubble that says when a locked power-up unlocks. Empty = no message.")]
         [SerializeField] private BoosterToast _toast;
 
@@ -395,6 +398,20 @@ namespace ThreadPuzzle.Boosters
             _busyTween = null;
             _busy = false;
             Refresh();
+        }
+
+        /// <summary>Level start: the button boxes take the level's colour (0 normal, 1 hard, 2 super hard).</summary>
+        public void SetDifficulty(int difficulty)
+        {
+            if (difficulty < 0 || difficulty >= _boxSprites.Length || _boxSprites[difficulty] == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _buttons.Length; i++)
+            {
+                _buttons[i].SetBox(_boxSprites[difficulty]);
+            }
         }
 
         private void Refresh()

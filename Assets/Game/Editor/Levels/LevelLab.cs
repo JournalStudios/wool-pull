@@ -49,6 +49,8 @@ namespace ThreadPuzzle.EditorTools.Levels
         private readonly List<Vector2Int> _locks = new();
         private readonly int _slots;
         private readonly int _total;
+        private readonly Vector3Int _size;
+        private int _rushBonus; // a revive gives every bomb this many extra moves
 
         // running state
         private bool[] _alive;
@@ -64,6 +66,7 @@ namespace ThreadPuzzle.EditorTools.Levels
         public LevelLab(int[] cells, Vector3Int size, List<LabSpool>[] columns, int slots)
         {
             _cells = cells;
+            _size = size;
             _columns = columns;
             _slots = slots;
             _near = new int[cells.Length][];
@@ -231,7 +234,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             {
                 for (int r = _front[c]; r < _columns[c].Count; r++)
                 {
-                    _rushLost |= _columns[c][r].Rush > 0 && _sent >= _columns[c][r].Rush;
+                    _rushLost |= _columns[c][r].Rush > 0 && _sent >= _columns[c][r].Rush + _rushBonus;
                 }
             }
         }
@@ -381,6 +384,57 @@ namespace ThreadPuzzle.EditorTools.Levels
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Revive check (level design framework): of the games a sensible player loses, the share that ONE revive - the
+        /// game's revive: one more rack slot and 'rushMoves' more moves for every bomb - turns back into a board that can
+        /// still be won. 1 = every common fail can be saved with one revive.
+        /// </summary>
+        public float ReviveRate(int games, System.Random random, int rushMoves)
+        {
+            LevelLab revived = new(_cells, _size, _columns, _slots + 1) { _rushBonus = rushMoves };
+            List<int> picks = new();
+            List<int> taps = new();
+            List<int> path = new();
+            int lost = 0;
+            int saved = 0;
+            for (int g = 0; g < games; g++)
+            {
+                Reset();
+                taps.Clear();
+                while (State == Outcome.Running)
+                {
+                    Choose(picks, true);
+                    int column = picks[random.Next(picks.Count)];
+                    taps.Add(column);
+                    Tap(column);
+                }
+
+                if (State != Outcome.Fail)
+                {
+                    continue;
+                }
+
+                lost++;
+                revived.Reset();
+                bool same = true;
+                foreach (int column in taps)
+                {
+                    same &= revived.CanTap(column);
+                    if (!same)
+                    {
+                        break;
+                    }
+
+                    revived.Tap(column);
+                }
+
+                path.Clear();
+                saved += same && revived.Search(path, new HashSet<long>()) ? 1 : 0;
+            }
+
+            return lost == 0 ? 1f : saved / (float)lost;
         }
 
         /// <summary>Searches every order of taps. True = the level can be won; solution = the columns to tap, in order.</summary>

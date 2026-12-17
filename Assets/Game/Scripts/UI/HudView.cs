@@ -33,6 +33,15 @@ namespace ThreadPuzzle.UI
         [Tooltip("Colour of that word for: normal (unused), hard, super hard.")]
         [SerializeField] private Color[] _difficultyColors = { Color.white, new(1f, 0.55f, 0.36f), new(0.76f, 0.56f, 1f) };
 
+        [Tooltip("The gear button's picture (it takes the level's colour too).")]
+        [SerializeField] private Image _settingsImage;
+
+        [Tooltip("Gear button pictures: normal, hard, super hard.")]
+        [SerializeField] private Sprite[] _settingsSprites = Array.Empty<Sprite>();
+
+        [Tooltip("Power-up bar: its button boxes take the level's colour too.")]
+        [SerializeField] private Boosters.BoosterController _boosters;
+
         [Tooltip("Full-screen warning (coloured edges + skull emblem in the middle) when a hard level starts.")]
         [SerializeField] private DifficultyBanner _banner;
 
@@ -90,7 +99,7 @@ namespace ThreadPuzzle.UI
             _levelText.text = string.Format(_levelFormat, level);
         }
 
-        /// <summary>Level start: the pill takes the difficulty's colour, hard levels get their word and the warning in the middle of the screen.</summary>
+        /// <summary>Level start: pill, gear and power-up boxes take the difficulty's colour, hard levels get their word and the warning in the middle of the screen.</summary>
         public void SetDifficulty(int difficulty, bool announce)
         {
             if (difficulty != _shownDifficulty)
@@ -99,6 +108,16 @@ namespace ThreadPuzzle.UI
                 if (_pill != null && difficulty < _pillSprites.Length && _pillSprites[difficulty] != null)
                 {
                     _pill.sprite = _pillSprites[difficulty];
+                }
+
+                if (_settingsImage != null && difficulty < _settingsSprites.Length && _settingsSprites[difficulty] != null)
+                {
+                    _settingsImage.sprite = _settingsSprites[difficulty];
+                }
+
+                if (_boosters != null)
+                {
+                    _boosters.SetDifficulty(difficulty);
                 }
 
                 if (_difficultyTag != null)
