@@ -43,6 +43,9 @@ namespace ThreadPuzzle.UI
         [Tooltip("Seconds of that burst.")]
         [SerializeField, Min(0.01f)] private float _burstDuration = 0.25f;
 
+        [Tooltip("Seconds a coin hangs in the air after the burst before it flies (a short beat reads better than a straight rush).")]
+        [SerializeField, Min(0f)] private float _hold = 0.08f;
+
         [Tooltip("Seconds of one coin's flight into the bar.")]
         [SerializeField, Min(0.01f)] private float _flyDuration = 0.55f;
 
@@ -59,8 +62,8 @@ namespace ThreadPuzzle.UI
         [Tooltip("Frames of the coin turning round, in order. Each flying coin loops through them, starting on its own frame.")]
         [SerializeField] private Sprite[] _spinFrames = Array.Empty<Sprite>();
 
-        [Tooltip("Spin frames per second (12 frames at 24 = two turns a second).")]
-        [SerializeField, Min(1f)] private float _spinFps = 24f;
+        [Tooltip("Spin frames per second (12 frames at 16 = 1.3 turns a second; faster looks like flicker).")]
+        [SerializeField, Min(1f)] private float _spinFps = 16f;
 
         private RectTransform[] _coins = Array.Empty<RectTransform>();
         private Image[] _images = Array.Empty<Image>();
@@ -159,7 +162,8 @@ namespace ThreadPuzzle.UI
                 .AppendInterval(index * _stagger)
                 .Append(coin.DOScale(Vector3.one, _burstDuration).SetEase(Ease.OutBack))
                 .Join(coin.DOMove(burst, _burstDuration).SetEase(Ease.OutQuad))
-                .Append(coin.DOPath(path, _flyDuration, PathType.CatmullRom).SetEase(Ease.InSine))
+                .AppendInterval(_hold)
+                .Append(coin.DOPath(path, _flyDuration, PathType.CatmullRom).SetEase(Ease.InQuad))
                 .Join(coin.DOScale(Vector3.one * _landScale, _flyDuration).SetEase(Ease.InQuad))
                 .OnComplete(_arrivals[index]);
         }

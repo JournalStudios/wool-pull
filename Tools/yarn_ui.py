@@ -487,49 +487,36 @@ def vignette(name, size=256):
     save(np.dstack([np.ones((size, size, 3), np.float32), a]).astype(np.float32), name)
 
 
-def coin(name, size):
-    """Gold coin with a little spool pressed into it, plum outline."""
-    k = 4
-    n = size * k
-    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    for inset, colour in ((0.02, (44, 10, 36, 255)), (0.075, (236, 150, 28, 255)), (0.10, (255, 204, 60, 255)), (0.20, (255, 226, 110, 255))):
-        d.ellipse((n * inset, n * inset, n * (1 - inset), n * (1 - inset)), fill=colour)
-    d.ellipse((n * 0.20, n * 0.22, n * 0.80, n * 0.82), fill=(255, 196, 52, 255))
-    mark = (214, 126, 20, 255)                              # the spool: two flanges and a waist
-    d.rounded_rectangle((n * 0.33, n * 0.31, n * 0.67, n * 0.41), radius=n * 0.04, fill=mark)
-    d.rounded_rectangle((n * 0.33, n * 0.62, n * 0.67, n * 0.72), radius=n * 0.04, fill=mark)
-    d.rectangle((n * 0.42, n * 0.40, n * 0.58, n * 0.63), fill=mark)
-    d.arc((n * 0.13, n * 0.13, n * 0.87, n * 0.87), 200, 290, fill=(255, 246, 200, 255), width=int(n * 0.035))
-    save(np.asarray(im.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255, name)
+def coin_sprite(img, size, outline, ss=4):
+    """A coin render (Tools/coin_render.py, Blender) as a square UI sprite with the plum outline of the icons:
+    outlined at 4x, then scaled down, so the edge stays smooth."""
+    big = size * ss
+    room = big - 2 * (outline * ss + 2)
+    inner = fit(img, room, room)
+    o = outlined(inner, int(round(outline * ss)))
+    canvas = np.zeros((big, big, 4), np.float32)
+    over(canvas, o, (big - o.shape[1]) // 2, (big - o.shape[0]) // 2)
+    im = Image.fromarray((np.clip(canvas, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").resize((size, size), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32) / 255
 
 
-def coin_spin(name, size, frames=12, thick=9):
-    """The coin turning round (frames for the coins that fly into the coin bar): its face squeezes with the turn and a
-    gold rim shows its thickness at the side. Frame i = i/frames of a full turn."""
-    k = 4
-    face = Image.open(os.path.join(OUT, "yarn_coin.png")).convert("RGBA").resize((size * k, size * k), Image.LANCZOS)
-    pad = thick * k
-    for i in range(frames):
-        a = 2 * np.pi * i / frames
-        c, s = np.cos(a), np.sin(a)
-        w = max(2, int(abs(c) * size * k))
-        im = Image.new("RGBA", (size * k + 2 * pad, size * k), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        cx = im.size[0] / 2
-        for step in np.linspace(-1, 1, 14):                      # the rim: a stack of ellipses across the thickness
-            x = cx + step * s * pad / 2
-            d.ellipse((x - w / 2 - 2 * k, 0, x + w / 2 + 2 * k, size * k - 1), fill=(44, 10, 36, 255))
-        for step in np.linspace(-1, 1, 14):
-            x = cx + step * s * pad / 2
-            inner = max(0.5, w / 2 - 2 * k)
-            d.ellipse((x - inner, 3 * k, x + inner, size * k - 3 * k), fill=(214, 128, 22, 255))
-        front = face.resize((w, size * k), Image.LANCZOS)
-        if c < 0:
-            front = front.transpose(Image.FLIP_LEFT_RIGHT)
-        im.alpha_composite(front, (int(cx + s * pad / 2 * np.sign(c or 1) - w / 2), 0))
-        im = im.resize((im.size[0] // k, size), Image.LANCZOS)
-        save(np.asarray(im).astype(np.float32) / 255, "%s_%02d" % (name, i))
+def coin(name, size, outline):
+    """The coin (icon view: turned a little so its thick rim shows)."""
+    save(coin_sprite(trimmed("coin_icon"), size, outline), name)
+
+
+def coin_spin(name, size, outline):
+    """The coin turning round, one frame per coin_spin_NN render. All frames are cut by ONE common box (no jitter)."""
+    frames = []
+    i = 0
+    while os.path.exists(os.path.join(SRC, "coin_spin_%02d.png" % i)):
+        frames.append(load("coin_spin_%02d" % i))
+        i += 1
+    alpha = np.max([f[..., 3] for f in frames], 0)
+    ys, xs = np.where(alpha > 0.02)
+    box = (ys.min(), ys.max() + 1, xs.min(), xs.max() + 1)
+    for i, f in enumerate(frames):
+        save(coin_sprite(f[box[0]:box[1], box[2]:box[3]], size, outline), "%s_%02d" % (name, i))
 
 
 def build():
@@ -577,9 +564,9 @@ def build():
     emblem("yarn_emblem_hard", "HARD LEVEL!", (236, 62, 52), (150, 22, 34))
     emblem("yarn_emblem_super", "SUPER HARD!", (150, 88, 240), (58, 24, 128))
     vignette("yarn_vignette")
-    coin("yarn_coin", 96)                                      # win screen, buy panel
-    coin("yarn_coin_small", 68)                                # coin bar, price on the buy button
-    coin_spin("yarn_coin_spin", 96)                            # the coins that fly into the coin bar
+    coin("yarn_coin", 96, 3)                                   # win screen, buy panel (3D render: Tools/coin_render.py)
+    coin("yarn_coin_small", 68, 2.5)                           # coin bar, price on the buy button
+    coin_spin("yarn_coin_spin", 96, 3)                         # the coins that fly into the coin bar
     purse = slice9(recolour(lb, 0), 250, 92, (46, 40, 46, 40)) # the coin counter's pill: the level pill, shorter
     solid = cv2.erode((purse[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
     inner = np.clip((1 - purse[..., 3:]) / 0.45, 0, 1) * solid

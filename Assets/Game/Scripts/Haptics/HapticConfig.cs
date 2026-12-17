@@ -44,7 +44,7 @@ namespace ThreadPuzzle.Haptics
         [SerializeField] private HapticKind _spoolPop = HapticKind.Medium;
 
         [Header("Collect")]
-        [Tooltip("Tiny tick while cubes are being collected (pulled onto spools). None = no collect vibration.")]
+        [Tooltip("Light tick while cubes are being collected (pulled onto spools), so the pull is felt the whole time, not only when a spool is full. Light = 50 ms at 100/255 on Android; Selection (20 ms at 80) is too weak for most phone motors to be felt. None = no collect vibration.")]
         [SerializeField] private HapticKind _cubeCollect = HapticKind.Selection;
 
         [Tooltip("Minimum real seconds between two collect ticks (0.08 = at most ~12 per second, even with several spools pulling). Higher = calmer, lower = buzzier.")]
