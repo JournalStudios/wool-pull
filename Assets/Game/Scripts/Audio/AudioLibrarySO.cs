@@ -114,6 +114,9 @@ namespace ThreadPuzzle.Audio
         [SerializeField, Tooltip("A win-screen star lands. Clips play IN ORDER, one per star (rising notes), not at random.")]
         private SoundDef _winStar = new();
 
+        [SerializeField, Tooltip("A won coin lands in the coin bar (plays for every coin; keep Min Interval small and a little pitch variance).")]
+        private SoundDef _coin = new();
+
         [SerializeField, Tooltip("The win screen's confetti cannons fire (party pop).")]
         private SoundDef _winConfetti = new();
 
@@ -152,6 +155,7 @@ namespace ThreadPuzzle.Audio
         public SoundDef Fail => _fail;
         public SoundDef WinStar => _winStar;
         public SoundDef WinConfetti => _winConfetti;
+        public SoundDef Coin => _coin;
         public SoundDef WinFirework => _winFirework;
         public float ResultMusicDuck => _resultMusicDuck;
         public SoundDef UIClick => _uiClick;

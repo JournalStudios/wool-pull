@@ -40,6 +40,9 @@ namespace ThreadPuzzle.Audio
         [Tooltip("Fail screen: jingle when it pops in, click on Retry / Revive.")]
         [SerializeField] private FailScreen _failScreen;
 
+        [Tooltip("Coins flying into the coin bar (Canvas_Currency): a coin sound + light tick for each one that lands.")]
+        [SerializeField] private CoinFlyEffect _coinFly;
+
         private float _lastPick = NoTime;
         private float _lastLand = NoTime;
         private float _lastBlocked = NoTime;
@@ -53,6 +56,7 @@ namespace ThreadPuzzle.Audio
         private float _lastRush = NoTime;
         private float _lastKey = NoTime;
         private float _lastCollectHaptic = NoTime;
+        private float _lastCoin = NoTime;
         private bool _musicStarted;
         private readonly HapticPlayer _haptic = new();
 
@@ -112,6 +116,11 @@ namespace ThreadPuzzle.Audio
                 _failScreen.RevivePressed += HandleClick;
             }
 
+            if (_coinFly != null)
+            {
+                _coinFly.CoinArrived += HandleCoinArrived;
+            }
+
             AudioPrefs.MusicChanged += HandleMusicSwitch;
             _haptic.Prewarm();
         }
@@ -164,6 +173,11 @@ namespace ThreadPuzzle.Audio
                 _failScreen.Shown -= HandleFailShown;
                 _failScreen.RetryPressed -= HandleClick;
                 _failScreen.RevivePressed -= HandleClick;
+            }
+
+            if (_coinFly != null)
+            {
+                _coinFly.CoinArrived -= HandleCoinArrived;
             }
 
             AudioPrefs.MusicChanged -= HandleMusicSwitch;
@@ -237,6 +251,18 @@ namespace ThreadPuzzle.Audio
         private void HandleSlotLanded() => Vibrate(_haptics != null ? _haptics.SlotAdded : HapticKind.None);
 
         private void HandleRushTicked(Spool spool) => Play(_library.RushTick, ref _lastRush);
+
+        /// <summary>A won coin landed in the coin bar: a coin "ching" and a light tick (the collect tick's spacing keeps it calm).</summary>
+        private void HandleCoinArrived(bool first)
+        {
+            Play(_library.Coin, ref _lastCoin, true);
+            float now = Time.unscaledTime;
+            if (_haptics != null && now - _lastCollectHaptic >= _haptics.CollectInterval)
+            {
+                _lastCollectHaptic = now;
+                Vibrate(_haptics.CubeCollect);
+            }
+        }
 
         private void HandleBombBlast()
         {

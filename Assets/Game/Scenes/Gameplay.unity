@@ -903,6 +903,8 @@ MonoBehaviour:
   _settings: {fileID: 816046454}
   _wallet: {fileID: 816046456}
   _economy: {fileID: 11400000, guid: 03d660bba28482e4db4114b2cd47e179, type: 2}
+  _coinCounter: {fileID: 1804072329}
+  _coinFly: {fileID: 1804072328}
   _headerFormat: Level {0}
 --- !u!4 &816046451
 Transform:
@@ -925,6 +927,7 @@ Transform:
   - {fileID: 306803991}
   - {fileID: 136283764}
   - {fileID: 1541496917}
+  - {fileID: 1804072330}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &816046452
@@ -1065,6 +1068,7 @@ MonoBehaviour:
   _settings: {fileID: 816046454}
   _winScreen: {fileID: 168421882}
   _failScreen: {fileID: 611200402}
+  _coinFly: {fileID: 1804072328}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -1492,6 +1496,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 816046451}
     m_Modifications:
+    - target: {fileID: 2303227510917711801, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: _coinBar
+      value: 
+      objectReference: {fileID: 1804072331}
     - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1648,6 +1656,149 @@ Transform:
   m_Children: []
   m_Father: {fileID: 447282341}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1804072327
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 816046451}
+    m_Modifications:
+    - target: {fileID: 1701132032808368072, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: _wallet
+      value: 
+      objectReference: {fileID: 816046456}
+    - target: {fileID: 4557310028090710595, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_Name
+      value: Canvas_Currency
+      objectReference: {fileID: 0}
+    - target: {fileID: 4557310028090710595, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+--- !u!114 &1804072328 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6056101801731884884, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+  m_PrefabInstance: {fileID: 1804072327}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 327f893b1ee5ab74f8894b699d9ea229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.UI.CoinFlyEffect
+--- !u!114 &1804072329 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1701132032808368072, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+  m_PrefabInstance: {fileID: 1804072327}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70ddf9a7daa32bc46bddd97d4ebc7ce0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.UI.CoinCounterView
+--- !u!224 &1804072330 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+  m_PrefabInstance: {fileID: 1804072327}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1804072331 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5589154118082788995, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
+  m_PrefabInstance: {fileID: 1804072327}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13f5619f9bdbc1a48b589abc39a60051, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.UI.CoinBarVisibility
 --- !u!114 &2113583100 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8474861926898160704, guid: 684cda1e8a14eb141916c09073bce4ff, type: 3}
@@ -1946,6 +2097,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6029179735350060869, guid: bf70d8224897b2343b825db66ad89702, type: 3}
+      propertyPath: _coinBar
+      value: 
+      objectReference: {fileID: 1804072331}
     - target: {fileID: 8786699753313150036, guid: bf70d8224897b2343b825db66ad89702, type: 3}
       propertyPath: m_Pivot.x
       value: 0

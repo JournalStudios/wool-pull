@@ -24,6 +24,9 @@ namespace ThreadPuzzle.UI
         [Tooltip("Shows the coins won, e.g. '+20'. Empty = no reward line.")]
         [SerializeField] private TMPro.TMP_Text _rewardText;
 
+        [Tooltip("The coin picture of the reward line: on CONTINUE the coins fly from here into the coin bar.")]
+        [SerializeField] private RectTransform _rewardIcon;
+
         [Header("Light rays")]
         [Tooltip("Big rays behind the spools.")]
         [SerializeField] private RectTransform _raysBig;
@@ -139,8 +142,33 @@ namespace ThreadPuzzle.UI
             }
         }
 
+        /// <summary>Where the won coins start their flight (the reward line's coin).</summary>
+        public RectTransform RewardSource => _rewardIcon != null ? _rewardIcon : (RectTransform)_nextButton.transform;
+
+        /// <summary>CONTINUE was pressed and the coins fly: the reward line goes (it turned into the coins), the button waits.</summary>
+        public void BeginCoinFly()
+        {
+            _nextButton.interactable = false;
+            SetRewardVisible(false);
+        }
+
+        private void SetRewardVisible(bool value)
+        {
+            if (_rewardText != null)
+            {
+                _rewardText.gameObject.SetActive(value);
+            }
+
+            if (_rewardIcon != null)
+            {
+                _rewardIcon.gameObject.SetActive(value);
+            }
+        }
+
         public void Show()
         {
+            _nextButton.interactable = true;
+            SetRewardVisible(true);
             ShowScreen();
             StopShow();
             StartLight();

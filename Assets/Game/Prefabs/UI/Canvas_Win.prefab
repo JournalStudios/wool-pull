@@ -720,6 +720,7 @@ GameObject:
   - component: {fileID: 7709263729191929567}
   - component: {fileID: 4898111717496689555}
   - component: {fileID: 6022981808622052760}
+  - component: {fileID: 6029179735350060869}
   m_Layer: 5
   m_Name: Canvas_Win
   m_TagString: Untagged
@@ -843,6 +844,7 @@ MonoBehaviour:
   _popStartScale: 0.85
   _nextButton: {fileID: 2048157220516256169}
   _rewardText: {fileID: 3797262829018405569}
+  _rewardIcon: {fileID: 7395569912811233637}
   _raysBig: {fileID: 24602911068587542}
   _raysBigPeriod: 26
   _raysSmall: {fileID: 8696561326626511744}
@@ -921,6 +923,19 @@ MonoBehaviour:
   - {x: 0, y: 930}
   _fireworkDelay: 1.6
   _fireworkStep: 0.55
+--- !u!114 &6029179735350060869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3140865291801336287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c2ad43454e22f94ba027dfe544633c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.UI.CoinBarRequester
+  _coinBar: {fileID: 0}
 --- !u!1 &3212951434886258408
 GameObject:
   m_ObjectHideFlags: 0

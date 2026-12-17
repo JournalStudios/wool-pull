@@ -149,6 +149,13 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0
     minInterval: 0
+  _coin:
+    clips:
+    - {fileID: 8300000, guid: 0264f0bcd11127048ad1fc0292553220, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.06
+    minInterval: 0.04
   _winConfetti:
     clips:
     - {fileID: 8300000, guid: 725003165721dbb4783843a75eebc782, type: 3}

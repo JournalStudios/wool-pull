@@ -19,5 +19,5 @@ Soft SFX (Assets/Game/Audio/SFX/soft_*.wav)
   Made for this game (synthesised sine "puff" / "bloop", no third-party audio) - no licence needed.
   Files: soft_collect_1, soft_collect_2 (cube collected), soft_pop_1, soft_pop_2 (spool full pop; soft_pop_2 also = mystery spool reveal, higher pitch)
   Files: win_star_1..3 (win-screen stars, rising bell notes), win_confetti (party pop), win_firework_1..2 (soft boom + crackle) - Tools/win_sfx.py
-  Files: ice_chip_1..2 (ice number drops), ice_break (ice bursts), slot_add (new rack slot) - Tools/fx_sfx.py
+  Files: ice_chip_1..2 (ice number drops), ice_break (ice bursts), slot_add (new rack slot), coin (a won coin lands in the coin bar) - Tools/fx_sfx.py
   scratch_* and glass_* are no longer used (too sharp) - kept only as alternatives.

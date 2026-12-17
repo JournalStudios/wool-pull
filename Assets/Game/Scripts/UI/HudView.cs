@@ -55,15 +55,10 @@ namespace ThreadPuzzle.UI
         [Tooltip("Angle the left cannon shoots at, degrees above the ground (90 = straight up). The right one is mirrored.")]
         [SerializeField, Range(30f, 90f)] private float _cannonAngle = 72f;
 
-        [Header("Coins")]
-        [Tooltip("Shows how many coins the player has.")]
-        [SerializeField] private TMP_Text _coinText;
-
         private const float HalfTurn = 180f;
 
         private int _shownLevel = -1;
         private int _shownDifficulty = -1;
-        private int _shownCoins = -1;
 
         public event Action SettingsPressed;
 
@@ -143,16 +138,6 @@ namespace ThreadPuzzle.UI
 
             _party.Emit(_cannon, _cannonOrigin, _cannonAngle, _partyColors, 0, _partyColors.Length);
             _party.Emit(_cannon, new Vector2(-_cannonOrigin.x, _cannonOrigin.y), HalfTurn - _cannonAngle, _partyColors, 0, _partyColors.Length);
-        }
-
-        /// <summary>Coin counter (written only when the number changes).</summary>
-        public void SetCoins(int coins)
-        {
-            if (_coinText != null && coins != _shownCoins)
-            {
-                _shownCoins = coins;
-                _coinText.SetText("{0}", coins);
-            }
         }
 
         /// <summary>The gear hides once the level is won, so the finish can't be paused or restarted.</summary>

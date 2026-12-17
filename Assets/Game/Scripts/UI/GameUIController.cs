@@ -40,17 +40,28 @@ namespace ThreadPuzzle.UI
         [Tooltip("What a win pays.")]
         [SerializeField] private EconomyConfig _economy;
 
+        [Tooltip("Shared coin bar's counter (Canvas_Currency): it keeps the old number until the won coins have flown in.")]
+        [SerializeField] private CoinCounterView _coinCounter;
+
+        [Tooltip("Flies the won coins from the win screen into the coin bar when CONTINUE is pressed. Empty = no flight.")]
+        [SerializeField] private CoinFlyEffect _coinFly;
+
         [Tooltip("Header text of the Win / Fail popups. {0} = level number.")]
         [SerializeField] private string _headerFormat = "Level {0}";
 
         private Tween _screenDelay;
         private TweenCallback _showWin;
         private TweenCallback _showFail;
+        private System.Action _afterCoins;
+        private int _rewardFrom;
+        private int _rewardTo;
+        private bool _rewardPending;
 
         private void Awake()
         {
             _showWin = ShowWin;
             _showFail = ShowFail;
+            _afterCoins = LoadNext;
             _winScreen.Hide();
             _failScreen.Hide();
         }
@@ -58,11 +69,6 @@ namespace ThreadPuzzle.UI
         private void OnEnable()
         {
             _gameplay.LevelCompleted += HandleCompleted;
-            if (_wallet != null)
-            {
-                _wallet.Changed += _hud.SetCoins;
-                _hud.SetCoins(_wallet.Coins);
-            }
 
             _gameplay.LevelFailed += HandleFailed;
             _levelManager.LevelLoaded += HandleLevelLoaded;
@@ -75,10 +81,6 @@ namespace ThreadPuzzle.UI
         private void OnDisable()
         {
             _gameplay.LevelCompleted -= HandleCompleted;
-            if (_wallet != null)
-            {
-                _wallet.Changed -= _hud.SetCoins;
-            }
 
             _gameplay.LevelFailed -= HandleFailed;
             _levelManager.LevelLoaded -= HandleLevelLoaded;
@@ -93,6 +95,7 @@ namespace ThreadPuzzle.UI
         private void HandleLevelLoaded(int level)
         {
             _screenDelay?.Kill();
+            ReleaseReward();
             _winScreen.Hide();
             _failScreen.Hide();
             _hud.SetLevel(level);
@@ -109,8 +112,17 @@ namespace ThreadPuzzle.UI
             _hud.Celebrate();
             if (_wallet != null && _economy != null)
             {
+                // Paid now (model), shown later: the bar keeps the old number until the coins fly in on CONTINUE.
                 int reward = _economy.WinReward((int)_levelManager.CurrentDifficulty);
+                _rewardFrom = _wallet.Coins;
+                if (_coinCounter != null && reward > 0)
+                {
+                    _coinCounter.LockDisplay(_rewardFrom);
+                }
+
                 _wallet.Add(reward);
+                _rewardTo = _wallet.Coins;
+                _rewardPending = reward > 0;
                 _winScreen.SetReward(reward);
             }
 
@@ -129,7 +141,37 @@ namespace ThreadPuzzle.UI
 
         private void ShowFail() => _failScreen.Show(_gameplay.CanRevive, _gameplay.LastFailReason);
 
-        private void HandleNext() => _levelManager.LoadNext();
+        /// <summary>CONTINUE: the won coins fly into the coin bar first (like Sand Truck), then the next level loads.</summary>
+        private void HandleNext()
+        {
+            if (!_rewardPending || _coinFly == null)
+            {
+                ReleaseReward();
+                LoadNext();
+                return;
+            }
+
+            _rewardPending = false;
+            _winScreen.BeginCoinFly();
+            _coinFly.PlayGain(_winScreen.RewardSource, _rewardFrom, _rewardTo, _afterCoins);
+        }
+
+        private void LoadNext() => _levelManager.LoadNext();
+
+        /// <summary>The coins never flew (no flight, or the level changed another way): the bar shows the real balance.</summary>
+        private void ReleaseReward()
+        {
+            if (!_rewardPending)
+            {
+                return;
+            }
+
+            _rewardPending = false;
+            if (_coinCounter != null)
+            {
+                _coinCounter.UnlockDisplay();
+            }
+        }
 
         private void HandleRetry() => _levelManager.Retry();
 

@@ -504,6 +504,34 @@ def coin(name, size):
     save(np.asarray(im.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255, name)
 
 
+def coin_spin(name, size, frames=12, thick=9):
+    """The coin turning round (frames for the coins that fly into the coin bar): its face squeezes with the turn and a
+    gold rim shows its thickness at the side. Frame i = i/frames of a full turn."""
+    k = 4
+    face = Image.open(os.path.join(OUT, "yarn_coin.png")).convert("RGBA").resize((size * k, size * k), Image.LANCZOS)
+    pad = thick * k
+    for i in range(frames):
+        a = 2 * np.pi * i / frames
+        c, s = np.cos(a), np.sin(a)
+        w = max(2, int(abs(c) * size * k))
+        im = Image.new("RGBA", (size * k + 2 * pad, size * k), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        cx = im.size[0] / 2
+        for step in np.linspace(-1, 1, 14):                      # the rim: a stack of ellipses across the thickness
+            x = cx + step * s * pad / 2
+            d.ellipse((x - w / 2 - 2 * k, 0, x + w / 2 + 2 * k, size * k - 1), fill=(44, 10, 36, 255))
+        for step in np.linspace(-1, 1, 14):
+            x = cx + step * s * pad / 2
+            inner = max(0.5, w / 2 - 2 * k)
+            d.ellipse((x - inner, 3 * k, x + inner, size * k - 3 * k), fill=(214, 128, 22, 255))
+        front = face.resize((w, size * k), Image.LANCZOS)
+        if c < 0:
+            front = front.transpose(Image.FLIP_LEFT_RIGHT)
+        im.alpha_composite(front, (int(cx + s * pad / 2 * np.sign(c or 1) - w / 2), 0))
+        im = im.resize((im.size[0] // k, size), Image.LANCZOS)
+        save(np.asarray(im).astype(np.float32) / 255, "%s_%02d" % (name, i))
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     pink, teal, yellow = ACCENT_HUE, 178, 44
@@ -548,7 +576,8 @@ def build():
     emblem("yarn_emblem_super", "SUPER HARD!", (150, 88, 240), (58, 24, 128))
     vignette("yarn_vignette")
     coin("yarn_coin", 96)                                      # win screen, buy panel
-    coin("yarn_coin_small", 68)                                # HUD counter, price on the buy button
+    coin("yarn_coin_small", 68)                                # coin bar, price on the buy button
+    coin_spin("yarn_coin_spin", 96)                            # the coins that fly into the coin bar
     purse = slice9(recolour(lb, 0), 250, 92, (46, 40, 46, 40)) # the coin counter's pill: the level pill, shorter
     solid = cv2.erode((purse[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
     inner = np.clip((1 - purse[..., 3:]) / 0.45, 0, 1) * solid

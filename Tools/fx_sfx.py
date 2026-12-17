@@ -1,7 +1,8 @@
 """Gameplay effect sounds, synthesised (no third-party audio): python Tools/fx_sfx.py Assets/Game/Audio/SFX
   ice_chip_1..2   a chip snaps off the ice: short glassy tick
   ice_break       the ice bursts: crunch + a shower of glass pings
-  slot_add        a new rack socket: falls (soft whoosh), lands (wooden thock at 0.30 s = RackSocket Drop Time), two rising chime notes"""
+  slot_add        a new rack socket: falls (soft whoosh), lands (wooden thock at 0.30 s = RackSocket Drop Time), two rising chime notes
+  coin            a won coin lands in the coin bar: bright two-note metal "ching" (B6 -> E7) with a light tick"""
 import numpy as np, wave, sys, os
 
 sr = 44100
@@ -74,4 +75,15 @@ thock[i:] = np.sin(2 * np.pi * np.cumsum(190 + 260 * np.exp(-tl / 0.012)) / sr) 
 thock[i:] += filt(rng.standard_normal(n - i), 'band', (800, 3800)) * np.exp(-tl / 0.008) * 0.5
 chime = bell(n, land + 0.03, 1318.5, 0.6) + bell(n, land + 0.14, 1760.0, 0.75)
 save("slot_add.wav", whoosh + thock * 0.9 + chime * 0.8, 0.7)
+
+# Coin: a tiny metal tick, then two quick bright notes with inharmonic (metal) partials
+n = int(0.26 * sr); t = np.arange(n) / sr
+tick = filt(rng.standard_normal(n), 'band', (4500, 11000)) * np.exp(-t / 0.003)
+
+
+def metal(at, freq, amp):
+    return sum(ping(n, at, freq * m, d, a * amp) for m, a, d in ((1.0, 1.0, 0.07), (2.41, 0.32, 0.035), (3.98, 0.14, 0.02)))
+
+
+save("coin.wav", tick * 0.35 + metal(0.0, 1975.5, 0.8) + metal(0.045, 2637.0, 1.0), 0.6)
 print("ok")

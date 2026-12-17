@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace ThreadPuzzle.EditorTools.UI
 {
     /// <summary>
-    /// Coins and the buy panel, plus the HUD's party pieces: the coin counter, the confetti cannons that fire the moment
+    /// Coins and the buy panel, plus the HUD's party pieces: the confetti cannons that fire the moment
     /// a level is won, the hard-level warning in the middle of the screen, the win screen's reward line, the buy panel
     /// (Canvas_BoosterBuy, made from the intro panel's layout) and its links in the open Gameplay scene. Every part is
     /// skipped when it is already there, so hand tuning on the prefabs is safe.
@@ -48,18 +48,7 @@ namespace ThreadPuzzle.EditorTools.UI
         {
             HudView hud = root.GetComponent<HudView>();
             bool changed = false;
-            if (root.Find("CoinBar") == null)
-            {
-                RectTransform bar = NewImage("CoinBar", root, "coin_bar", Vector2.zero);
-                bar.anchorMin = bar.anchorMax = new Vector2(0f, 1f);
-                bar.anchoredPosition = new Vector2(152f, -130f);
-                bar.SetSiblingIndex(1);
-                NewImage("Coin", bar, "coin_small", new Vector2(-88f, 1f));
-                TMP_Text count = NewLabel("CoinText", bar, new Vector2(26f, 2f), new Vector2(150f, 70f), "150", 46f, true);
-                Wire(hud, ("_coinText", count));
-                changed = true;
-            }
-
+            // The coin counter is NOT on the HUD: it is the shared Canvas_Currency (see YarnUiBuilder.Currency).
             if (root.Find("DifficultySplash") == null)
             {
                 Remove(root.Find("DifficultyBanner")); // the older ribbon that dropped in under the pill

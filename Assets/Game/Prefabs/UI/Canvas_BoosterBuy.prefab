@@ -977,6 +977,7 @@ GameObject:
   - component: {fileID: 6810802068908256140}
   - component: {fileID: 5606802701778992989}
   - component: {fileID: 2117668617202383240}
+  - component: {fileID: 2303227510917711801}
   m_Layer: 0
   m_Name: Canvas_BoosterBuy
   m_TagString: Untagged
@@ -1108,6 +1109,19 @@ MonoBehaviour:
   _balanceFormat: You have {0}
   _tooPoor: Not enough coins - win levels to earn more!
   _refusePunch: 0.12
+--- !u!114 &2303227510917711801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6350127822502336603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c2ad43454e22f94ba027dfe544633c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.UI.CoinBarRequester
+  _coinBar: {fileID: 0}
 --- !u!1 &6575169492330432501
 GameObject:
   m_ObjectHideFlags: 0
