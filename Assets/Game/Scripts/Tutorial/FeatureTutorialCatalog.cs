@@ -12,7 +12,9 @@ namespace ThreadPuzzle.Tutorial
         Chained,
         Linked,
         KeyLock,
-        Hidden
+        Hidden,
+        Rush,
+        Basket
     }
 
     /// <summary>One feature intro: which level shows it, the popup text / icon.</summary>

@@ -49,6 +49,9 @@ namespace ThreadPuzzle.Audio
         private float _lastBooster = NoTime;
         private float _lastClick = NoTime;
         private float _lastSlot = NoTime;
+        private float _lastIce = NoTime;
+        private float _lastRush = NoTime;
+        private float _lastKey = NoTime;
         private float _lastCollectHaptic = NoTime;
         private bool _musicStarted;
         private readonly HapticPlayer _haptic = new();
@@ -72,6 +75,15 @@ namespace ThreadPuzzle.Audio
                 _gameplay.CubeUnravelled += HandleCubeUnravelled;
                 _gameplay.SpoolPopped += HandleSpoolPopped;
                 _gameplay.RackSlotAdded += HandleSlotAdded;
+                _gameplay.RackSlotLanded += HandleSlotLanded;
+                _gameplay.IceChipped += HandleIceChipped;
+                _gameplay.IceBroken += HandleIceBroken;
+                _gameplay.LevelCompleted += HandleWinConfetti; // the HUD fires its confetti at this very moment
+                _gameplay.RushTicked += HandleRushTicked;
+                _gameplay.RushRanOut += HandleRushOut;
+                _gameplay.BombExploded += HandleBombBlast;
+                _gameplay.KeySent += HandleKeySent;
+                _gameplay.LockOpened += HandleLockOpened;
             }
 
             if (_levelManager != null)
@@ -87,6 +99,9 @@ namespace ThreadPuzzle.Audio
             if (_winScreen != null)
             {
                 _winScreen.Shown += HandleWinShown;
+                _winScreen.StarPopped += HandleWinStar;
+                _winScreen.ConfettiFired += HandleWinConfetti;
+                _winScreen.FireworkBurst += HandleWinFirework;
                 _winScreen.NextPressed += HandleClick;
             }
 
@@ -114,6 +129,15 @@ namespace ThreadPuzzle.Audio
                 _gameplay.CubeUnravelled -= HandleCubeUnravelled;
                 _gameplay.SpoolPopped -= HandleSpoolPopped;
                 _gameplay.RackSlotAdded -= HandleSlotAdded;
+                _gameplay.RackSlotLanded -= HandleSlotLanded;
+                _gameplay.IceChipped -= HandleIceChipped;
+                _gameplay.IceBroken -= HandleIceBroken;
+                _gameplay.LevelCompleted -= HandleWinConfetti;
+                _gameplay.RushTicked -= HandleRushTicked;
+                _gameplay.RushRanOut -= HandleRushOut;
+                _gameplay.BombExploded -= HandleBombBlast;
+                _gameplay.KeySent -= HandleKeySent;
+                _gameplay.LockOpened -= HandleLockOpened;
             }
 
             if (_levelManager != null)
@@ -129,6 +153,9 @@ namespace ThreadPuzzle.Audio
             if (_winScreen != null)
             {
                 _winScreen.Shown -= HandleWinShown;
+                _winScreen.StarPopped -= HandleWinStar;
+                _winScreen.ConfettiFired -= HandleWinConfetti;
+                _winScreen.FireworkBurst -= HandleWinFirework;
                 _winScreen.NextPressed -= HandleClick;
             }
 
@@ -166,7 +193,7 @@ namespace ThreadPuzzle.Audio
 
         private void HandleBoosterUsed(BoosterType type)
         {
-            Play(_library.BoosterUse, ref _lastBooster);
+            Play(type == BoosterType.Shuffle && _library.Shuffle.HasClip ? _library.Shuffle : _library.BoosterUse, ref _lastBooster);
             Vibrate(_haptics != null ? _haptics.BoosterUse : HapticKind.None);
         }
 
@@ -204,10 +231,43 @@ namespace ThreadPuzzle.Audio
             Vibrate(_haptics != null ? _haptics.SpoolPop : HapticKind.None);
         }
 
-        private void HandleSlotAdded()
+        /// <summary>The sound starts with the socket's fall (its landing and chime are timed inside the clip).</summary>
+        private void HandleSlotAdded() => Play(_library.SlotAdded, ref _lastSlot, true);
+
+        private void HandleSlotLanded() => Vibrate(_haptics != null ? _haptics.SlotAdded : HapticKind.None);
+
+        private void HandleRushTicked(Spool spool) => Play(_library.RushTick, ref _lastRush);
+
+        private void HandleBombBlast()
         {
-            Play(_library.SlotAdded, ref _lastSlot, true);
-            Vibrate(_haptics != null ? _haptics.SlotAdded : HapticKind.None);
+            Play(_library.BombBlast, ref _lastRush, true);
+            Vibrate(_haptics != null ? _haptics.IceBreak : HapticKind.None); // the same heavy thud as ice breaking
+        }
+
+        private void HandleRushOut()
+        {
+            Play(_library.RushOut, ref _lastRush, true);
+            Vibrate(_haptics != null ? _haptics.RushOut : HapticKind.None);
+        }
+
+        private void HandleKeySent(Spool spool) => Play(_library.KeySent, ref _lastKey);
+
+        private void HandleLockOpened(Spool spool)
+        {
+            Play(_library.LockOpen, ref _lastKey);
+            Vibrate(_haptics != null ? _haptics.LockOpen : HapticKind.None);
+        }
+
+        private void HandleIceChipped(Spool spool)
+        {
+            Play(_library.IceChip, ref _lastIce);
+            Vibrate(_haptics != null ? _haptics.IceChip : HapticKind.None);
+        }
+
+        private void HandleIceBroken(Spool spool)
+        {
+            Play(_library.IceBreak, ref _lastIce);
+            Vibrate(_haptics != null ? _haptics.IceBreak : HapticKind.None);
         }
 
         // ---------- Level / result ----------
@@ -229,6 +289,31 @@ namespace ThreadPuzzle.Audio
             float last = NoTime;
             Play(_library.Win, ref last, true);
             Vibrate(_haptics != null ? _haptics.Win : HapticKind.None);
+        }
+
+        /// <summary>Stars ring a rising chord: the library's clips in order.</summary>
+        private void HandleWinStar(int index)
+        {
+            AudioLibrarySO.SoundDef sound = _library.WinStar;
+            if (sound != null && sound.HasClip)
+            {
+                SoundManager.InvokeSFX(sound.ClipAt(index), sound.volume * FullVolume, sound.pitch, ignorePause: true);
+            }
+
+            Vibrate(_haptics != null ? _haptics.WinStar : HapticKind.None);
+        }
+
+        private void HandleWinConfetti()
+        {
+            float last = NoTime;
+            Play(_library.WinConfetti, ref last, true);
+            Vibrate(_haptics != null ? _haptics.WinConfetti : HapticKind.None);
+        }
+
+        private void HandleWinFirework(int index)
+        {
+            float last = NoTime;
+            Play(_library.WinFirework, ref last, true);
         }
 
         private void HandleFailShown()

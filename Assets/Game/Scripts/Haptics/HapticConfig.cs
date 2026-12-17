@@ -54,6 +54,12 @@ namespace ThreadPuzzle.Haptics
         [Tooltip("Win screen pops in.")]
         [SerializeField] private HapticKind _win = HapticKind.Success;
 
+        [Tooltip("Each win-screen star as it lands.")]
+        [SerializeField] private HapticKind _winStar = HapticKind.Light;
+
+        [Tooltip("The win screen's confetti cannons fire.")]
+        [SerializeField] private HapticKind _winConfetti = HapticKind.Medium;
+
         [Tooltip("Fail screen pops in.")]
         [SerializeField] private HapticKind _fail = HapticKind.Failure;
 
@@ -61,7 +67,19 @@ namespace ThreadPuzzle.Haptics
         [Tooltip("Button press (Next, Retry, Restart, Settings).")]
         [SerializeField] private HapticKind _uiClick = HapticKind.Selection;
 
-        [Tooltip("An extra rack slot was added (revive / cheat).")]
+        [Tooltip("A Rush spool's clock hit 0.")]
+        [SerializeField] private HapticKind _rushOut = HapticKind.Warning;
+
+        [Tooltip("A padlock snaps open.")]
+        [SerializeField] private HapticKind _lockOpen = HapticKind.Medium;
+
+        [Tooltip("A frozen spool's number drops (chips fly off the ice).")]
+        [SerializeField] private HapticKind _iceChip = HapticKind.Light;
+
+        [Tooltip("A frozen spool's ice bursts.")]
+        [SerializeField] private HapticKind _iceBreak = HapticKind.Medium;
+
+        [Tooltip("The new socket of an added rack slot lands (power-up / revive / cheat).")]
         [SerializeField] private HapticKind _slotAdded = HapticKind.Success;
 
         public HapticKind SpoolPick => _spoolPick;
@@ -75,7 +93,13 @@ namespace ThreadPuzzle.Haptics
         public float CollectInterval => _collectInterval;
         public HapticKind Win => _win;
         public HapticKind Fail => _fail;
+        public HapticKind WinStar => _winStar;
+        public HapticKind WinConfetti => _winConfetti;
         public HapticKind UIClick => _uiClick;
         public HapticKind SlotAdded => _slotAdded;
+        public HapticKind IceChip => _iceChip;
+        public HapticKind RushOut => _rushOut;
+        public HapticKind LockOpen => _lockOpen;
+        public HapticKind IceBreak => _iceBreak;
     }
 }

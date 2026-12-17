@@ -131,6 +131,36 @@ namespace ThreadPuzzle.Core
         [Tooltip("Seconds after a fail before the same level restarts.")]
         [SerializeField, Min(0f)] private float _retryDelay = 1.2f;
 
+        [Header("Last spools / Rush / Key")]
+        [Tooltip("When the tray has as many spools left as the rack has free slots, they go to the rack by themselves: seconds between two of them.")]
+        [SerializeField, Min(0.02f)] private float _autoSendStep = 0.18f;
+
+        [Tooltip("Seconds between a Rush clock hitting 0 (it rings) and the level failing.")]
+        [SerializeField, Min(0f)] private float _rushFailDelay = 0.9f;
+
+        [Tooltip("Moves a run-out Rush clock gets back on a revive.")]
+        [SerializeField, Min(1)] private int _rushReviveMoves = 3;
+
+        [Tooltip("Seconds a key waits on its spool after the spool reached the front, before it flies to the lock.")]
+        [SerializeField, Min(0f)] private float _keyDelay = 0.3f;
+
+        [Header("After the last level")]
+        [Tooltip("Number of the last hand-made level. After it the game goes on forever with levels picked from the ones below.")]
+        [SerializeField, Min(1)] private int _lastLevel = 50;
+
+        [Tooltip("After the last level, normal levels are picked at random from this level number up to the last one.")]
+        [SerializeField, Min(1)] private int _endlessFrom = 20;
+
+        [Tooltip("Hard levels: every block of ten endless levels has one of these as its 5th level (and they are never picked as a normal one).")]
+        [SerializeField] private int[] _hardLevels = { 25, 35, 45 };
+
+        [Tooltip("Super hard levels: every block of ten endless levels has one of these as its 9th level.")]
+        [SerializeField] private int[] _superHardLevels = { 29, 39, 49 };
+
+        public int LastLevel => _lastLevel;
+        public int EndlessFrom => _endlessFrom;
+        public int[] HardLevels => _hardLevels;
+        public int[] SuperHardLevels => _superHardLevels;
         public int DefaultRackSlots => _defaultRackSlots;
         public float SpoolToSlotDuration => _spoolToSlotDuration;
         public float TrayShiftDuration => _trayShiftDuration;
@@ -162,6 +192,10 @@ namespace ThreadPuzzle.Core
         public float RotateDegreesPerPixel => _rotateDegreesPerPixel;
         public float TapRayDistance => _tapRayDistance;
         public int MaxRevivesPerLevel => _maxRevivesPerLevel;
+        public float AutoSendStep => _autoSendStep;
+        public float RushFailDelay => _rushFailDelay;
+        public int RushReviveMoves => _rushReviveMoves;
+        public float KeyDelay => _keyDelay;
         public float RackRelayoutDuration => _rackRelayoutDuration;
         public float WinScreenDelay => _winScreenDelay;
         public float FailScreenDelay => _failScreenDelay;

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5350887915803445696}
+  - component: {fileID: 7982525637691002189}
   m_Layer: 0
   m_Name: RackSocket
   m_TagString: Untagged
@@ -33,6 +34,23 @@ Transform:
   - {fileID: 8410252017525779529}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7982525637691002189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5274376377792729435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32a3265ef7e6cf44a87b2f5ad1620823, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Gameplay.RackSocket
+  _dropHeight: 1.15
+  _dropTime: 0.3
+  _dropStartScale: 0.5
+  _landSquash: 0.22
+  _landTime: 0.32
 --- !u!1 &7371689746094492056
 GameObject:
   m_ObjectHideFlags: 0

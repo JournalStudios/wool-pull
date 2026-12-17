@@ -31,6 +31,9 @@ namespace ThreadPuzzle.Audio
 
             public bool HasClip => clips != null && clips.Length > 0 && clips[0] != null;
 
+            /// <summary>The clip for a step of a run (star 1, 2, 3...): they play in order, the last one repeats.</summary>
+            public AudioClip ClipAt(int step) => HasClip ? clips[Mathf.Clamp(step, 0, clips.Length - 1)] : null;
+
             public AudioClip PickClip()
             {
                 if (clips == null || clips.Length == 0)
@@ -73,6 +76,31 @@ namespace ThreadPuzzle.Audio
         [SerializeField, Tooltip("A mystery spool's '?' cloth flies off as it moves to the front of its column.")]
         private SoundDef _mysteryReveal = new();
 
+        [SerializeField, Tooltip("A frozen spool's number drops: chips fly off the ice (glassy tick).")]
+        private SoundDef _iceChip = new();
+
+        [SerializeField, Tooltip("A frozen spool's ice bursts (shatter).")]
+        private SoundDef _iceBreak = new();
+
+        [SerializeField, Tooltip("A Rush spool's clock loses a move (tick).")]
+        private SoundDef _rushTick = new();
+
+        [SerializeField, Tooltip("A Rush spool's clock hit 0 (alarm) - the level fails a moment later.")]
+        private SoundDef _rushOut = new();
+
+        [Tooltip("A bomb spool goes off (a moment after its number hit 0).")]
+        [SerializeField]
+        private SoundDef _bombBlast = new();
+
+        [SerializeField, Tooltip("A key leaves its spool and flies to a padlock.")]
+        private SoundDef _keySent = new();
+
+        [SerializeField, Tooltip("The key turned: a padlock snaps open.")]
+        private SoundDef _lockOpen = new();
+
+        [SerializeField, Tooltip("The Shuffle power-up deals the tray again (overrides Booster Use for Shuffle; empty = Booster Use).")]
+        private SoundDef _shuffle = new();
+
         [SerializeField, Tooltip("A power-up (Pick / Shuffle / +1 Slot) is used.")]
         private SoundDef _boosterUse = new();
 
@@ -82,6 +110,15 @@ namespace ThreadPuzzle.Audio
 
         [SerializeField, Tooltip("Level failed jingle (plays when the Fail screen pops in).")]
         private SoundDef _fail = new();
+
+        [SerializeField, Tooltip("A win-screen star lands. Clips play IN ORDER, one per star (rising notes), not at random.")]
+        private SoundDef _winStar = new();
+
+        [SerializeField, Tooltip("The win screen's confetti cannons fire (party pop).")]
+        private SoundDef _winConfetti = new();
+
+        [SerializeField, Tooltip("A win-screen firework bursts (soft boom + crackle).")]
+        private SoundDef _winFirework = new();
 
         [SerializeField, Range(0f, 1f), Tooltip("Music volume while a result jingle plays (ducking). 1 = no ducking.")]
         private float _resultMusicDuck = 0.3f;
@@ -103,8 +140,19 @@ namespace ThreadPuzzle.Audio
         public SoundDef SpoolPop => _spoolPop;
         public SoundDef MysteryReveal => _mysteryReveal;
         public SoundDef BoosterUse => _boosterUse;
+        public SoundDef RushTick => _rushTick;
+        public SoundDef RushOut => _rushOut;
+        public SoundDef BombBlast => _bombBlast;
+        public SoundDef KeySent => _keySent;
+        public SoundDef LockOpen => _lockOpen;
+        public SoundDef Shuffle => _shuffle;
+        public SoundDef IceChip => _iceChip;
+        public SoundDef IceBreak => _iceBreak;
         public SoundDef Win => _win;
         public SoundDef Fail => _fail;
+        public SoundDef WinStar => _winStar;
+        public SoundDef WinConfetti => _winConfetti;
+        public SoundDef WinFirework => _winFirework;
         public float ResultMusicDuck => _resultMusicDuck;
         public SoundDef UIClick => _uiClick;
         public SoundDef SlotAdded => _slotAdded;

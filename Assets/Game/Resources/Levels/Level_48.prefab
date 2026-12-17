@@ -109,9 +109,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe50f2ef2d15ebf40abab298883713a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Levels.LevelHandler
-  _figureData: {fileID: 11400000, guid: 2c83d703db5ca2f4d9625cd0134649a2, type: 2}
+  _figureData: {fileID: 11400000, guid: a6c0be8d2be254b40999c89aafe9991d, type: 2}
   _figurePivot: {fileID: 2638310012339760066}
-  _cubeSize: 0.29090908
+  _cubeSize: 0.291
   _spoolPitch: -28
   _spoolYaw: 0
   _rackAnchor: {fileID: 490824731430906206}
@@ -122,92 +122,108 @@ MonoBehaviour:
   _trayRowSpacing: 0.72
   _columns:
   - _spools:
-    - _color: 8
+    - _color: 3
       _count: 16
       _mystery: 0
       _frozen: 0
       _chained: 0
-      _linkRight: 1
-      _linkOffset: {x: 3, y: 0}
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 0
+      _rush: 3
+    - _color: 3
+      _count: 14
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
+  - _spools:
+    - _color: 6
+      _count: 11
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 6
+      _count: 12
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
     - _color: 2
-      _count: 10
+      _count: 18
       _mystery: 0
       _frozen: 0
       _chained: 0
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 1
+      _rush: 0
+    _basket: 0
   - _spools:
-    - _color: 1
-      _count: 22
+    - _color: 6
+      _count: 14
       _mystery: 0
       _frozen: 0
       _chained: 0
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
-    - _color: 2
-      _count: 9
+      _key: 0
+      _rush: 0
+    - _color: 6
+      _count: 16
       _mystery: 0
-      _frozen: 5
+      _frozen: 0
       _chained: 0
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
-      _locked: 0
+      _locked: 1
+      _key: 0
+      _rush: 0
+    _basket: 0
   - _spools:
-    - _color: 1
-      _count: 22
-      _mystery: 0
-      _frozen: 0
-      _chained: 1
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-    - _color: 2
-      _count: 9
-      _mystery: 1
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-  - _spools:
-    - _color: 8
-      _count: 21
+    - _color: 6
+      _count: 11
       _mystery: 0
       _frozen: 0
       _chained: 0
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
-    - _color: 8
-      _count: 17
+      _key: 0
+      _rush: 0
+    - _color: 6
+      _count: 12
       _mystery: 0
       _frozen: 0
       _chained: 0
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
-  - _spools:
-    - _color: 1
-      _count: 22
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-    - _color: 1
-      _count: 22
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
   _keyCells: []
   _hiddenCells: []
+  _difficulty: 0
+  _solution: 000000000000000001000000010000000100000002000000020000000300000003000000
+  _autoSendLast: 1
 --- !u!1 &7939602980280017697
 GameObject:
   m_ObjectHideFlags: 0

@@ -5,10 +5,11 @@ using UnityEngine;
 namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
-    /// The rope between two linked spools, tied to the plunger on each (same rope as Sand Truck's connected trucks). A small
-    /// Verlet rope hangs and swings as the spools move; it is drawn as two twisted halves, each in its own spool's colour,
-    /// so when it snaps the middle simply opens and both halves shrink into their plungers. Lives on the LEFT spool of the
-    /// pair. Zero allocation per frame; sleeps while nothing moves.
+    /// The rope between two linked spools, from the rope wrapped round the waist of each: natural rope, tan strands
+    /// twisted together (strand colours are vertex colours, shader ThreadPuzzle/Twine), held nearly straight.
+    /// A small Verlet rope hangs and swings as the spools move; it is drawn as two halves, so when it snaps the middle
+    /// simply opens and both halves shrink into their wraps. Lives on the LEFT spool of the pair. Zero allocation per
+    /// frame; sleeps while nothing moves.
     /// </summary>
     public sealed class LinkRope : MonoBehaviour
     {
@@ -26,7 +27,7 @@ namespace ThreadPuzzle.Gameplay
         [SerializeField] private MeshRenderer _rendererB;
 
         [Header("Rope")]
-        [Tooltip("Rope length = distance between the two plungers x this. 1 = pulled straight, ~1.1 hangs in a soft curve.")]
+        [Tooltip("Rope length = distance between the two wraps x this. 1 = pulled straight, ~1.1 hangs in a soft curve.")]
         [SerializeField, Min(1f)] private float _slack = 1.16f;
 
         [Tooltip("Deepest the rope may hang below the straight line (metres), however far apart the spools are.")]
@@ -59,13 +60,13 @@ namespace ThreadPuzzle.Gameplay
         [SerializeField, Range(2, 4)] private int _strands = 3;
 
         [Tooltip("Radius of one strand (metres).")]
-        [SerializeField, Min(0.002f)] private float _strandRadius = 0.0165f;
+        [SerializeField, Min(0.002f)] private float _strandRadius = 0.02f;
 
         [Tooltip("How far each strand winds out from the middle (metres); about 1.15 x Strand Radius.")]
-        [SerializeField, Min(0f)] private float _helixRadius = 0.019f;
+        [SerializeField, Min(0f)] private float _helixRadius = 0.023f;
 
         [Tooltip("Metres of rope per full twist. Smaller = tighter.")]
-        [SerializeField, Min(0.02f)] private float _twistLength = 0.15f;
+        [SerializeField, Min(0.02f)] private float _twistLength = 0.12f;
 
         [Tooltip("Sides around one strand.")]
         [SerializeField, Range(3, 10)] private int _sides = 6;
@@ -73,11 +74,8 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Smoothing steps between two simulation points.")]
         [SerializeField, Range(1, 6)] private int _smoothSteps = 3;
 
-        [Tooltip("How much the rope colours are lifted toward white (0 = exact spool colour).")]
-        [SerializeField, Range(0f, 1f)] private float _lighten = 0.12f;
-
-        [Tooltip("Brightness of the rope colours (the scene light makes it brighter than the spools; 1 = unchanged).")]
-        [SerializeField, Range(0.3f, 1f)] private float _brightness = 0.8f;
+        [Tooltip("Colour of each strand, in twist order (baker's twine: two cream, one raspberry).")]
+        [SerializeField] private Color[] _strandColors = { new(1f, 0.96f, 0.88f), new(1f, 0.96f, 0.88f), new(0.93f, 0.2f, 0.48f) };
 
         [Header("Tug and snap")]
         [Tooltip("Kick of the rope when a linked spool can't go (metres per step).")]
@@ -89,7 +87,7 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Seconds between the break and the halves starting to shrink.")]
         [SerializeField, Min(0f)] private float _breakPause = 0.08f;
 
-        [Tooltip("Seconds each half takes to shrink into its plunger.")]
+        [Tooltip("Seconds each half takes to shrink into its wrap.")]
         [SerializeField, Min(0.01f)] private float _shrinkTime = 0.3f;
 
         private const float MaxStep = 1f / 30f;
@@ -102,17 +100,14 @@ namespace ThreadPuzzle.Gameplay
         private const int SleepAfterFrames = 20;
         private const int SettleSteps = 60;
 
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-
         private Vector3[] _position = Array.Empty<Vector3>();
         private Vector3[] _previous = Array.Empty<Vector3>();
         private Vector3[] _path = Array.Empty<Vector3>();
         private float[] _pathTwist = Array.Empty<float>();
-        private MaterialPropertyBlock _colorBlock;
         private RopeTube _tubeA;
         private RopeTube _tubeB;
-        private LinkPlunger _a;
-        private LinkPlunger _b;
+        private LinkWrap _a;
+        private LinkWrap _b;
         private Tween _snapTween;
         private TweenCallback _finishSnap;
         private Vector3 _lastAnchorA;
@@ -136,8 +131,8 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>Ties the rope between two plungers, already hanging at rest.</summary>
-        public void Bind(LinkPlunger a, LinkPlunger b, Color colorA, Color colorB)
+        /// <summary>Ties the twine between two wraps, already hanging at rest.</summary>
+        public void Bind(LinkWrap a, LinkWrap b)
         {
             _snapTween?.Kill();
             _a = a;
@@ -145,8 +140,6 @@ namespace ThreadPuzzle.Gameplay
             _cut = false;
             _retract = 0f;
             EnsureBuffers();
-            Paint(_rendererA, _a, RopeColor(colorA));
-            Paint(_rendererB, _b, RopeColor(colorB));
 
             Vector3 from = _a.TiePoint;
             Vector3 to = _b.TiePoint;
@@ -167,7 +160,7 @@ namespace ThreadPuzzle.Gameplay
             Draw();
         }
 
-        /// <summary>Gone at once, plungers too (pool, level unloaded).</summary>
+        /// <summary>Gone at once, wraps too (pool, level unloaded).</summary>
         public void Unbind()
         {
             _snapTween?.Kill();
@@ -195,7 +188,7 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>The pair reached the rack: the rope breaks in the middle, each half shrinks into its plunger, the plungers pop off.</summary>
+        /// <summary>The pair reached the rack: the rope breaks in the middle, each half shrinks into its wrap, the wraps pop off.</summary>
         public void Snap()
         {
             if (!IsTied)
@@ -233,21 +226,6 @@ namespace ThreadPuzzle.Gameplay
         {
             _rendererA.enabled = value;
             _rendererB.enabled = value;
-        }
-
-        private void Paint(MeshRenderer half, LinkPlunger plunger, Color color)
-        {
-            _colorBlock ??= new MaterialPropertyBlock();
-            _colorBlock.SetColor(BaseColorId, color);
-            half.SetPropertyBlock(_colorBlock);
-            plunger.PaintKnot(_colorBlock);
-        }
-
-        private Color RopeColor(Color spool)
-        {
-            Color color = Color.Lerp(spool, Color.white, _lighten) * _brightness;
-            color.a = 1f;
-            return color;
         }
 
         private void Wake()
@@ -394,7 +372,7 @@ namespace ThreadPuzzle.Gameplay
             DrawHalf(_tubeB, _rendererB, last, -1, _half, middle - overlap, keep, last * _segment, middleTwist, true);
         }
 
-        /// <summary>One half from its plunger to the middle (or, once broken, only the part that has not shrunk yet).</summary>
+        /// <summary>One half from its wrap to the middle (or, once broken, only the part that has not shrunk yet).</summary>
         private void DrawHalf(RopeTube tube, MeshRenderer half, int start, int direction, int end, Vector3 middle, float keep, float startTwist,
             float middleTwist, bool reversed)
         {
@@ -458,8 +436,8 @@ namespace ThreadPuzzle.Gameplay
             _previous = new Vector3[_count];
             _path = new Vector3[_half + 1];
             _pathTwist = new float[_half + 1];
-            _tubeA = new RopeTube(_half + 1, _smoothSteps, _sides, _strands);
-            _tubeB = new RopeTube(_half + 1, _smoothSteps, _sides, _strands);
+            _tubeA = new RopeTube(_half + 1, _smoothSteps, _sides, _strands, _strandColors);
+            _tubeB = new RopeTube(_half + 1, _smoothSteps, _sides, _strands, _strandColors);
             _meshA.sharedMesh = _tubeA.Mesh;
             _meshB.sharedMesh = _tubeB.Mesh;
         }

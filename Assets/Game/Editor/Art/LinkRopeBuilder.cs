@@ -6,167 +6,121 @@ using UnityEngine.Rendering;
 namespace ThreadPuzzle.EditorTools.Art
 {
     /// <summary>
-    /// Rope and plungers of linked spools (the developer's own Sand Truck plunger model): puts them on the Spool prefab.
-    /// A prefab that already has a plunger is left alone, so its place and size can be tuned there.
+    /// Linked spools (the developer's reference picture): natural tan rope wound a few turns round each spool's waist
+    /// and held nearly straight between the two. Puts the wrap on the Spool prefab and removes the older bow / plunger.
+    /// A prefab that already has the wrap is left alone, so its place and size can be tuned there.
     /// </summary>
     public static class LinkRopeBuilder
     {
         private const string Folder = "Assets/Game/Art/Link";
-        private const string ModelPath = Folder + "/Plunger.fbx";
         private const string SpoolPath = "Assets/Game/Prefabs/Spool.prefab";
         private const string RingMeshPath = "Assets/Game/Art/Generated/YarnCoil.asset";
-        private const float ModelTop = 0.111f;
+        private const string WrapName = "LinkWrap";
+        private const int Turns = 4;
+        private const float TurnStep = 0.041f; // metres from one turn of the wrap to the next
+        private static readonly string[] Older = { "LinkBow", "Plunger" };
+        private static readonly Color Tan = new(0.86f, 0.68f, 0.44f);
+        private static readonly Color TanShade = new(0.66f, 0.47f, 0.27f);
+        private static readonly Color[] Strands = { new(0.84f, 0.66f, 0.43f), new(0.70f, 0.52f, 0.32f), new(0.90f, 0.74f, 0.52f) };
 
-        // Spool space (metres): on the top disc, at the edge toward the partner and behind the number, leaning to the partner.
-        private static readonly Vector3 Place = new(0.178f, 0.254f, 0.108f);
-        private static readonly Vector3 Lean = new(8f, 0f, -26f);
-        private const float Size = 1.2f;
-
-        [MenuItem("Thread Puzzle/Art/Build Link Rope + Plungers")]
+        [MenuItem("Thread Puzzle/Art/Build Link Rope (wrapped round the waist)")]
         public static void Build()
         {
-            Material plunger = RubberMaterial();
-            Material rope = LitMaterial("LinkRope", Color.white, 0.2f);
+            Material strands = Material("RopeStrands", Color.white);
+            Material wrap = Material("RopeWrap", Tan);
+            Material shade = Material("RopeWrapShade", TanShade);
             AssetDatabase.SaveAssets();
             GameObject root = PrefabUtility.LoadPrefabContents(SpoolPath);
-            if (root.transform.Find("Plunger") == null)
+            if (root.transform.Find(WrapName) == null)
             {
-                Patch(root, plunger, rope);
+                Patch(root, strands, wrap, shade);
                 PrefabUtility.SaveAsPrefabAsset(root, SpoolPath);
-                Debug.Log("[LinkRopeBuilder] Linked spools have plungers and a rope now.");
+                Debug.Log("[LinkRopeBuilder] Linked spools are tied with rope round their waists now.");
             }
 
             PrefabUtility.UnloadPrefabContents(root);
         }
 
-        private static void Patch(GameObject root, Material plungerMaterial, Material ropeMaterial)
+        private static void Patch(GameObject root, Material strandMaterial, Material wrapMaterial, Material shadeMaterial)
         {
-            LinkRope rope = root.GetComponentInChildren<LinkRope>(true);
-            for (int i = rope.transform.childCount - 1; i >= 0; i--)
+            foreach (string name in Older)
             {
-                Object.DestroyImmediate(rope.transform.GetChild(i).gameObject); // the old straight stick
+                Transform old = root.transform.Find(name);
+                if (old != null)
+                {
+                    Object.DestroyImmediate(old.gameObject);
+                }
             }
 
-            MeshRenderer halfA = Half("HalfA", rope.transform, ropeMaterial);
-            MeshRenderer halfB = Half("HalfB", rope.transform, ropeMaterial);
+            LinkRope rope = root.GetComponentInChildren<LinkRope>(true);
+            foreach (MeshRenderer half in rope.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                half.sharedMaterial = strandMaterial;
+            }
+
             SerializedObject ropeData = new(rope);
-            ropeData.FindProperty("_meshA").objectReferenceValue = halfA.GetComponent<MeshFilter>();
-            ropeData.FindProperty("_rendererA").objectReferenceValue = halfA;
-            ropeData.FindProperty("_meshB").objectReferenceValue = halfB.GetComponent<MeshFilter>();
-            ropeData.FindProperty("_rendererB").objectReferenceValue = halfB;
+            ropeData.FindProperty("_strandRadius").floatValue = 0.024f;
+            ropeData.FindProperty("_helixRadius").floatValue = 0.026f;
+            ropeData.FindProperty("_twistLength").floatValue = 0.17f;   // long turns: smooth strands with few points
+            ropeData.FindProperty("_smoothSteps").intValue = 4;
+            ropeData.FindProperty("_slack").floatValue = 1.03f;   // nearly straight, like the reference
+            ropeData.FindProperty("_maxSag").floatValue = 0.035f;
+            SerializedProperty colours = ropeData.FindProperty("_strandColors");
+            colours.arraySize = Strands.Length;
+            for (int i = 0; i < Strands.Length; i++)
+            {
+                colours.GetArrayElementAtIndex(i).colorValue = Strands[i];
+            }
+
             ropeData.ApplyModifiedPropertiesWithoutUndo();
 
-            GameObject plunger = new("Plunger");
-            plunger.transform.SetParent(root.transform, false);
-            plunger.transform.localPosition = Place;
-            plunger.transform.localEulerAngles = Lean;
-            plunger.transform.localScale = Vector3.one * Size;
-
-            Part("Model", plunger.transform, PlungerMesh(), plungerMaterial);
+            GameObject wrap = new(WrapName);
+            wrap.transform.SetParent(root.transform, false);
+            wrap.transform.localPosition = new Vector3(0f, -0.005f, 0f); // the waist
             Mesh ring = AssetDatabase.LoadAssetAtPath<Mesh>(RingMeshPath);
-            Renderer[] knot = new Renderer[2];
-            for (int i = 0; i < knot.Length; i++)
+            float fit = 0.118f / Mathf.Max(0.01f, ring.bounds.extents.x); // turns hug the stem
+            for (int i = 0; i < Turns; i++)
             {
-                knot[i] = Part("Knot" + i, plunger.transform, ring, ropeMaterial);
-                knot[i].transform.localPosition = new Vector3(0f, ModelTop - 0.016f + (i * 0.017f), 0f);
-                knot[i].transform.localEulerAngles = new Vector3(i == 0 ? 8f : -14f, 0f, i == 0 ? -10f : 12f);
-                knot[i].transform.localScale = new Vector3(0.155f, 0.42f, 0.155f);
+                GameObject turn = new("Turn" + i, typeof(MeshFilter), typeof(MeshRenderer));
+                turn.transform.SetParent(wrap.transform, false);
+                bool odd = i % 2 == 1; // light and dark turns in turn, each a little crooked: they read as separate coils of rope
+                turn.transform.localPosition = new Vector3(0f, (i - ((Turns - 1) * 0.5f)) * TurnStep, 0f);
+                turn.transform.localEulerAngles = new Vector3(odd ? -4f : 3f, i * 70f, odd ? 4f : -3f);
+                turn.transform.localScale = new Vector3(fit, 0.026f / Mathf.Max(0.001f, ring.bounds.extents.y), fit);
+                turn.GetComponent<MeshFilter>().sharedMesh = ring;
+                MeshRenderer renderer = turn.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = odd ? shadeMaterial : wrapMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
             }
 
             GameObject tie = new("RopePoint");
-            tie.transform.SetParent(plunger.transform, false);
-            tie.transform.localPosition = new Vector3(0f, ModelTop - 0.002f, 0f);
+            tie.transform.SetParent(wrap.transform, false);
+            tie.transform.localPosition = new Vector3(0.125f, 0f, -0.06f);
 
-            LinkPlunger view = plunger.AddComponent<LinkPlunger>();
+            LinkWrap view = wrap.AddComponent<LinkWrap>();
             SerializedObject data = new(view);
             data.FindProperty("_ropePoint").objectReferenceValue = tie.transform;
-            SerializedProperty list = data.FindProperty("_knot");
-            list.arraySize = knot.Length;
-            for (int i = 0; i < knot.Length; i++)
-            {
-                list.GetArrayElementAtIndex(i).objectReferenceValue = knot[i];
-            }
-
             data.ApplyModifiedPropertiesWithoutUndo();
-            plunger.SetActive(false);
+            wrap.SetActive(false);
             SerializedObject spool = new(root.GetComponent<Spool>());
-            spool.FindProperty("_plunger").objectReferenceValue = view;
+            spool.FindProperty("_linkWrap").objectReferenceValue = view;
             spool.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static MeshRenderer Half(string name, Transform parent, Material material)
-        {
-            MeshRenderer renderer = Part(name, parent, null, material);
-            renderer.enabled = false;
-            return renderer;
-        }
-
-        private static MeshRenderer Part(string name, Transform parent, Mesh mesh, Material material)
-        {
-            GameObject go = new(name, typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            MeshRenderer renderer = go.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return renderer;
-        }
-
-        /// <summary>The model without its baked vertex colours (they are nearly black and our shader multiplies by them).</summary>
-        private static Mesh PlungerMesh()
-        {
-            string path = Folder + "/Plunger.asset";
-            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (mesh == null)
-            {
-                mesh = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath).GetComponentInChildren<MeshFilter>().sharedMesh);
-                mesh.name = "Plunger";
-                mesh.colors = null;
-                AssetDatabase.CreateAsset(mesh, path);
-            }
-
-            return mesh;
-        }
-
-        /// <summary>Glossy cherry rubber: the spools' own shader and studio light, darker than a red spool so it never melts into one.</summary>
-        private static Material RubberMaterial()
-        {
-            string path = Folder + "/Plunger.mat";
-            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null)
-            {
-                m = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/SandTruck/Materials/Spool_Red.mat"));
-                AssetDatabase.CreateAsset(m, path);
-            }
-
-            m.SetColor("_TopColor", new Color(0.86f, 0.06f, 0.20f));
-            m.SetColor("_MiddleColor", new Color(0.66f, 0.02f, 0.12f));
-            m.SetColor("_BottomColor", new Color(0.36f, 0.00f, 0.07f));
-            m.SetColor("_DarkTint", new Color(0.24f, 0.00f, 0.06f));
-            m.SetFloat("_GradientMin", -0.02f);
-            m.SetFloat("_GradientMax", 0.10f);
-            m.SetFloat("_WaistStrength", 0f);
-            m.SetFloat("_SideStrength", 0.12f);
-            m.SetFloat("_SideRadius", 0.1f);
-            EditorUtility.SetDirty(m);
-            return m;
-        }
-
-        private static Material LitMaterial(string name, Color color, float smoothness)
+        private static Material Material(string name, Color tint)
         {
             string path = $"{Folder}/{name}.mat";
-            Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null)
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
             {
-                m = new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));
-                m.SetColor("_BaseColor", color);
-                m.SetColor("_SpecColor", new Color(0.35f, 0.35f, 0.35f, 1f));
-                m.SetFloat("_Smoothness", smoothness);
-                AssetDatabase.CreateAsset(m, path);
+                material = new Material(Shader.Find("ThreadPuzzle/Twine"));
+                AssetDatabase.CreateAsset(material, path);
             }
 
-            return m;
+            material.SetColor("_Tint", tint);
+            EditorUtility.SetDirty(material);
+            return material;
         }
     }
 }

@@ -14,32 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Tutorial.FeatureTutorialCatalog
   _tutorials:
   - _feature: 0
-    _level: 5
+    _level: 4
     _title: Mystery Spool
     _body: A cloth hides the colour. It flies off when the spool reaches the front.
     _icon: {fileID: 21300000, guid: eb179613241fb684aaec6e3e47758bde, type: 3}
   - _feature: 1
-    _level: 11
+    _level: 10
     _title: Frozen Spool
     _body: Send that many spools to the rack to break the ice.
     _icon: {fileID: 21300000, guid: 2956befd287ec9b40825340f992b95da, type: 3}
-  - _feature: 2
-    _level: 27
-    _title: Chained Spool
-    _body: Take a spool from the column right next to it to break the chain.
-    _icon: {fileID: 21300000, guid: c160c9cc76e38a14cbf5b479ecddb8cc, type: 3}
   - _feature: 3
-    _level: 20
+    _level: 17
     _title: Linked Spools
     _body: Tied spools go to the rack together - you need 2 free slots.
     _icon: {fileID: 21300000, guid: ede8f3a4f740ec249b697e97cdf48ba9, type: 3}
+  - _feature: 7
+    _level: 23
+    _title: Yarn Basket
+    _body: More spools wait inside. One hops out each time you take the one in front.
+    _icon: {fileID: 21300000, guid: b68b6f2f1c8268042a93ef0c09d058f0, type: 3}
   - _feature: 4
-    _level: 34
+    _level: 30
     _title: Key & Lock
-    _body: Pull out the cube with the key to open a locked spool.
+    _body: Bring the key spool to the front - its key flies over and opens the lock.
     _icon: {fileID: 21300000, guid: 6e18426c560b17b49aa154b83a5015b7, type: 3}
-  - _feature: 5
+  - _feature: 6
     _level: 41
-    _title: Hidden Cubes
-    _body: Grey cubes hide their colour. Pull a cube next to them to show it.
-    _icon: {fileID: 21300000, guid: 0c7be5c96066be3458b98585d1b069e1, type: 3}
+    _title: Bomb Spool
+    _body: Its number drops by 1 with every spool you send. Send it to the rack before
+      it hits 0!
+    _icon: {fileID: 21300000, guid: 256bf74b79c33ab4a9bb168a45f60ce0, type: 3}

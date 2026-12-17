@@ -32,6 +32,12 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Locked spool: opens when a KEY cube is pulled out of the figure (one key opens one lock, front-most lock first). Set the key cubes on the LevelHandler.")]
         [SerializeField] private bool _locked;
 
+        [Tooltip("Key spool: carries a key. When it reaches the FRONT of its column the key flies to the front-most locked spool and opens it. Never put it behind the lock it must open.")]
+        [SerializeField] private bool _key;
+
+        [Tooltip("Rush spool: a clock with this many moves. It drops by 1 every time ANOTHER spool is sent to the rack; the spool must be sent before it hits 0 or the level fails. 0 = no clock.")]
+        [SerializeField, Min(0)] private int _rush;
+
         public int Color => _color;
         public int Count => _count;
         public bool Mystery => _mystery;
@@ -43,6 +49,8 @@ namespace ThreadPuzzle.Levels
         public Vector2Int LinkOffset => _linkOffset.x > 0 ? _linkOffset : Vector2Int.right;
 
         public bool Locked => _locked;
+        public bool Key => _key;
+        public int Rush => _rush;
 
         public SpoolEntry(int color, int count, bool mystery = false)
         {
@@ -54,6 +62,8 @@ namespace ThreadPuzzle.Levels
             _linkRight = false;
             _linkOffset = Vector2Int.zero;
             _locked = false;
+            _key = false;
+            _rush = 0;
         }
     }
 
@@ -64,7 +74,12 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Spools from front (0) to back.")]
         [SerializeField] private List<SpoolEntry> _spools = new();
 
+        [Tooltip("Yarn basket: only the front spool shows; the ones behind it wait unseen in a basket (it shows how many) and hop out one by one. Keep special spools (mystery, frozen, linked, lock, key, rush) out of a basket column.")]
+        [SerializeField] private bool _basket;
+
         public int Count => _spools.Count;
+
+        public bool Basket => _basket;
 
         public SpoolEntry Get(int index) => _spools[index];
 

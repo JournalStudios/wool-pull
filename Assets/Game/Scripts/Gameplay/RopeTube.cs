@@ -26,7 +26,8 @@ namespace ThreadPuzzle.Gameplay
 
         public Mesh Mesh => _mesh;
 
-        public RopeTube(int pathCount, int smoothSteps, int sides, int strands)
+        /// <summary>strandColors = one colour per strand, in twist order (repeats if shorter; null = white): stored as vertex colours.</summary>
+        public RopeTube(int pathCount, int smoothSteps, int sides, int strands, Color[] strandColors = null)
         {
             _pathCount = Mathf.Max(2, pathCount);
             _smoothSteps = Mathf.Max(1, smoothSteps);
@@ -41,6 +42,7 @@ namespace ThreadPuzzle.Gameplay
             _mesh.MarkDynamic();
             _mesh.vertices = _vertices;
             _mesh.normals = _normals;
+            _mesh.colors32 = BuildColors(strandColors);
             _mesh.triangles = BuildTriangles();
         }
 
@@ -107,6 +109,21 @@ namespace ThreadPuzzle.Gameplay
             float t2 = t * t;
             float t3 = t2 * t;
             return 0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3);
+        }
+
+        private Color32[] BuildColors(Color[] strandColors)
+        {
+            // Vertex colours reach the shader untouched: in a linear-colour project they must be stored linear to look as picked.
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            Color32[] colors = new Color32[_vertices.Length];
+            for (int i = 0; i < colors.Length; i++)
+            {
+                int strand = i / _sides % _strands;
+                Color color = strandColors != null && strandColors.Length > 0 ? strandColors[strand % strandColors.Length] : Color.white;
+                colors[i] = linear ? color.linear : color;
+            }
+
+            return colors;
         }
 
         private int[] BuildTriangles()

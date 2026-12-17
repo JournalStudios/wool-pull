@@ -176,6 +176,7 @@ namespace ThreadPuzzle.Gameplay
             _rackSpoolRotation = level.GetSpoolRotation(level.RackAnchor);
             LayoutSlotFrames();
             _tray.Build(level, _palette, _spoolRoot);
+            BeginFeatures();
             _validator.WarnIfCountsMismatch(level, _palette);
             _validator.WarnIfIceTooThick(level);
             _validator.WarnIfTrayCanJam(level);
@@ -230,6 +231,7 @@ namespace ThreadPuzzle.Gameplay
 
             _revivesUsed++;
             _hasFailed = false;
+            _tray.ReviveRush(_config.RushReviveMoves);
             AddRackSlotAndRelayout();
             IsPlaying = true;
             AssignPulls();
@@ -258,32 +260,6 @@ namespace ThreadPuzzle.Gameplay
         }
 
 
-        /// <summary>Adds a rack slot and slides racked / incoming spools to the re-centred slots.</summary>
-        private void AddRackSlotAndRelayout()
-        {
-            _rack.AddSlot();
-            LayoutSlotFrames();
-            RackSlotAdded?.Invoke();
-            for (int slot = 0; slot < _rack.SlotCount; slot++)
-            {
-                Spool spool = _rack.Get(slot);
-                if (spool == null)
-                {
-                    continue;
-                }
-
-                Vector3 position = _rack.GetSlotPosition(slot);
-                if (spool.State == SpoolState.InRack)
-                {
-                    spool.MoveTo(position, _rackSpoolRotation, 0f, _config.RackRelayoutDuration, null);
-                }
-                else if (spool.State == SpoolState.MovingToRack)
-                {
-                    spool.MoveTo(position, _rackSpoolRotation, 0f, _config.RackRelayoutDuration, () => OnSpoolArrived(spool));
-                }
-            }
-        }
-
         public void OnSpoolTapped(Spool spool) => TryTapSpool(spool);
 
         /// <summary>Player drag: free rotate around the camera's up (drag X) and right (drag Y) axes.</summary>
@@ -302,7 +278,7 @@ namespace ThreadPuzzle.Gameplay
                 spool.SnapLink();
             }
 
-            _tray.ThawAll(_onBlockerCleared, _onIceBurst); // ice counts the spools sent to the rack
+            _tray.ThawAll(_onBlockerCleared, _onIceBurst, _onIceChipped); // ice counts the spools sent to the rack
             AssignPulls();
             Evaluate();
         }
@@ -470,21 +446,6 @@ namespace ThreadPuzzle.Gameplay
         }
 
         /// <summary>One socket under every rack slot (tilted like the spools); re-run after the slot count changes.</summary>
-        private void LayoutSlotFrames()
-        {
-            while (_activeFrames.Count < _rack.SlotCount)
-            {
-                _activeFrames.Add(_framePool.Get(_spoolRoot));
-            }
-
-            Quaternion rotation = _rackSpoolRotation;
-            Vector3 offset = rotation * _slotFrameOffset;
-            for (int i = 0; i < _activeFrames.Count; i++)
-            {
-                _activeFrames[i].SetPositionAndRotation(_rack.GetSlotPosition(i) + offset, rotation);
-            }
-        }
-
         private void Evaluate()
         {
             if (!IsPlaying)
@@ -499,6 +460,8 @@ namespace ThreadPuzzle.Gameplay
                 return;
             }
 
+            TryAutoSend();
+
             if (_pullsInFlight > 0 || _spoolsMoving > 0 || _spoolsPopping > 0 || AnyRackSpoolCanPull())
             {
                 return;
@@ -506,23 +469,24 @@ namespace ThreadPuzzle.Gameplay
 
             if (_rack.IsFull)
             {
-                Fail();
+                Fail(FailReason.RackFull);
             }
             else if (_tray.Remaining == 0)
             {
                 Debug.LogWarning("[Gameplay] No spools left but the figure still has cubes - check this level's spool columns.");
-                Fail();
+                Fail(FailReason.Stuck);
             }
             else if (_keyFlights.Count == 0 && !_tray.HasTakeableFront(_rack.SlotCount - _rack.Occupied))
             {
-                // Every front spool is frozen / chained / locked (or a linked pair doesn't fit) and nothing can free them.
-                Fail();
+                // Every front spool is frozen / locked (or a linked pair doesn't fit) and nothing can free them.
+                Fail(FailReason.Stuck);
             }
         }
 
-        private void Fail()
+        private void Fail(FailReason reason)
         {
             AbortPick();
+            LastFailReason = reason;
             IsPlaying = false;
             _hasFailed = true;
             LevelFailed?.Invoke();
@@ -546,7 +510,7 @@ namespace ThreadPuzzle.Gameplay
         {
             if (IsPlaying)
             {
-                Fail();
+                Fail(FailReason.RackFull);
             }
         }
 

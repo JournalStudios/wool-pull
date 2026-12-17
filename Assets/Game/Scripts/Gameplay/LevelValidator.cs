@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ThreadPuzzle.Core;
 using ThreadPuzzle.Levels;
 using UnityEngine;
@@ -26,34 +27,58 @@ namespace ThreadPuzzle.Gameplay
 
         /// <summary>
         /// Plays the tray rules alone (no colours, no rack limit): take every front spool that may go until nothing is left.
-        /// Logs the level if some spools can never go, e.g. two linked pairs that wait behind each other.
+        /// Logs the level if some spools can never go, e.g. two linked pairs that wait behind each other, or a padlock
+        /// whose key spool stands behind it.
         /// </summary>
         public void WarnIfTrayCanJam(LevelHandler level)
         {
             int[] front = new int[level.ColumnCount];
+            List<Vector2Int> locks = new();
+            HashSet<Vector2Int> keysUsed = new();
             int sent = 0;
             int total = 0;
+            int rows = 0;
             for (int c = 0; c < level.ColumnCount; c++)
             {
                 total += level.GetColumn(c).Count;
+                rows = Mathf.Max(rows, level.GetColumn(c).Count);
+            }
+
+            for (int r = 0; r < rows; r++) // keys open the front-most padlock first: row by row, left to right
+            {
+                for (int c = 0; c < level.ColumnCount; c++)
+                {
+                    if (r < level.GetColumn(c).Count && level.GetColumn(c).Get(r).Locked)
+                    {
+                        locks.Add(new Vector2Int(c, r));
+                    }
+                }
             }
 
             bool moved = true;
             while (moved)
             {
                 moved = false;
-                for (int c = 0; c < level.ColumnCount; c++)
+                for (int c = 0; c < level.ColumnCount; c++) // every key spool that stands in front has sent its key
                 {
                     SpoolColumn column = level.GetColumn(c);
-                    if (front[c] >= column.Count || column.Get(front[c]).Frozen > sent)
+                    if (front[c] < column.Count && column.Get(front[c]).Key)
+                    {
+                        keysUsed.Add(new Vector2Int(c, front[c]));
+                    }
+                }
+
+                for (int c = 0; c < level.ColumnCount; c++)
+                {
+                    Vector2Int at = new(c, front[c]);
+                    if (!CanGo(level, at, front, sent, locks, keysUsed.Count))
                     {
                         continue;
                     }
 
-                    Vector2Int at = new(c, front[c]);
                     if (TryFindPartner(level, at, out Vector2Int partner))
                     {
-                        if (front[partner.x] != partner.y || level.GetColumn(partner.x).Get(partner.y).Frozen > sent)
+                        if (!CanGo(level, partner, front, sent, locks, keysUsed.Count))
                         {
                             continue;
                         }
@@ -70,8 +95,21 @@ namespace ThreadPuzzle.Gameplay
 
             if (sent < total)
             {
-                Debug.LogWarning($"[Gameplay] {level.name}: {total - sent} tray spools can never go (linked pairs or ice waiting for each other). Change their links / numbers.");
+                Debug.LogWarning($"[Gameplay] {level.name}: {total - sent} tray spools can never go (linked pairs, ice or a padlock and its key waiting for each other). Change their places / numbers.");
             }
+        }
+
+        /// <summary>The spool at this cell stands in front and is not held by ice or a padlock right now.</summary>
+        private static bool CanGo(LevelHandler level, Vector2Int cell, int[] front, int sent, List<Vector2Int> locks, int keys)
+        {
+            SpoolColumn column = level.GetColumn(cell.x);
+            if (cell.y >= column.Count || front[cell.x] != cell.y)
+            {
+                return false;
+            }
+
+            SpoolEntry entry = column.Get(cell.y);
+            return entry.Frozen <= sent && (!entry.Locked || locks.IndexOf(cell) < keys);
         }
 
         private static bool TryFindPartner(LevelHandler level, Vector2Int spool, out Vector2Int partner)

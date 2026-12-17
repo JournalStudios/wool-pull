@@ -20,6 +20,7 @@ namespace ThreadPuzzle.EditorTools.UI
         private const string SpoolPath = "Assets/Game/Prefabs/Spool.prefab";
         private const string CubePath = "Assets/Game/Prefabs/YarnCube.prefab";
         private const string KeyPath = "Assets/Game/Prefabs/KeyFlyer.prefab";
+        private const string BasketPath = "Assets/Game/Prefabs/YarnBasket.prefab";
         private const string PalettePath = "Assets/Game/Data/YarnPalette.asset";
         private const int PictureWidth = 1120;
         private const int PictureHeight = 700;
@@ -27,6 +28,7 @@ namespace ThreadPuzzle.EditorTools.UI
         private const int Samples = 8;
         private const float SpoolPitch = -28f;
         private static readonly Vector3 Stage = new(500f, 500f, 500f);
+        private static readonly string[] CornerSpools = { "Pink", "Yellow", "Blue" }; // full spools on the popup corners (yarn_ui.py)
 
         private static YarnPalette _palette;
         private static Transform _root;
@@ -53,40 +55,51 @@ namespace ThreadPuzzle.EditorTools.UI
                 Spool("Yellow", Vector3.zero, true);
                 Spool("Blue", new Vector3(0.49f, 0.04f, 0.2f), true);
             });
-            Picture("render_mystery", PictureWidth, PictureHeight, 0.40f, () =>
+            foreach (string color in CornerSpools)
             {
-                Cover(Spool("Red", new Vector3(-0.3f, 0f, 0f), false));
-                Cover(Spool("Red", new Vector3(0.3f, 0f, 0f), false));
-            });
+                Picture("render_spool_" + color.ToLowerInvariant(), IconSize, IconSize, 0.40f, () => Spool(color, Vector3.zero, true));
+            }
+
+            Picture("render_mystery", PictureWidth, PictureHeight, 0.40f, () => Cover(Spool("Red", Vector3.zero, false)));
             Picture("render_frozen", PictureWidth, PictureHeight, 0.40f, () =>
             {
                 GameObject frozen = Spool("Orange", Vector3.zero, false);
                 frozen.transform.Find("Visual").gameObject.SetActive(false); // the ice hides the whole spool
                 Show(frozen, "Blockers/Ice");
             });
-            Picture("render_chained", PictureWidth, PictureHeight, 0.40f, () => Show(Spool("Yellow", Vector3.zero, false), "Blockers/Chain"));
-            Picture("render_linked", PictureWidth, PictureHeight, 0.46f, () =>
+            Picture("render_linked", PictureWidth, PictureHeight, 0.5f, () =>
             {
-                GameObject left = Spool("Pink", new Vector3(-0.42f, -0.05f, 0f), false);
-                GameObject right = Spool("Blue", new Vector3(0.42f, -0.05f, 0f), false);
+                GameObject left = Spool("Pink", new Vector3(-0.46f, -0.05f, 0f), false);
+                GameObject right = Spool("Blue", new Vector3(0.46f, -0.05f, 0f), false);
                 left.transform.Find("LinkRope").gameObject.SetActive(true);
-                Show(left, "Plunger");
-                Show(right, "Plunger");
-                left.GetComponent<Spool>().ShowLink(right.GetComponent<Spool>(), _palette.GetColor(ColorIndex("Pink")), _palette.GetColor(ColorIndex("Blue")));
+                Show(left, "LinkWrap");
+                Show(right, "LinkWrap");
+                left.GetComponent<Spool>().ShowLink(right.GetComponent<Spool>());
             });
-            Picture("render_key", PictureWidth, PictureHeight, 0.40f, () =>
+            Picture("render_key", PictureWidth, PictureHeight, 0.46f, () =>
             {
-                Show(Spool("Green", new Vector3(0.24f, 0f, 0f), false), "Blockers/Lock");
-                Key(new Vector3(-0.30f, 0.02f, -0.2f));
+                Show(Spool("Yellow", new Vector3(-0.42f, -0.06f, 0f), false), "Key");
+                Show(Spool("Green", new Vector3(0.42f, -0.06f, 0f), false), "Blockers/Lock");
             });
-            Picture("render_hidden", PictureWidth, PictureHeight, 0.42f, () =>
+            Picture("render_rush", PictureWidth, PictureHeight, 0.56f, () =>
             {
-                Cube(_palette.HiddenMaterial, 0, 0);
-                Cube(Wool("Red"), 1, 0);
-                Cube(Wool("Yellow"), 2, 0);
-                Cube(Wool("Red"), 0, 1);
-                Cube(_palette.HiddenMaterial, 1, 1);
-                Cube(_palette.HiddenMaterial, 2, 1);
+                GameObject rush = Spool("Pink", new Vector3(-0.06f, -0.2f, 0f), false); // low: the bomb and its fuse stand above the spool
+                rush.GetComponent<Spool>().SetExtras(5, false);
+            });
+            Picture("render_basket", PictureWidth, PictureHeight, 0.5f, () =>
+            {
+                Spool("Blue", new Vector3(-0.42f, -0.02f, 0f), false);
+                GameObject basket = Add(BasketPath, new Vector3(0.4f, 0.06f, 0f), Quaternion.Euler(SpoolPitch, 0f, 0f));
+                YarnBasket view = basket.GetComponent<YarnBasket>();
+                string[] inside = { "Pink", "Yellow", "Green" }; // the spools that wait inside: one ball of yarn each
+                for (int i = 0; i < view.BallCount; i++)
+                {
+                    view.SetYarn(i, i < inside.Length ? _palette.GetWoundMaterial(ColorIndex(inside[i])) : null);
+                }
+
+                TMPro.TMP_Text count = basket.GetComponentInChildren<TMPro.TMP_Text>(true);
+                count.text = inside.Length.ToString();
+                count.ForceMeshUpdate();
             });
             Object.DestroyImmediate(_gold);
             Debug.Log("[YarnIconRenderer] Icons rendered to " + OutputFolder + " - now run Tools/yarn_ui.py.");

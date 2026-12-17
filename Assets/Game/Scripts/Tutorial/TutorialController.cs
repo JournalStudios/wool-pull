@@ -39,6 +39,12 @@ namespace ThreadPuzzle.Tutorial
         [Tooltip("The NEW! popup.")]
         [SerializeField] private TutorialPopup _popup;
 
+        [Tooltip("Power-up bar: after a power-up's NEW! panel its button is lit and the player tries it once, free.")]
+        [SerializeField] private BoosterController _boosterBar;
+
+        [Tooltip("Banner text while a new power-up's button is lit.")]
+        [SerializeField] private string _boosterCoachText = "Tap to try it!\nThis one is free.";
+
         [Tooltip("Pointing hand on the HUD.")]
         [SerializeField] private TutorialHand _hand;
 
@@ -66,6 +72,8 @@ namespace ThreadPuzzle.Tutorial
         private BoosterDef _currentBooster;
         private CoachStep _coachStep;
         private bool _coaching;
+        private bool _boosterCoaching;
+        private BoosterType _coachedBooster;
         private Tween _delay;
         private Tween _handTimer;
         private TweenCallback _showPopup;
@@ -91,6 +99,11 @@ namespace ThreadPuzzle.Tutorial
                 _popup.Closed += HandlePopupClosed;
             }
 
+            if (_boosterBar != null)
+            {
+                _boosterBar.Pressed += HandleBoosterPressed;
+            }
+
             if (_gameplay != null)
             {
                 _gameplay.SpoolPicked += HandleSpoolPicked;
@@ -111,6 +124,11 @@ namespace ThreadPuzzle.Tutorial
             if (_popup != null)
             {
                 _popup.Closed -= HandlePopupClosed;
+            }
+
+            if (_boosterBar != null)
+            {
+                _boosterBar.Pressed -= HandleBoosterPressed;
             }
 
             if (_gameplay != null)
@@ -171,7 +189,11 @@ namespace ThreadPuzzle.Tutorial
             CoachStep step = _coachSteps != null && _coach != null ? _coachSteps.ForLevel(level) : null;
             _coachStep = step != null && !IsSeen(CoachPrefix + step.Id) ? step : null;
 
-            if (_current != null || _boosterQueue.Count > 0 || _coachStep != null)
+            if (_current == null && _boosterQueue.Count == 0 && _coachStep != null)
+            {
+                StartCoach(); // nothing to read first: the hand is there the moment the level starts
+            }
+            else if (_current != null || _boosterQueue.Count > 0)
             {
                 _delay = DOVirtual.DelayedCall(_popupDelay, _showPopup);
             }
@@ -204,7 +226,7 @@ namespace ThreadPuzzle.Tutorial
                 Pause();
                 _popup.Show(_currentBooster);
             }
-            else
+            else if (!_boosterCoaching)
             {
                 StartCoach();
             }
@@ -221,6 +243,34 @@ namespace ThreadPuzzle.Tutorial
 
             _coaching = true;
             _coach.Show(spool.transform, _worldCamera, _coachStep.Text);
+        }
+
+        /// <summary>Lights the new power-up's button with the hand on it; the try is a gift. False = no bar / button (nothing shown).</summary>
+        private bool CoachBooster(BoosterType type)
+        {
+            RectTransform button = _boosterBar != null && _coach != null ? _boosterBar.GetButton(type) : null;
+            if (button == null || !_gameplay.IsPlaying)
+            {
+                return false;
+            }
+
+            _boosterBar.Gift(type);
+            _boosterCoaching = true;
+            _coachedBooster = type;
+            _coach.ShowOnButton(button, _boosterCoachText);
+            return true;
+        }
+
+        private void HandleBoosterPressed(BoosterType type)
+        {
+            if (!_boosterCoaching || type != _coachedBooster)
+            {
+                return;
+            }
+
+            _boosterCoaching = false;
+            _coach.Hide(false);
+            ShowPopup();
         }
 
         private void FinishCoach()
@@ -248,8 +298,13 @@ namespace ThreadPuzzle.Tutorial
             Resume();
             if (_currentBooster != null)
             {
-                MarkSeen(BoosterPrefix + _currentBooster.Type);
+                BoosterDef booster = _currentBooster;
+                MarkSeen(BoosterPrefix + booster.Type);
                 _currentBooster = null;
+                if (CoachBooster(booster.Type))
+                {
+                    return; // the next panel (if any) waits until the player has tried it
+                }
             }
             else if (_current != null)
             {
@@ -334,6 +389,7 @@ namespace ThreadPuzzle.Tutorial
             Resume();
             HideHand();
             _coaching = false;
+            _boosterCoaching = false;
             _coachStep = null;
             if (_coach != null)
             {

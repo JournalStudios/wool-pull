@@ -1,5 +1,6 @@
 using DG.Tweening;
 using ThreadPuzzle.Core;
+using ThreadPuzzle.Economy;
 using ThreadPuzzle.Gameplay;
 using ThreadPuzzle.Levels;
 using UnityEngine;
@@ -33,6 +34,12 @@ namespace ThreadPuzzle.UI
         [Tooltip("Settings logic (its Restart button restarts the level).")]
         [SerializeField] private SettingsController _settings;
 
+        [Tooltip("The player's coins (a win pays into it, the HUD shows it). Empty = no coins.")]
+        [SerializeField] private CoinWallet _wallet;
+
+        [Tooltip("What a win pays.")]
+        [SerializeField] private EconomyConfig _economy;
+
         [Tooltip("Header text of the Win / Fail popups. {0} = level number.")]
         [SerializeField] private string _headerFormat = "Level {0}";
 
@@ -51,6 +58,12 @@ namespace ThreadPuzzle.UI
         private void OnEnable()
         {
             _gameplay.LevelCompleted += HandleCompleted;
+            if (_wallet != null)
+            {
+                _wallet.Changed += _hud.SetCoins;
+                _hud.SetCoins(_wallet.Coins);
+            }
+
             _gameplay.LevelFailed += HandleFailed;
             _levelManager.LevelLoaded += HandleLevelLoaded;
             if (_settings != null) _settings.RestartRequested += HandleRetry;
@@ -62,6 +75,11 @@ namespace ThreadPuzzle.UI
         private void OnDisable()
         {
             _gameplay.LevelCompleted -= HandleCompleted;
+            if (_wallet != null)
+            {
+                _wallet.Changed -= _hud.SetCoins;
+            }
+
             _gameplay.LevelFailed -= HandleFailed;
             _levelManager.LevelLoaded -= HandleLevelLoaded;
             if (_settings != null) _settings.RestartRequested -= HandleRetry;
@@ -78,6 +96,7 @@ namespace ThreadPuzzle.UI
             _winScreen.Hide();
             _failScreen.Hide();
             _hud.SetLevel(level);
+            _hud.SetDifficulty((int)_levelManager.CurrentDifficulty, true);
             _hud.SetSettingsVisible(true);
             string header = string.Format(_headerFormat, level);
             _winScreen.SetHeader(header);
@@ -87,6 +106,14 @@ namespace ThreadPuzzle.UI
         private void HandleCompleted()
         {
             _hud.SetSettingsVisible(false);
+            _hud.Celebrate();
+            if (_wallet != null && _economy != null)
+            {
+                int reward = _economy.WinReward((int)_levelManager.CurrentDifficulty);
+                _wallet.Add(reward);
+                _winScreen.SetReward(reward);
+            }
+
             OpenAfter(_config.WinScreenDelay, _showWin);
         }
 
@@ -100,7 +127,7 @@ namespace ThreadPuzzle.UI
 
         private void ShowWin() => _winScreen.Show();
 
-        private void ShowFail() => _failScreen.Show(_gameplay.CanRevive);
+        private void ShowFail() => _failScreen.Show(_gameplay.CanRevive, _gameplay.LastFailReason);
 
         private void HandleNext() => _levelManager.LoadNext();
 

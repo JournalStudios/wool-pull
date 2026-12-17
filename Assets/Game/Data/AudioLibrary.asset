@@ -17,19 +17,21 @@ MonoBehaviour:
   _musicFade: 1.5
   _spoolPick:
     clips:
-    - {fileID: 8300000, guid: e81d942c61bace348b9cd2977f66e65b, type: 3}
-    - {fileID: 8300000, guid: f8529ef84caec0c4a9e2a09d53b11e05, type: 3}
+    - {fileID: 8300000, guid: fca7b3ca0355b6240bedd272c4cd03e4, type: 3}
+    - {fileID: 8300000, guid: 0d581b9d6e94da743b17bfad28e3278b, type: 3}
     volume: 0.7
     pitch: 1
-    pitchVariance: 0.05
-    minInterval: 0.05
+    pitchVariance: 0.08
+    minInterval: 0.03
   _spoolLand:
     clips:
-    - {fileID: 8300000, guid: 57bcd4b77ec83bf4ebd8719f8c42ece1, type: 3}
-    volume: 0.6
+    - {fileID: 8300000, guid: 226c3a45860df224684ff5f3eb76a679, type: 3}
+    - {fileID: 8300000, guid: f8ce9f1175c3408469a1dbc2c780df6d, type: 3}
+    - {fileID: 8300000, guid: c41c829792ffd454a8f9bcffdd266366, type: 3}
+    volume: 0.7
     pitch: 1
-    pitchVariance: 0.05
-    minInterval: 0.05
+    pitchVariance: 0.06
+    minInterval: 0.03
   _tapBlocked:
     clips:
     - {fileID: 8300000, guid: daca6a487bebc6f49afbbdf5d5a1dd92, type: 3}
@@ -55,11 +57,68 @@ MonoBehaviour:
     minInterval: 0
   _mysteryReveal:
     clips:
-    - {fileID: 8300000, guid: dbe073c9209c2dd479127a40ec2ef8c2, type: 3}
-    volume: 0.5
-    pitch: 1.25
-    pitchVariance: 0.05
+    - {fileID: 8300000, guid: 4728523b24d9fb640bad0b21207e517a, type: 3}
+    volume: 0.6
+    pitch: 1.1
+    pitchVariance: 0.04
     minInterval: 0.1
+  _iceChip:
+    clips:
+    - {fileID: 8300000, guid: 57ce85ab5e13fab478a602557fb7e850, type: 3}
+    - {fileID: 8300000, guid: ff745bf4d7a737b42b5165b4ac602c20, type: 3}
+    volume: 0.55
+    pitch: 1
+    pitchVariance: 0.06
+    minInterval: 0.04
+  _iceBreak:
+    clips:
+    - {fileID: 8300000, guid: 2f71ef96b605dac4f9e44350919ffb95, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0.03
+    minInterval: 0
+  _rushTick:
+    clips:
+    - {fileID: 8300000, guid: fc44b6ef2aecef24abf2f758a6116487, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchVariance: 0.03
+    minInterval: 0.04
+  _rushOut:
+    clips:
+    - {fileID: 8300000, guid: dd399bf18960e3146b01625ddbf77abf, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0.3
+  _bombBlast:
+    clips:
+    - {fileID: 8300000, guid: d8786233cc36ca946b303f0ca9928e1c, type: 3}
+    volume: 0.95
+    pitch: 0.72
+    pitchVariance: 0.03
+    minInterval: 0
+  _keySent:
+    clips:
+    - {fileID: 8300000, guid: a53eae4c1037fa34a90481326c6d03a8, type: 3}
+    volume: 0.65
+    pitch: 1.15
+    pitchVariance: 0
+    minInterval: 0.1
+  _lockOpen:
+    clips:
+    - {fileID: 8300000, guid: ff4e9ec6909713446a971f6802c19683, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0.1
+  _shuffle:
+    clips:
+    - {fileID: 8300000, guid: 1f53c7f6a3cce9c4594de66c932811f4, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0.2
   _boosterUse:
     clips:
     - {fileID: 8300000, guid: 99f72b1f673fa6f479ee1e66b02f4756, type: 3}
@@ -81,6 +140,30 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0
     minInterval: 0
+  _winStar:
+    clips:
+    - {fileID: 8300000, guid: dee364b4a673b2b44b376049ec1ea18b, type: 3}
+    - {fileID: 8300000, guid: 52b7d6925b4f91d47b49aee2fc6e2ac3, type: 3}
+    - {fileID: 8300000, guid: 9411d6d2ca7904041ad4377bedede627, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0
+  _winConfetti:
+    clips:
+    - {fileID: 8300000, guid: 725003165721dbb4783843a75eebc782, type: 3}
+    volume: 0.75
+    pitch: 1
+    pitchVariance: 0.03
+    minInterval: 0
+  _winFirework:
+    clips:
+    - {fileID: 8300000, guid: d8786233cc36ca946b303f0ca9928e1c, type: 3}
+    - {fileID: 8300000, guid: ed9f28e9be91c6c459476cfc84ed05b4, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.06
+    minInterval: 0
   _resultMusicDuck: 0.3
   _uiClick:
     clips:
@@ -92,8 +175,8 @@ MonoBehaviour:
     minInterval: 0.05
   _slotAdded:
     clips:
-    - {fileID: 8300000, guid: bdeff605cd0fdaf42b5c3d658a76ba55, type: 3}
-    volume: 0.75
+    - {fileID: 8300000, guid: d478f4d771238954fa3a36fe484a8e07, type: 3}
+    volume: 0.8
     pitch: 1
     pitchVariance: 0
     minInterval: 0.1

@@ -122,60 +122,88 @@ MonoBehaviour:
   _trayRowSpacing: 0.72
   _columns:
   - _spools:
-    - _color: 0
-      _count: 23
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _locked: 0
-    - _color: 8
-      _count: 27
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _locked: 0
-  - _spools:
     - _color: 9
-      _count: 13
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _locked: 0
-    - _color: 0
-      _count: 23
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _locked: 0
-  - _spools:
-    - _color: 8
       _count: 26
       _mystery: 0
       _frozen: 0
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
-    - _color: 9
-      _count: 13
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _locked: 0
-  - _spools:
+      _key: 0
+      _rush: 0
     - _color: 0
-      _count: 23
+      _count: 26
       _mystery: 0
       _frozen: 0
       _chained: 0
       _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
+  - _spools:
+    - _color: 8
+      _count: 16
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 0
+      _count: 19
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
+  - _spools:
+    - _color: 8
+      _count: 19
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
+  - _spools:
+    - _color: 8
+      _count: 18
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 0
+      _count: 24
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
   _keyCells: []
   _hiddenCells: []
+  _difficulty: 0
+  _solution: 00000000000000000100000001000000020000000300000003000000
+  _autoSendLast: 1
 --- !u!1 &7939602980280017697
 GameObject:
   m_ObjectHideFlags: 0

@@ -36,8 +36,8 @@ namespace ThreadPuzzle.Gameplay
 
         public bool IsRackFull => _rack.FindFreeSlot() < 0;
 
-        /// <summary>World point right above the front tray row (the hint bubble points there).</summary>
-        public Vector3 TrayTop => _tray.TopPoint(_config.PickHintLift);
+        /// <summary>Box around the middles of all tray spools (world): the Pick view lights exactly this area.</summary>
+        public Bounds TrayBounds => _tray.GetBounds();
 
         /// <summary>Starts choosing. False when nothing can be picked now (no free slot, or only blocked spools).</summary>
         public bool BeginPick()

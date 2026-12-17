@@ -15,7 +15,7 @@ namespace ThreadPuzzle.Gameplay
         private const int LinkSpan = 1;
 
         /// <summary>Ties every linked spool to its partner: any column to the right, any row (SpoolEntry Link Offset).</summary>
-        private void LinkPairs(LevelHandler level, YarnPalette palette)
+        private void LinkPairs(LevelHandler level)
         {
             for (int c = 0; c < _columnCount; c++)
             {
@@ -38,25 +38,146 @@ namespace ThreadPuzzle.Gameplay
 
                     column[r].LinkPartner = partner;
                     partner.LinkPartner = column[r];
-                    column[r].ShowLink(partner, palette.GetColor(column[r].ColorIndex), palette.GetColor(partner.ColorIndex));
+                    column[r].ShowLink(partner);
                 }
             }
         }
 
         /// <summary>Shuffle leaves special spools (frozen / chained / locked / linked) where they are.</summary>
-        private static bool IsShuffleFree(Spool spool) => !spool.IsBlocked && spool.LinkPartner == null;
+        private static bool IsShuffleFree(Spool spool) =>
+            !spool.IsBlocked && spool.LinkPartner == null && !spool.HasRush && !spool.HasKey && !spool.BasketColumn;
 
-        /// <summary>A spool reached the rack: every frozen tray spool counts down; onCleared fires for each one whose ice breaks, onBurst a blink later when it bursts.</summary>
-        public void ThawAll(Action<Spool> onCleared, Action<Spool> onBurst)
+        /// <summary>Yarn-basket column: every spool behind the front one waits unseen in a basket standing in the second row.</summary>
+        private void FillBasket(int columnIndex, List<Spool> column, Transform parent)
+        {
+            if (_basketPool == null || column.Count <= 1)
+            {
+                return;
+            }
+
+            Vector3 place = GetPosition(columnIndex, Front + 1);
+            YarnBasket basket = _basketPool.Get(parent);
+            basket.Place(place, _spoolRotation, column.Count - 1);
+            _baskets[columnIndex] = basket;
+            ShowBasketYarn(basket, column);
+            for (int r = 0; r < column.Count; r++)
+            {
+                column[r].BasketColumn = true;
+                if (r > Front)
+                {
+                    column[r].HideInBasket(place, _spoolRotation);
+                }
+            }
+        }
+
+        /// <summary>The basket shows a ball of yarn in the colour of every spool that waits inside (the next one first).</summary>
+        private void ShowBasketYarn(YarnBasket basket, List<Spool> column)
+        {
+            for (int i = 0; i < basket.BallCount; i++)
+            {
+                int row = Front + 1 + i;
+                basket.SetYarn(i, row < column.Count && _palette != null ? _palette.GetWoundMaterial(column[row].ColorIndex) : null);
+            }
+        }
+
+        /// <summary>A spool was sent: every Rush spool still in the tray loses one move (onTick each). True if one of them just ran out.</summary>
+        public bool TickRush(Action<Spool> onTick)
+        {
+            bool expired = false;
+            for (int c = 0; c < _columnCount; c++)
+            {
+                List<Spool> column = _columns[c];
+                for (int r = 0; r < column.Count; r++)
+                {
+                    if (column[r].HasRush && column[r].RushLeft > 0 && !column[r].InBasket)
+                    {
+                        expired |= column[r].TickRush();
+                        onTick?.Invoke(column[r]);
+                    }
+                }
+            }
+
+            return expired;
+        }
+
+        /// <summary>Any Rush spool in the tray whose clock is at 0.</summary>
+        public bool HasExpiredRush() => FindExpiredRush() != null;
+
+        /// <summary>The Rush spool in the tray whose number is at 0 (null = none).</summary>
+        public Spool FindExpiredRush()
         {
             for (int c = 0; c < _columnCount; c++)
             {
                 List<Spool> column = _columns[c];
                 for (int r = 0; r < column.Count; r++)
                 {
+                    if (column[r].RushExpired)
+                    {
+                        return column[r];
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Revive: clocks that ran out get some moves back.</summary>
+        public void ReviveRush(int moves)
+        {
+            for (int c = 0; c < _columnCount; c++)
+            {
+                List<Spool> column = _columns[c];
+                for (int r = 0; r < column.Count; r++)
+                {
+                    column[r].ReviveRush(moves);
+                }
+            }
+        }
+
+        /// <summary>Leftmost front spool that can go to the rack right now, or null.</summary>
+        public Spool FindTakeable(int freeSlots)
+        {
+            for (int c = 0; c < _columnCount; c++)
+            {
+                Spool front = GetFront(c);
+                if (CanTake(front, freeSlots))
+                {
+                    return front;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Calls onFront for the front spool of every column (level start: a key spool that already stands in front).</summary>
+        public void NotifyFronts(Action<Spool> onFront)
+        {
+            for (int c = 0; c < _columnCount; c++)
+            {
+                Spool front = GetFront(c);
+                if (front != null)
+                {
+                    onFront?.Invoke(front);
+                }
+            }
+        }
+
+        /// <summary>A spool reached the rack: every frozen tray spool counts down; onCleared fires for each one whose ice breaks, onBurst a blink later when it bursts, onChipped for each one that only lost a number.</summary>
+        public void ThawAll(Action<Spool> onCleared, Action<Spool> onBurst, Action<Spool> onChipped)
+        {
+            for (int c = 0; c < _columnCount; c++)
+            {
+                List<Spool> column = _columns[c];
+                for (int r = 0; r < column.Count; r++)
+                {
+                    bool frozen = column[r].FrozenLeft > 0;
                     if (column[r].Thaw(onBurst))
                     {
                         onCleared?.Invoke(column[r]);
+                    }
+                    else if (frozen)
+                    {
+                        onChipped?.Invoke(column[r]); // the number dropped, the ice still holds
                     }
                 }
             }

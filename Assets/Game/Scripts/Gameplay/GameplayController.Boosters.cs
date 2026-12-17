@@ -1,5 +1,7 @@
 using System;
+using DG.Tweening;
 using ThreadPuzzle.Boosters;
+using UnityEngine;
 
 namespace ThreadPuzzle.Gameplay
 {
@@ -10,6 +12,14 @@ namespace ThreadPuzzle.Gameplay
     public sealed partial class GameplayController
     {
         private const float CannotUse = -1f;
+
+        private TweenCallback _onSocketLanded;
+
+        /// <summary>The new socket of an added rack slot touched down (sparkles are out; haptic hook).</summary>
+        public event Action RackSlotLanded;
+
+        /// <summary>The rack is as wide as the screen allows: +1 Slot can't add another.</summary>
+        public bool IsRackAtMax => _rack.SlotCount >= _config.MaxBoosterRackSlots;
 
         /// <summary>A power-up was used (feedback listens: sound + haptic).</summary>
         public event Action<BoosterType> BoosterUsed;
@@ -49,6 +59,76 @@ namespace ThreadPuzzle.Gameplay
             AssignPulls();
             Evaluate();
             return _config.RackRelayoutDuration;
+        }
+
+        /// <summary>Adds a rack slot: racked / incoming spools and their sockets slide to the re-centred places, the new socket drops in.</summary>
+        private void AddRackSlotAndRelayout()
+        {
+            _rack.AddSlot();
+            LayoutSlotFrames(true);
+            RackSlotAdded?.Invoke();
+            for (int slot = 0; slot < _rack.SlotCount; slot++)
+            {
+                Spool spool = _rack.Get(slot);
+                if (spool == null)
+                {
+                    continue;
+                }
+
+                Vector3 position = _rack.GetSlotPosition(slot);
+                if (spool.State == SpoolState.InRack)
+                {
+                    spool.MoveTo(position, _rackSpoolRotation, 0f, _config.RackRelayoutDuration, null);
+                }
+                else if (spool.State == SpoolState.MovingToRack)
+                {
+                    spool.MoveTo(position, _rackSpoolRotation, 0f, _config.RackRelayoutDuration, () => OnSpoolArrived(spool));
+                }
+            }
+        }
+
+        /// <summary>One socket under every rack slot. animate = sockets that exist slide over, new ones drop in from above.</summary>
+        private void LayoutSlotFrames(bool animate = false)
+        {
+            int had = _activeFrames.Count;
+            while (_activeFrames.Count < _rack.SlotCount)
+            {
+                _activeFrames.Add(_framePool.Get(_spoolRoot));
+            }
+
+            _onSocketLanded ??= OnSocketLanded;
+            Quaternion rotation = _rackSpoolRotation;
+            Vector3 offset = rotation * _slotFrameOffset;
+            for (int i = 0; i < _activeFrames.Count; i++)
+            {
+                Vector3 position = _rack.GetSlotPosition(i) + offset;
+                if (!_activeFrames[i].TryGetComponent(out RackSocket socket))
+                {
+                    _activeFrames[i].SetPositionAndRotation(position, rotation);
+                }
+                else if (!animate)
+                {
+                    socket.Place(position, rotation);
+                }
+                else if (i >= had)
+                {
+                    socket.DropIn(position, rotation, _onSocketLanded);
+                }
+                else
+                {
+                    socket.SlideTo(position, rotation, _config.RackRelayoutDuration);
+                }
+            }
+        }
+
+        private void OnSocketLanded()
+        {
+            if (_fx != null && _activeFrames.Count > 0)
+            {
+                _fx.SlotAdded(_activeFrames[_activeFrames.Count - 1].position);
+            }
+
+            RackSlotLanded?.Invoke();
         }
 
         /// <summary>Re-deals the tray spools into new places (mystery covers stay unless a spool lands at the front).</summary>

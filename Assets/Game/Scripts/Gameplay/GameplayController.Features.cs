@@ -1,10 +1,19 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using ThreadPuzzle.Pooling;
 using UnityEngine;
 
 namespace ThreadPuzzle.Gameplay
 {
+    /// <summary>Why a level failed (the fail screen shows a different line for each).</summary>
+    public enum FailReason
+    {
+        RackFull,
+        Stuck,
+        Rush
+    }
+
     /// <summary>
     /// Special spools and cubes: taps on frozen / chained / locked spools are refused, linked pairs go to the rack
     /// together (their rope snaps once both are there), taking a spool snaps chains next to it, every spool that reaches the rack counts the ice down, key cubes fly a key to a locked spool,
@@ -24,10 +33,46 @@ namespace ThreadPuzzle.Gameplay
         private ComponentPool<KeyFlyer> _keyPool;
         private Action<Spool> _onBlockerCleared;
         private Action<Spool> _onIceBurst;
+        private Action<Spool> _onIceChipped;
         private Action<KeyFlyer> _onKeyArrived;
+        private Action<Spool> _onSpoolAtFront;
+        private Action<Spool> _onRushTick;
+        private TweenCallback _autoSendNext;
+        private TweenCallback _failRush;
+        private Tween _autoSend;
+        private Tween _rushFail;
+        private ComponentPool<YarnBasket> _basketPool;
+        private bool _playerTapped;
+
+        [Tooltip("Yarn basket of a basket column (pooled). Empty = basket columns show all their spools.")]
+        [SerializeField] private YarnBasket _basketPrefab;
+
+        /// <summary>Why the level failed last (the fail screen says it).</summary>
+        public FailReason LastFailReason { get; private set; }
+
+        /// <summary>A Rush spool's clock lost a move (it is still in the tray).</summary>
+        public event Action<Spool> RushTicked;
+
+        /// <summary>A Rush spool's clock hit 0: the level fails in a moment.</summary>
+        public event Action RushRanOut;
+
+        /// <summary>A bomb spool went off (the level fails with it).</summary>
+        public event Action BombExploded;
+
+        /// <summary>A key turned in its padlock: the spool is free.</summary>
+        public event Action<Spool> LockOpened;
+
+        /// <summary>A key left its spool and flies to a padlock.</summary>
+        public event Action<Spool> KeySent;
 
         /// <summary>A spool's ice / chain / lock just broke (it can be tapped now).</summary>
         public event Action<Spool> BlockerCleared;
+
+        /// <summary>A frozen spool's number dropped but the ice still holds (chips flew off it).</summary>
+        public event Action<Spool> IceChipped;
+
+        /// <summary>A frozen spool's ice just burst.</summary>
+        public event Action<Spool> IceBroken;
 
         /// <summary>A linked pair was sent to the rack (the spool tapped).</summary>
         public event Action<Spool> LinkedPicked;
@@ -48,7 +93,17 @@ namespace ThreadPuzzle.Gameplay
         {
             _onBlockerCleared = OnBlockerCleared;
             _onIceBurst = OnIceBurst;
+            _onIceChipped = OnIceChipped;
             _onKeyArrived = OnKeyArrived;
+            _onSpoolAtFront = OnSpoolAtFront;
+            _onRushTick = OnRushTick;
+            _autoSendNext = AutoSendNext;
+            _failRush = FailRush;
+            if (_basketPrefab != null)
+            {
+                _basketPool = new ComponentPool<YarnBasket>(_basketPrefab, _poolRoot, 1);
+                _tray.SetBasketPool(_basketPool);
+            }
             if (_keyFlyerPrefab != null)
             {
                 _keyPool = new ComponentPool<KeyFlyer>(_keyFlyerPrefab, _poolRoot, KeyPrewarm);
@@ -78,6 +133,7 @@ namespace ThreadPuzzle.Gameplay
                 return;
             }
 
+            _playerTapped = true;
             Spool partner = spool.LinkPartner;
             if (partner == null)
             {
@@ -104,7 +160,14 @@ namespace ThreadPuzzle.Gameplay
         {
             int slot = _rack.FindFreeSlot();
             int column = spool.TrayColumn;
-            _tray.Take(spool, _config.TrayShiftDuration, _config.MysteryRevealDelay, _onMysteryRevealed);
+            _tray.Take(spool, _config.TrayShiftDuration, _config.MysteryRevealDelay, _onMysteryRevealed, flying, _onSpoolAtFront);
+            spool.ClearRush();
+            if (_tray.TickRush(_onRushTick) && _rushFail == null)
+            {
+                RushRanOut?.Invoke();
+                _rushFail = DOVirtual.DelayedCall(_config.RushFailDelay, _failRush);
+            }
+
             _rack.Place(slot, spool);
             spool.State = SpoolState.MovingToRack;
             spool.SetTappable(false);
@@ -113,7 +176,12 @@ namespace ThreadPuzzle.Gameplay
             Vector3 target = _rack.GetSlotPosition(slot);
             if (flying)
             {
-                spool.FlyTo(target, _rackSpoolRotation, _config.PickFlyArc, _config.PickFlyDuration, () => OnSpoolArrived(spool));
+                Sparkle(spool);
+                spool.FlyTo(target, _rackSpoolRotation, _config.PickFlyArc, _config.PickFlyDuration, () =>
+                {
+                    Sparkle(spool);
+                    OnSpoolArrived(spool);
+                });
             }
             else
             {
@@ -124,6 +192,15 @@ namespace ThreadPuzzle.Gameplay
             _tray.BreakChainsNear(column, _onBlockerCleared);
         }
 
+        /// <summary>Gold sparkles where a picked spool takes off and where it lands.</summary>
+        private void Sparkle(Spool spool)
+        {
+            if (_fx != null)
+            {
+                _fx.PickSparkle(spool.transform.position);
+            }
+        }
+
         private void OnBlockerCleared(Spool spool) => BlockerCleared?.Invoke(spool);
 
         private void OnIceBurst(Spool spool)
@@ -132,6 +209,18 @@ namespace ThreadPuzzle.Gameplay
             {
                 _fx.IceBroken(spool.transform.position);
             }
+
+            IceBroken?.Invoke(spool);
+        }
+
+        private void OnIceChipped(Spool spool)
+        {
+            if (_fx != null)
+            {
+                _fx.IceChipped(spool.transform.position);
+            }
+
+            IceChipped?.Invoke(spool);
         }
 
         private void OnCubeRevealed(YarnCube cube)
@@ -153,7 +242,7 @@ namespace ThreadPuzzle.Gameplay
             target.KeyIncoming = true;
             KeyFlyer flyer = _keyPool.Get(_poolRoot);
             _keyFlights.Add(flyer);
-            flyer.Fly(cube.transform.position, target, _onKeyArrived);
+            flyer.Fly(cube.transform.position, target, 0f, _onKeyArrived);
         }
 
         private void OnKeyArrived(KeyFlyer flyer)
@@ -166,13 +255,115 @@ namespace ThreadPuzzle.Gameplay
             {
                 target.Unlock();
                 BlockerCleared?.Invoke(target);
+                LockOpened?.Invoke(target);
             }
 
             Evaluate();
         }
 
+        /// <summary>QA: nothing is moving, pulling, popping or flying right now.</summary>
+        public bool IsSettled => _pullsInFlight == 0 && _spoolsMoving == 0 && _spoolsPopping == 0 && _keyFlights.Count == 0 && _autoSend == null;
+
+        /// <summary>QA: taps the front spool of a tray column like the player would. False when that column is empty.</summary>
+        public bool TapColumn(int column)
+        {
+            Spool front = _tray.GetFront(column);
+            if (front == null)
+            {
+                return false;
+            }
+
+            TryTapSpool(front);
+            return true;
+        }
+
+        /// <summary>Level start (tray is built): nothing was tapped yet; a key spool that already stands in front sends its key.</summary>
+        private void BeginFeatures()
+        {
+            _playerTapped = false;
+            LastFailReason = FailReason.RackFull;
+            _tray.NotifyFronts(_onSpoolAtFront);
+        }
+
+        /// <summary>A spool moved to the front of its column: if it carries a key, the key flies to the front-most padlock.</summary>
+        private void OnSpoolAtFront(Spool spool)
+        {
+            if (!spool.HasKey)
+            {
+                return;
+            }
+
+            Spool target = _tray.FindLockedForKey();
+            if (target == null || _keyPool == null)
+            {
+                return; // no lock left: the key simply stays on its spool
+            }
+
+            Vector3 from = spool.TakeKey();
+            target.KeyIncoming = true;
+            KeyFlyer flyer = _keyPool.Get(_poolRoot);
+            _keyFlights.Add(flyer);
+            flyer.Fly(from, target, _config.KeyDelay, _onKeyArrived);
+            KeySent?.Invoke(spool);
+        }
+
+        private void OnRushTick(Spool spool) => RushTicked?.Invoke(spool);
+
+        /// <summary>The bomb at 0 has rattled long enough: it goes off (flash, dots, it is gone) and the level fails.</summary>
+        private void FailRush()
+        {
+            _rushFail = null;
+            Spool bomb = IsPlaying ? _tray.FindExpiredRush() : null;
+            if (bomb == null)
+            {
+                return;
+            }
+
+            if (_fx != null)
+            {
+                _fx.BombBlast(bomb.transform.position);
+            }
+
+            bomb.BlowRush();
+            BombExploded?.Invoke();
+            Fail(FailReason.Rush);
+        }
+
+        /// <summary>
+        /// The last spools need no thinking: once the player has made a move and the tray holds no more spools than the
+        /// rack has free slots, they go by themselves, one after the other.
+        /// </summary>
+        private void TryAutoSend()
+        {
+            if (_autoSend == null && _playerTapped && _level != null && _level.AutoSendLast && !IsPicking && _tray.Remaining > 0 && _tray.Remaining <= _rack.SlotCount - _rack.Occupied)
+            {
+                _autoSend = DOVirtual.DelayedCall(_config.AutoSendStep, _autoSendNext);
+            }
+        }
+
+        private void AutoSendNext()
+        {
+            _autoSend = null;
+            int free = _rack.SlotCount - _rack.Occupied;
+            if (!IsPlaying || IsPicking || _tray.Remaining == 0 || _tray.Remaining > free)
+            {
+                return;
+            }
+
+            Spool next = _tray.FindTakeable(free);
+            if (next != null)
+            {
+                TryTapSpool(next);
+                TryAutoSend();
+            }
+        }
+
         private void StopKeyFlights()
         {
+            _autoSend?.Kill();
+            _autoSend = null;
+            _rushFail?.Kill();
+            _rushFail = null;
             for (int i = _keyFlights.Count - 1; i >= 0; i--)
             {
                 _keyFlights[i].Stop();

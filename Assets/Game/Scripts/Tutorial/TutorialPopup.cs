@@ -38,7 +38,7 @@ namespace ThreadPuzzle.Tutorial
 
         public void Show(FeatureTutorial tutorial) => Show(_featureBanner, tutorial.Icon, tutorial.Title, tutorial.Body);
 
-        public void Show(BoosterDef booster) => Show(_boosterBanner, booster.Icon, booster.DisplayName, booster.IntroText);
+        public void Show(BoosterDef booster) => Show(_boosterBanner, booster.Picture, booster.DisplayName, booster.IntroText);
 
         private void Show(Sprite banner, Sprite icon, string title, string body)
         {
@@ -55,6 +55,10 @@ namespace ThreadPuzzle.Tutorial
 
             _icon.sprite = icon;
             _icon.enabled = icon != null;
+            if (icon != null)
+            {
+                _icon.SetNativeSize(); // never stretched: a stretched picture looks soft
+            }
             _title.SetText(title);
             _body.SetText(body);
             ShowScreen();

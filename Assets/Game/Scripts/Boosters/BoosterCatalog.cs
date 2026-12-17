@@ -17,6 +17,15 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("White icon drawn on the round button.")]
         [SerializeField] private Sprite _icon;
 
+        [Tooltip("Big picture of the same icon for panels (NEW BOOSTER!, buy). Empty = the small icon is used (looks soft when it is stretched).")]
+        [SerializeField] private Sprite _picture;
+
+        [Tooltip("Coins one buy costs.")]
+        [SerializeField, Min(0)] private int _price = 100;
+
+        [Tooltip("How many the player gets for that price.")]
+        [SerializeField, Min(1)] private int _buyAmount = 1;
+
         [Tooltip("Level number where this power-up unlocks. Before it the button shows a lock + 'LVL N'.")]
         [SerializeField, Min(1)] private int _unlockLevel = 1;
 
@@ -29,6 +38,9 @@ namespace ThreadPuzzle.Boosters
         public BoosterType Type => _type;
         public string DisplayName => _displayName;
         public Sprite Icon => _icon;
+        public Sprite Picture => _picture != null ? _picture : _icon;
+        public int Price => _price;
+        public int BuyAmount => _buyAmount;
         public int UnlockLevel => _unlockLevel;
         public int StartCount => _startCount;
         public string IntroText => _introText;

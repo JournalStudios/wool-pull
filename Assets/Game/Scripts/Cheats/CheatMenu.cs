@@ -252,8 +252,10 @@ namespace ThreadPuzzle.Cheats
                 return;
             }
 
+            const int Coins = 500;
             _boosters.AddToAll(Amount);
-            Status("Power-ups +3");
+            _boosters.CheatAddCoins(Coins);
+            Status("Power-ups +3, coins +500");
         }
 
         /// <summary>QA: every feature intro (NEW! popup + hand) shows again on its level.</summary>

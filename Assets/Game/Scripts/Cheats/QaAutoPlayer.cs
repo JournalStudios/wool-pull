@@ -83,6 +83,9 @@ namespace ThreadPuzzle.Cheats
             }
         }
 
+        private LevelHandler _solved;
+        private int _step;
+
         private void Update()
         {
             if (_menu.IsPanelOpen)
@@ -119,6 +122,24 @@ namespace ThreadPuzzle.Cheats
             }
 
             _timer = _tapInterval;
+            LevelHandler level = _levelManager.Current;
+            if (level != null && level.SolutionLength > 0)
+            {
+                // The level designer's winning order: one tap whenever nothing is moving any more.
+                if (level != _solved)
+                {
+                    _solved = level;
+                    _step = 0;
+                }
+
+                if (_gameplay.IsSettled && _step < level.SolutionLength)
+                {
+                    _gameplay.TapColumn(level.GetSolutionStep(_step++));
+                }
+
+                return;
+            }
+
             Spool spool = _gameplay.SuggestTap();
             if (spool != null)
             {

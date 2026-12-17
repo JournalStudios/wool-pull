@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using ThreadPuzzle.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,8 +8,9 @@ using UnityEngine.UI;
 namespace ThreadPuzzle.Boosters
 {
     /// <summary>
-    /// "Tap any spool" view of the Pick power-up: everything above the tray goes dark (and takes no taps), a bubble points at
-    /// the tray and a close button cancels. The tray itself stays bright and free. Runs on unscaled time (the game is paused).
+    /// "Tap any spool" view of the Pick power-up: the whole screen goes dark (and takes no taps) except a soft spotlight on
+    /// the tray; a bubble points at it and a close button cancels. Spools that can be picked glow there (PickGlow), the
+    /// others are faded. Runs on unscaled time (the game is paused).
     /// </summary>
     public sealed class PickOverlay : MonoBehaviour
     {
@@ -16,8 +18,14 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Fades the whole view in.")]
         [SerializeField] private CanvasGroup _group;
 
-        [Tooltip("Dark area. Its bottom edge is moved to the top of the tray; blocks taps on everything above.")]
-        [SerializeField] private RectTransform _dim;
+        [Tooltip("Full-screen dark layer with the spotlight on the tray; blocks every tap outside it.")]
+        [SerializeField] private SpotlightDim _spotlight;
+
+        [Tooltip("Half size of one spool as seen from the front (metres): the spotlight reaches this far beyond the outer spools' middles.")]
+        [SerializeField] private Vector3 _spoolHalfSize = new(0.3f, 0.36f, 0.26f);
+
+        [Tooltip("Canvas pixels between the top of the spotlight and the tip of the bubble.")]
+        [SerializeField, Min(0f)] private float _bubbleGap = 18f;
 
         [Tooltip("Hint bubble; its pivot is the tip that points at the tray.")]
         [SerializeField] private RectTransform _bubble;
@@ -62,6 +70,8 @@ namespace ThreadPuzzle.Boosters
 
         private const float Visible = 1f;
         private const float Hidden = 0f;
+        private const float Half = 0.5f;
+        private const int BoxCorners = 8;
 
         private RectTransform _canvasRect;
         private Tween _fade;
@@ -76,8 +86,8 @@ namespace ThreadPuzzle.Boosters
             _closeButton.onClick.RemoveListener(HandleClose);
         }
 
-        /// <summary>Opens the view with its edge and bubble right above the tray.</summary>
-        public void Show(BoosterDef def, Camera worldCamera, Vector3 trayTop)
+        /// <summary>Opens the view: spotlight around the tray spools (their world box), bubble right above it.</summary>
+        public void Show(BoosterDef def, Camera worldCamera, Bounds tray)
         {
             if (_canvasRect == null)
             {
@@ -89,7 +99,7 @@ namespace ThreadPuzzle.Boosters
             _icon.sprite = def.Icon;
             _nameText.text = def.DisplayName;
             _infoText.text = _hint;
-            PlaceAbove(worldCamera.WorldToScreenPoint(trayTop));
+            Light(worldCamera, tray);
 
             _fade?.Kill();
             _group.alpha = Hidden;
@@ -121,19 +131,29 @@ namespace ThreadPuzzle.Boosters
             _pop = _bubble.DOPunchScale(Vector3.one * _refusePunch, _showDuration, 6, 0.5f).SetUpdate(true);
         }
 
-        private void PlaceAbove(Vector3 screenPoint)
+        /// <summary>Fits the spotlight to the tray as the camera sees it and puts the bubble's tip on top of it.</summary>
+        private void Light(Camera worldCamera, Bounds tray)
         {
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, screenPoint, null, out Vector2 local))
+            Vector2 min = new(float.MaxValue, float.MaxValue);
+            Vector2 max = new(float.MinValue, float.MinValue);
+            Vector3 reach = tray.extents + _spoolHalfSize;
+            for (int i = 0; i < BoxCorners; i++)
             {
-                return;
+                Vector3 corner = tray.center + new Vector3((i & 1) == 0 ? -reach.x : reach.x, (i & 2) == 0 ? -reach.y : reach.y, (i & 4) == 0 ? -reach.z : reach.z);
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, worldCamera.WorldToScreenPoint(corner), null, out Vector2 point))
+                {
+                    return;
+                }
+
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
             }
 
-            float fromBottom = local.y - _canvasRect.rect.yMin;
-            Vector2 edge = _dim.offsetMin;
-            edge.y = fromBottom;
-            _dim.offsetMin = edge;
+            _spotlight.Clear();
+            _spotlight.AddHole((min + max) * Half, (max - min) * Half);
+            _spotlight.Open();
             Vector2 tip = _bubble.anchoredPosition;
-            tip.y = fromBottom;
+            tip.y = max.y + _spotlight.Padding.y + _bubbleGap - _canvasRect.rect.yMin;
             _bubble.anchoredPosition = tip;
         }
 

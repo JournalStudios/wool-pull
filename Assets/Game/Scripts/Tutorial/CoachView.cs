@@ -96,6 +96,8 @@ namespace ThreadPuzzle.Tutorial
         private static readonly Vector2 PullBack = new Vector2(1f, -1f).normalized;
 
         private Transform _target;
+        private RectTransform _button;
+        private readonly Vector3[] _corners = new Vector3[4];
         private Camera _camera;
         private Tween _fade;
         private Tween _pop;
@@ -104,7 +106,7 @@ namespace ThreadPuzzle.Tutorial
         private Action _onDimClosed;
         private string _shownText;
 
-        public bool IsShown => _target != null;
+        public bool IsShown => _target != null || _button != null;
 
         private void Awake()
         {
@@ -128,7 +130,13 @@ namespace ThreadPuzzle.Tutorial
             }
 
             _target = spool;
+            _button = null;
             _camera = worldCamera;
+            Begin(text);
+        }
+
+        private void Begin(string text)
+        {
             gameObject.SetActive(true);
             if (_shownText != text)
             {
@@ -148,6 +156,19 @@ namespace ThreadPuzzle.Tutorial
             _tap = DOVirtual.Float(0f, cycle, cycle, _setTap).SetEase(Ease.Linear).SetLoops(Forever).SetUpdate(true);
         }
 
+        /// <summary>Same show on a button of another canvas (a power-up): spotlight on it, hand tapping it, banner above.</summary>
+        public void ShowOnButton(RectTransform button, string text)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            _target = null;
+            _button = button;
+            Begin(text);
+        }
+
         /// <summary>The player did it: everything fades away (taps already pass through). instant = gone at once (level unloaded).</summary>
         public void Hide(bool instant)
         {
@@ -157,7 +178,7 @@ namespace ThreadPuzzle.Tutorial
             }
 
             KillTweens();
-            if (instant || _target == null)
+            if (instant || !IsShown)
             {
                 HandleDimClosed();
                 return;
@@ -171,6 +192,7 @@ namespace ThreadPuzzle.Tutorial
         {
             KillTweens();
             _target = null;
+            _button = null;
             gameObject.SetActive(false);
         }
 
@@ -187,6 +209,12 @@ namespace ThreadPuzzle.Tutorial
         /// <summary>Fits the spotlight to the spool as the camera sees it and puts the hand and banner on it.</summary>
         private void Place()
         {
+            if (_button != null)
+            {
+                PlaceOnButton();
+                return;
+            }
+
             if (_target == null || _camera == null)
             {
                 return;
@@ -218,6 +246,31 @@ namespace ThreadPuzzle.Tutorial
                 _pointer.anchoredPosition = finger;
             }
 
+            float reach = Mathf.Max(0f, (_canvasRect.rect.width * Half) - (_banner.rect.width * Half) - _screenMargin);
+            _banner.anchoredPosition = new Vector2(Mathf.Clamp(centre.x, -reach, reach), max.y + _dim.Padding.y + _bannerGap);
+        }
+
+        /// <summary>The button's own rectangle is the spotlight; the fingertip lands on its middle.</summary>
+        private void PlaceOnButton()
+        {
+            _button.GetWorldCorners(_corners); // an overlay canvas: world corners are screen pixels
+            Vector2 min = new(float.MaxValue, float.MaxValue);
+            Vector2 max = new(float.MinValue, float.MinValue);
+            for (int i = 0; i < _corners.Length; i++)
+            {
+                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, _corners[i], null, out Vector2 point))
+                {
+                    return;
+                }
+
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+
+            Vector2 centre = (min + max) * Half;
+            _dim.Clear();
+            _dim.AddHole(centre, (max - min) * Half);
+            _pointer.anchoredPosition = centre;
             float reach = Mathf.Max(0f, (_canvasRect.rect.width * Half) - (_banner.rect.width * Half) - _screenMargin);
             _banner.anchoredPosition = new Vector2(Mathf.Clamp(centre.x, -reach, reach), max.y + _dim.Padding.y + _bannerGap);
         }

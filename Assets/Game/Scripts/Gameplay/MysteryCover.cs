@@ -50,6 +50,11 @@ namespace ThreadPuzzle.Gameplay
         private TweenCallback _startFlying;
         private TweenCallback<float> _fly;
         private bool _captured;
+        private bool _leaveBehind;
+        private Transform _home;
+        private Vector3 _flyFrom;
+        private Vector3 _flyScale;
+        private Vector3 _flyUp = Vector3.up;
 
         /// <summary>True while the spool's colour is hidden. Runtime state.</summary>
         public bool IsCovered { get; private set; }
@@ -74,9 +79,13 @@ namespace ThreadPuzzle.Gameplay
             gameObject.SetActive(false);
         }
 
-        /// <summary>Whisks the cloth off after a delay; onStart fires the moment it starts lifting (show the spool then).</summary>
-        public void Reveal(float delay, TweenCallback onStart)
+        /// <summary>
+        /// Whisks the cloth off after a delay; onStart fires the moment it starts lifting (show the spool then).
+        /// leaveBehind = the spool flies away (Pick power-up): the cloth lets go and floats off where the spool stood.
+        /// </summary>
+        public void Reveal(float delay, TweenCallback onStart, bool leaveBehind = false)
         {
+            _leaveBehind = leaveBehind;
             if (!IsCovered)
             {
                 return;
@@ -92,14 +101,27 @@ namespace ThreadPuzzle.Gameplay
                 .OnComplete(_onFinished);
         }
 
-        private void StartFlying() => _cloth.sharedMaterial = _flyMaterial;
+        private void StartFlying()
+        {
+            _cloth.sharedMaterial = _flyMaterial;
+            _flyUp = Vector3.up;
+            if (_leaveBehind && transform.parent != null && transform.parent.parent != null)
+            {
+                _home = transform.parent;
+                transform.SetParent(_home.parent, true);
+                _flyUp = transform.parent.InverseTransformDirection(transform.up);
+            }
+
+            _flyFrom = transform.localPosition;
+            _flyScale = transform.localScale;
+        }
 
         private void Fly(float time)
         {
             float left = 1f - time;
             float eased = 1f - (left * left);
-            transform.localPosition = _restPosition + (Vector3.up * (_rise * eased));
-            transform.localScale = _restScale * Mathf.Lerp(1f, _endScale, eased);
+            transform.localPosition = _flyFrom + (_flyUp * (_rise * eased));
+            transform.localScale = _flyScale * Mathf.Lerp(1f, _endScale, eased);
             float alpha = Mathf.Pow(left, _fadeCurve);
             _block.SetFloat(RevealId, eased);
             _block.SetFloat(AlphaId, alpha);
@@ -136,6 +158,12 @@ namespace ThreadPuzzle.Gameplay
             CaptureRest();
             _tween?.Kill();
             _tween = null;
+            if (_home != null)
+            {
+                transform.SetParent(_home, false); // back on its spool after a fly-off that was left behind
+                _home = null;
+            }
+
             transform.localPosition = _restPosition;
             transform.localScale = _restScale;
             _cloth.sharedMaterial = _restMaterial;

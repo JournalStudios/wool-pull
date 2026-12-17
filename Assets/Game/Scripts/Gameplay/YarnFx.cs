@@ -4,7 +4,7 @@ namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
     /// Shared, pooled world-space effects (Emit only, no new systems): curly yarn fluff where cubes unravel, a puff of
-    /// yarn dots where a full spool disappears, sparkles when a mystery cloth comes off and ice shards when a frozen spool breaks free. Many simultaneous effects =
+    /// yarn dots where a full spool disappears, sparkles when a mystery cloth comes off, ice chips / shards when a frozen spool is hit / breaks free, a ring + gold sparkles on a new rack socket and under a picked spool. Many simultaneous effects =
     /// one update + one draw per system.
     /// </summary>
     public sealed class YarnFx : MonoBehaviour
@@ -30,6 +30,43 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Colour of the cold flash.")]
         [SerializeField] private Color _iceFlashColor = new(0.55f, 0.85f, 1f);
 
+        [Tooltip("Chips that fly off the ice each time its number drops (the ice still holds).")]
+        [SerializeField, Min(0)] private int _iceChipBurst = 9;
+
+        [Tooltip("Size of the small cold flash behind those chips (metres). 0 = no flash.")]
+        [SerializeField, Min(0f)] private float _iceChipFlashSize = 0.5f;
+
+        [Header("New rack slot")]
+        [Tooltip("Dots that ring out when a new socket lands.")]
+        [SerializeField, Min(0)] private int _slotBurst = 18;
+
+        [Tooltip("Sparkles when a new socket lands.")]
+        [SerializeField, Min(0)] private int _slotSparkles = 12;
+
+        [Tooltip("Colour of the ring of dots around a new socket.")]
+        [SerializeField] private Color _slotColor = new(1f, 0.9f, 0.6f);
+
+        [Tooltip("Size of the gold flash on a new socket (metres). 0 = no flash.")]
+        [SerializeField, Min(0f)] private float _slotFlashSize = 0.95f;
+
+        [Header("Bomb spool")]
+        [Tooltip("Dots that fly out when a bomb spool goes off.")]
+        [SerializeField, Min(0)] private int _blastBurst = 30;
+
+        [Tooltip("Colour of those dots.")]
+        [SerializeField] private Color _blastColor = new(1f, 0.45f, 0.12f);
+
+        [Tooltip("Size of the flash of a bomb going off (metres).")]
+        [SerializeField, Min(0f)] private float _blastFlashSize = 1.6f;
+
+        [Header("Pick power-up")]
+        [Tooltip("Gold sparkles where a picked spool takes off and where it lands.")]
+        [SerializeField, Min(0)] private int _pickSparkles = 10;
+
+        [Tooltip("Colour of the gold flash under a new socket and a picked spool.")]
+        [SerializeField] private Color _goldFlashColor = new(1f, 0.82f, 0.35f);
+
+        [Header("Cubes / spools")]
         [Tooltip("Fluff curls per unravelled cube.")]
         [SerializeField, Min(0)] private int _cubeBurst = 3;
 
@@ -61,6 +98,8 @@ namespace ThreadPuzzle.Gameplay
         private ParticleSystem.EmitParams _plain;
         private ParticleSystem.EmitParams _flash;
         private ParticleSystem.EmitParams _coldFlash;
+        private ParticleSystem.EmitParams _chipFlash;
+        private ParticleSystem.EmitParams _goldFlash;
 
         private void Awake()
         {
@@ -76,6 +115,65 @@ namespace ThreadPuzzle.Gameplay
             {
                 startSize = _iceFlashSize, startLifetime = _flashTime, startColor = _iceFlashColor, velocity = Vector3.zero
             };
+            _chipFlash = _coldFlash;
+            _chipFlash.startSize = _iceChipFlashSize;
+            _goldFlash = _flash;
+            _goldFlash.startColor = _goldFlashColor;
+            _goldFlash.startSize = _slotFlashSize;
+        }
+
+        /// <summary>The ice lost a number but still holds: a few chips and a small cold flash.</summary>
+        public void IceChipped(Vector3 position)
+        {
+            if (_iceShards == null)
+            {
+                return;
+            }
+
+            position = InFront(position);
+            _plain.position = position;
+            _iceShards.Emit(_plain, _iceChipBurst);
+            if (_sparkle != null && _iceChipFlashSize > 0f)
+            {
+                _chipFlash.position = position;
+                _sparkle.Emit(_chipFlash, One);
+            }
+        }
+
+        /// <summary>A new rack socket landed: a ring of dots, sparkles and a gold flash.</summary>
+        public void SlotAdded(Vector3 position)
+        {
+            position = InFront(position);
+            Burst(_popRing, position, _slotColor, _slotBurst);
+            Gold(position, _slotSparkles, _slotFlashSize);
+        }
+
+        /// <summary>A bomb spool went off: a ring of hot dots and a big orange flash.</summary>
+        public void BombBlast(Vector3 position)
+        {
+            position = InFront(position);
+            Burst(_popRing, position, _blastColor, _blastBurst);
+            Gold(position, _slotSparkles, _blastFlashSize);
+        }
+
+        /// <summary>Where a picked spool takes off / lands.</summary>
+        public void PickSparkle(Vector3 position) => Gold(InFront(position), _pickSparkles, _flashSize);
+
+        private void Gold(Vector3 position, int sparkles, float flashSize)
+        {
+            if (_sparkle == null)
+            {
+                return;
+            }
+
+            _plain.position = position;
+            _sparkle.Emit(_plain, sparkles);
+            if (flashSize > 0f)
+            {
+                _goldFlash.position = position;
+                _goldFlash.startSize = flashSize;
+                _sparkle.Emit(_goldFlash, One);
+            }
         }
 
         public void CubeDone(Vector3 position, Color color) => Burst(_fluff, position, color, _cubeBurst);

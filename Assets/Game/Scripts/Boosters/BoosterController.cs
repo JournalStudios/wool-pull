@@ -1,4 +1,5 @@
 using DG.Tweening;
+using ThreadPuzzle.Economy;
 using ThreadPuzzle.Gameplay;
 using ThreadPuzzle.Levels;
 using UnityEngine;
@@ -22,6 +23,13 @@ namespace ThreadPuzzle.Boosters
 
         [Tooltip("Bubble that says when a locked power-up unlocks. Empty = no message.")]
         [SerializeField] private BoosterToast _toast;
+
+        [Header("Buying")]
+        [Tooltip("The player's coins. Empty = power-ups can't be bought (the '+' does nothing).")]
+        [SerializeField] private CoinWallet _wallet;
+
+        [Tooltip("Buy panel that opens when a power-up with none left is tapped.")]
+        [SerializeField] private BoosterBuyPopup _buyPopup;
 
         [Header("Pick")]
         [Tooltip("'Tap any spool' view of the Pick power-up.")]
@@ -48,6 +56,9 @@ namespace ThreadPuzzle.Boosters
         private bool _busy;
         private BoosterDef _pickDef;
         private float _timeScaleBefore = 1f;
+        private float _buyTimeScale = 1f;
+        private bool _buying;
+        private bool _buyListening;
         private int _level;
 
         private void Awake()
@@ -149,6 +160,37 @@ namespace ThreadPuzzle.Boosters
             Refresh();
         }
 
+        /// <summary>A usable power-up button was pressed and its power-up started (Pick: the choice opened).</summary>
+        public event System.Action<BoosterType> Pressed;
+
+        /// <summary>The button of a power-up (the tutorial lights it), or null.</summary>
+        public RectTransform GetButton(BoosterType type)
+        {
+            for (int i = 0; _buttons != null && i < _buttons.Length; i++)
+            {
+                if (_buttons[i].Def != null && _buttons[i].Def.Type == type)
+                {
+                    return (RectTransform)_buttons[i].transform;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>One more of this power-up (the tutorial's try is free).</summary>
+        public void Gift(BoosterType type)
+        {
+            for (int i = 0; _catalog != null && i < _catalog.Count; i++)
+            {
+                if (_catalog.Get(i).Type == type)
+                {
+                    _inventory.Add(_catalog.Get(i), 1);
+                    Refresh();
+                    return;
+                }
+            }
+        }
+
         private void HandleLevelLoaded(int level)
         {
             _level = level;
@@ -157,6 +199,7 @@ namespace ThreadPuzzle.Boosters
                 _toast.HideNow();
             }
 
+            CloseBuy();
             EndBusy();
         }
 
@@ -181,7 +224,15 @@ namespace ThreadPuzzle.Boosters
 
             if (_inventory.GetCount(def) <= 0)
             {
-                view.PlayRefused();
+                if (_wallet != null && _buyPopup != null)
+                {
+                    OpenBuy(def);
+                }
+                else
+                {
+                    view.PlayRefused();
+                }
+
                 return;
             }
 
@@ -195,10 +246,66 @@ namespace ThreadPuzzle.Boosters
             if (busySeconds < 0f)
             {
                 view.PlayRefused();
+                if (_toast != null && def.Type == BoosterType.ExtraSlot && _gameplay.IsPlaying && _gameplay.IsRackAtMax)
+                {
+                    _toast.ShowMaxSlots(def, (RectTransform)view.transform); // nothing was spent
+                }
+
                 return;
             }
 
             Spend(def, busySeconds);
+            Pressed?.Invoke(def.Type);
+        }
+
+        /// <summary>None left: the buy panel opens and the game waits.</summary>
+        private void OpenBuy(BoosterDef def)
+        {
+            if (!_buyListening)
+            {
+                _buyListening = true;
+                _buyPopup.BuyPressed += HandleBuy;
+                _buyPopup.Closed += CloseBuy;
+            }
+
+            _buyTimeScale = Time.timeScale;
+            Time.timeScale = Paused;
+            _buying = true;
+            _buyPopup.Show(def, _wallet.Coins);
+        }
+
+        private void HandleBuy(BoosterDef def)
+        {
+            if (!_wallet.TrySpend(def.Price))
+            {
+                _buyPopup.Refuse();
+                return;
+            }
+
+            _inventory.Add(def, def.BuyAmount);
+            Refresh();
+            CloseBuy();
+        }
+
+        private void CloseBuy()
+        {
+            if (!_buying)
+            {
+                return;
+            }
+
+            _buying = false;
+            Time.timeScale = _buyTimeScale;
+            _buyPopup.Close();
+        }
+
+        /// <summary>Cheat / QA: free coins.</summary>
+        public void CheatAddCoins(int amount)
+        {
+            if (_wallet != null)
+            {
+                _wallet.Add(amount);
+            }
         }
 
         private void Spend(BoosterDef def, float busySeconds)
@@ -232,7 +339,8 @@ namespace ThreadPuzzle.Boosters
                 _bar.SetActive(false);
             }
 
-            _pickOverlay.Show(def, _worldCamera, _gameplay.TrayTop);
+            _pickOverlay.Show(def, _worldCamera, _gameplay.TrayBounds);
+            Pressed?.Invoke(def.Type);
         }
 
         private void CancelPick()

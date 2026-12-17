@@ -138,7 +138,10 @@ namespace ThreadPuzzle.EditorTools.UI
             List<Canvas> result = new();
             foreach (Canvas canvas in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
             {
-                if (canvas.isRootCanvas && canvas.gameObject.scene.IsValid())
+                // isRootCanvas is also true for a nested canvas while its screen is switched off: look at the parents instead.
+                Transform parent = canvas.transform.parent;
+                bool nested = parent != null && parent.GetComponentInParent<Canvas>(true) != null;
+                if (!nested && canvas.gameObject.scene.IsValid())
                 {
                     result.Add(canvas);
                 }

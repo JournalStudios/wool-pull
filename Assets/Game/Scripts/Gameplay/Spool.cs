@@ -18,7 +18,7 @@ namespace ThreadPuzzle.Gameplay
     /// time through a single thread and ROLLS the yarn onto itself (SpoolWinding: one spiral strand, first turn right under
     /// the top disc). Leaves when the count hits zero.
     /// </summary>
-    public sealed class Spool : MonoBehaviour
+    public sealed partial class Spool : MonoBehaviour
     {
         [Header("Parts")]
         [Tooltip("The yarn spiral and the spool's roll while it fills (only around its own Y axis).")]
@@ -47,25 +47,31 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Ice / chain / padlock visuals for frozen, chained and locked spools (child of the spool root).")]
         [SerializeField] private SpoolBlockers _blockers;
 
-        [Tooltip("Rope from this spool's plunger to its linked partner's (only the left spool of a pair draws it).")]
+        [Tooltip("Twine from this spool's bow to its linked partner's (only the left spool of a pair draws it).")]
         [SerializeField] private LinkRope _linkRope;
 
-        [Tooltip("Red plunger on the top disc that the rope is tied to (shown only while linked).")]
-        [SerializeField] private LinkPlunger _plunger;
+        [Tooltip("Rope wrapped round the waist that the long rope is tied to (shown only while linked).")]
+        [SerializeField] private LinkWrap _linkWrap;
 
         [Header("Badge")]
         [Tooltip("Count label lying on the top disc. Child of the spool root (not the spinning part), so it tilts with the spool but never spins. Move / rotate / resize it in the Spool prefab.")]
         [SerializeField] private TMP_Text _countText;
 
         [Header("Pick choice")]
-        [Tooltip("How much the spool grows and shrinks while the Pick power-up waits for a tap (0.06 = 6 %).")]
-        [SerializeField, Range(0f, 0.3f)] private float _breathe = 0.07f;
-
-        [Tooltip("Seconds of one grow (and one shrink).")]
-        [SerializeField, Min(0.05f)] private float _breathePeriod = 0.42f;
+        [Tooltip("Halo behind the spool while the Pick power-up lets the player choose it.")]
+        [SerializeField] private PickGlow _pickGlow;
 
         [Tooltip("Scale of the spool at the top of its Pick flight (it comes closer to the player).")]
         [SerializeField, Min(1f)] private float _flyScale = 1.2f;
+
+        [Tooltip("Degrees the spool somersaults (around its own X axis) during its Pick flight. 0 = none (the developer's choice: it flies on wings instead).")]
+        [SerializeField] private float _flyFlip;
+
+        [Tooltip("Wings that pop out and beat while the spool flies to the rack with the Pick power-up.")]
+        [SerializeField] private PickWings _wings;
+
+        [Tooltip("Degrees the spool rocks left and right while it flies on its wings.")]
+        [SerializeField, Min(0f)] private float _flyRock = 9f;
 
         [Header("Pop")]
         [Tooltip("Scale multiplier of the quick swell right before a full spool disappears.")]
@@ -202,7 +208,7 @@ namespace ThreadPuzzle.Gameplay
         }
 
         /// <summary>The spool reached the front: after a delay the cloth flies off; onRevealed fires as it lifts.</summary>
-        public void RevealMystery(float delay, Action<Spool> onRevealed)
+        public void RevealMystery(float delay, Action<Spool> onRevealed, bool leaveClothBehind = false)
         {
             if (!IsMystery)
             {
@@ -210,7 +216,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _onRevealed = onRevealed;
-            _mysteryCover.Reveal(delay, _onRevealStart);
+            _mysteryCover.Reveal(delay, _onRevealStart, leaveClothBehind);
         }
 
         private void ShowRevealed()
@@ -251,32 +257,36 @@ namespace ThreadPuzzle.Gameplay
             LinkPartner = null;
             KeyIncoming = false;
             HideLink();
+            ResetExtras();
         }
 
-        /// <summary>Plungers on both spools and a rope between them, half in each colour (call on the left spool of the pair).</summary>
-        public void ShowLink(Spool partner, Color color, Color partnerColor)
+        /// <summary>Rope round both waists and the long rope between them (call on the left spool of the pair).</summary>
+        public void ShowLink(Spool partner)
         {
-            if (_linkRope == null || _plunger == null || partner == null)
+            if (_linkRope == null || _linkWrap == null || partner == null || partner._linkWrap == null)
             {
                 return;
             }
 
-            _plunger.Show(true);
-            partner._plunger.Show(false);
-            _linkRope.Bind(_plunger, partner._plunger, color, partnerColor);
+            _linkWrap.Show(true);
+            partner._linkWrap.Show(false);
+            _linkRope.Bind(_linkWrap, partner._linkWrap);
         }
 
-        /// <summary>Rope and plunger gone at once (pool, level unloaded).</summary>
+        /// <summary>Rope gone at once (pool, level unloaded).</summary>
         public void HideLink()
         {
             if (_linkRope != null)
             {
                 _linkRope.Unbind();
-                _plunger.Hide(false);
+                if (_linkWrap != null)
+                {
+                    _linkWrap.Hide(false);
+                }
             }
         }
 
-        /// <summary>Both linked spools stand in the rack: their rope snaps and the plungers pop off.</summary>
+        /// <summary>Both linked spools stand in the rack: their rope snaps and the wraps drop off.</summary>
         public void SnapLink()
         {
             RopeOfPair()?.Snap();
@@ -442,28 +452,33 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>Pick flight: swings up and toward the camera over the other spools, then drops into its socket.</summary>
+        /// <summary>Pick flight: swings up and toward the camera over the other spools on its wings (rocking a little), then drops into its socket.</summary>
         public void FlyTo(Vector3 position, Quaternion rotation, Vector3 arc, float duration, TweenCallback onDone)
         {
             ResetFeedback();
             _moveTween?.Kill();
             transform.rotation = rotation;
+            if (_wings != null)
+            {
+                _wings.Fly(duration);
+            }
+
             Vector3 top = Vector3.Lerp(transform.position, position, Half) + arc;
             _moveTween = DOTween.Sequence()
                 .Append(transform.DOPath(new[] { top, position }, duration, PathType.CatmullRom).SetEase(Ease.InOutSine))
+                .Insert(0f, transform.DOLocalRotate(new Vector3(_flyFlip, 0f, 0f), duration, RotateMode.LocalAxisAdd).SetEase(Ease.InOutSine))
+                .Insert(0f, transform.DOPunchRotation(new Vector3(0f, 0f, _flyRock), duration, 3, 0.8f))
                 .Insert(0f, transform.DOScale(_baseScale * _flyScale, duration * Half).SetEase(Ease.OutQuad))
                 .Insert(duration * Half, transform.DOScale(_baseScale, duration * Half).SetEase(Ease.InQuad))
                 .OnComplete(onDone);
         }
 
-        /// <summary>Pick choice: a soft grow / shrink that says "tap me" (works while the game is paused).</summary>
-        public void SetBreathing(bool on)
+        /// <summary>Pick choice: a breathing halo behind the spool says "tap me" (works while the game is paused).</summary>
+        public void SetPickGlow(bool on)
         {
-            ResetFeedback();
-            if (on)
+            if (_pickGlow != null)
             {
-                _feedbackTween = transform.DOScale(_baseScale * (1f + _breathe), _breathePeriod)
-                    .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
+                _pickGlow.Show(on);
             }
         }
 

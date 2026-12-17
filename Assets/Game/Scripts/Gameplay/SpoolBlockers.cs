@@ -27,6 +27,12 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("How white the ice flashes each time the number drops (0 = not at all, 1 = fully white).")]
         [SerializeField, Range(0f, 1f)] private float _countFlash = 0.55f;
 
+        [Tooltip("Degrees the ice rocks each time the number drops (it was hit). 0 = stays still.")]
+        [SerializeField, Min(0f)] private float _countWobble = 7f;
+
+        [Tooltip("Scale punch of the whole ice each time the number drops (0.08 = 8 %).")]
+        [SerializeField, Min(0f)] private float _countJolt = 0.08f;
+
         [Tooltip("Seconds of the white flash before the ice bursts and the spool appears.")]
         [SerializeField, Min(0.01f)] private float _iceFlashTime = 0.09f;
 
@@ -40,6 +46,24 @@ namespace ThreadPuzzle.Gameplay
         [Header("Lock")]
         [Tooltip("Padlock in front of the spool (shown while locked).")]
         [SerializeField] private Transform _lock;
+
+        [Tooltip("The padlock's shackle (the steel bow): it jumps up and swings aside when the key turns.")]
+        [SerializeField] private Transform _shackle;
+
+        [Tooltip("Where the key goes in: an empty at the keyhole, its Z axis pointing out of the lock.")]
+        [SerializeField] private Transform _keyhole;
+
+        [Tooltip("Metres the shackle jumps up when the lock opens.")]
+        [SerializeField, Min(0f)] private float _shackleLift = 0.045f;
+
+        [Tooltip("Degrees the shackle swings aside when the lock opens.")]
+        [SerializeField] private float _shackleSwing = 38f;
+
+        [Tooltip("Seconds the open padlock hangs there before it drops away.")]
+        [SerializeField, Min(0f)] private float _openHold = 0.16f;
+
+        [Tooltip("Metres the open padlock drops as it shrinks away.")]
+        [SerializeField, Min(0f)] private float _lockDrop = 0.3f;
 
         [Header("Break")]
         [Tooltip("Seconds a blocker takes to burst away when it breaks.")]
@@ -63,9 +87,15 @@ namespace ThreadPuzzle.Gameplay
         private Tween _chainTween;
         private Tween _lockTween;
         private Tween _labelTween;
+        private Sequence _hitTween;
+        private Quaternion _iceRotation = Quaternion.identity;
         private Vector3 _iceScale = Vector3.one;
         private Vector3 _chainScale = Vector3.one;
         private Vector3 _lockScale = Vector3.one;
+        private Vector3 _lockPosition;
+        private Vector3 _lockAngles;
+        private Vector3 _shacklePosition;
+        private Vector3 _shackleAngles;
         private Vector3 _labelScale = Vector3.one;
         private bool _captured;
         private int _shownCount = -1;
@@ -79,6 +109,7 @@ namespace ThreadPuzzle.Gameplay
             KillAll();
             Rest(_ice, _iceScale, frozen > 0);
             Rest(_chain, _chainScale, chained);
+            RestLock();
             Rest(_lock, _lockScale, locked);
             _shownCount = -1;
             _startCount = Mathf.Max(1, frozen);
@@ -105,7 +136,24 @@ namespace ThreadPuzzle.Gameplay
                 _labelTween = _iceLabel.transform.DOPunchScale(_labelScale * _countPunch, _breakDuration, 6, 0.5f);
                 _iceTween?.Kill();
                 _iceTween = DOVirtual.Float(_countFlash, 0f, _breakDuration, SetFlash);
+                PlayHit();
             }
+        }
+
+        /// <summary>The ice was hit: it jolts and rocks once (spam-safe: restarts from rest).</summary>
+        private void PlayHit()
+        {
+            if (_ice == null)
+            {
+                return;
+            }
+
+            _hitTween?.Kill();
+            _ice.localScale = _iceScale;
+            _ice.localRotation = _iceRotation;
+            _hitTween = DOTween.Sequence()
+                .Append(_ice.DOPunchScale(_iceScale * _countJolt, _breakDuration, 6, 0.5f))
+                .Join(_ice.DOPunchRotation(new Vector3(0f, 0f, _countWobble), _breakDuration, 8, 0.6f));
         }
 
         /// <summary>The ice flashes white, swells a little and is gone; onBurst fires at that moment (the spool appears, shards fly).</summary>
@@ -120,7 +168,9 @@ namespace ThreadPuzzle.Gameplay
 
             _iceTween?.Kill();
             _labelTween?.Kill();
+            _hitTween?.Kill();
             _ice.localScale = _iceScale;
+            _ice.localRotation = _iceRotation;
             _iceTween = DOTween.Sequence()
                 .Append(DOVirtual.Float(0f, FullFlash, _iceFlashTime, SetFlash))
                 .Join(_ice.DOScale(_iceScale * _iceSwell, _iceFlashTime).SetEase(Ease.OutQuad))
@@ -154,7 +204,58 @@ namespace ThreadPuzzle.Gameplay
 
         public void BreakChain() => _chainTween = Burst(_chain, _chainScale, _chainTween);
 
-        public void BreakLock() => _lockTween = Burst(_lock, _lockScale, _lockTween);
+        /// <summary>Where a flying key goes in (null when the lock has no keyhole set).</summary>
+        public Transform Keyhole => _keyhole;
+
+        /// <summary>The key turned: the shackle jumps open, the padlock hangs a blink, then drops and shrinks away.</summary>
+        public void BreakLock()
+        {
+            if (_lock == null || !_lock.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            if (_shackle == null)
+            {
+                _lockTween = Burst(_lock, _lockScale, _lockTween);
+                return;
+            }
+
+            _lockTween?.Kill();
+            RestLock();
+            float open = _breakDuration * 0.5f;
+            _lockTween = DOTween.Sequence()
+                .Append(_shackle.DOLocalMove(_shacklePosition + (Vector3.up * _shackleLift), open).SetEase(Ease.OutBack))
+                .Join(_shackle.DOLocalRotate(_shackleAngles + new Vector3(0f, _shackleSwing, 0f), open).SetEase(Ease.OutBack))
+                .Join(_lock.DOPunchScale(_lockScale * 0.14f, open, 5, 0.5f))
+                .AppendInterval(_openHold)
+                .Append(_lock.DOLocalMove(_lockPosition + (Vector3.down * _lockDrop), _breakDuration).SetEase(Ease.InQuad))
+                .Join(_lock.DOLocalRotate(_lockAngles + new Vector3(0f, 0f, -35f), _breakDuration).SetEase(Ease.InQuad))
+                .Join(_lock.DOScale(Vector3.zero, _breakDuration).SetEase(Ease.InQuad))
+                .OnComplete(HideLock);
+        }
+
+        private void HideLock()
+        {
+            RestLock();
+            _lock.gameObject.SetActive(false);
+        }
+
+        /// <summary>The padlock and its shackle back in their prefab pose.</summary>
+        private void RestLock()
+        {
+            if (_lock == null || !_captured)
+            {
+                return;
+            }
+
+            _lock.localScale = _lockScale;
+            _lock.SetLocalPositionAndRotation(_lockPosition, Quaternion.Euler(_lockAngles));
+            if (_shackle != null)
+            {
+                _shackle.SetLocalPositionAndRotation(_shacklePosition, Quaternion.Euler(_shackleAngles));
+            }
+        }
 
         /// <summary>Swells, then shrinks to nothing and hides (spam-safe: restarts from rest).</summary>
         private Tween Burst(Transform target, Vector3 rest, Tween running)
@@ -192,8 +293,20 @@ namespace ThreadPuzzle.Gameplay
 
             _captured = true;
             _iceScale = _ice != null ? _ice.localScale : Vector3.one;
+            _iceRotation = _ice != null ? _ice.localRotation : Quaternion.identity;
             _chainScale = _chain != null ? _chain.localScale : Vector3.one;
             _lockScale = _lock != null ? _lock.localScale : Vector3.one;
+            if (_lock != null)
+            {
+                _lockPosition = _lock.localPosition;
+                _lockAngles = _lock.localEulerAngles;
+            }
+
+            if (_shackle != null)
+            {
+                _shacklePosition = _shackle.localPosition;
+                _shackleAngles = _shackle.localEulerAngles;
+            }
             _labelScale = _iceLabel != null ? _iceLabel.transform.localScale : Vector3.one;
         }
 
@@ -203,6 +316,12 @@ namespace ThreadPuzzle.Gameplay
             _chainTween?.Kill();
             _lockTween?.Kill();
             _labelTween?.Kill();
+            _hitTween?.Kill();
+            if (_ice != null && _captured)
+            {
+                _ice.localRotation = _iceRotation;
+            }
+
             if (_iceLabel != null && _captured)
             {
                 _iceLabel.transform.localScale = _labelScale;

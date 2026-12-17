@@ -779,6 +779,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Gameplay.GameplayController
   _keyFlyerPrefab: {fileID: 1865434349225421310, guid: f8ce3daf87e24b245bd0e6317b837800, type: 3}
+  _basketPrefab: {fileID: 2500212307080498338, guid: 1814d83e756c7b34ab69d824f2736b1b, type: 3}
   _config: {fileID: 11400000, guid: d1c981a674f37df449633f20e98baf8e, type: 2}
   _palette: {fileID: 11400000, guid: 360867766d9c9bb4ab815befcbf0bc00, type: 2}
   _spoolPrefab: {fileID: 6729541851923639059, guid: 144fab0c864aff648b1a7335824fcd86, type: 3}
@@ -873,6 +874,7 @@ GameObject:
   - component: {fileID: 816046452}
   - component: {fileID: 816046454}
   - component: {fileID: 816046455}
+  - component: {fileID: 816046456}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -899,6 +901,8 @@ MonoBehaviour:
   _winScreen: {fileID: 168421882}
   _failScreen: {fileID: 611200402}
   _settings: {fileID: 816046454}
+  _wallet: {fileID: 816046456}
+  _economy: {fileID: 11400000, guid: 03d660bba28482e4db4114b2cd47e179, type: 2}
   _headerFormat: Level {0}
 --- !u!4 &816046451
 Transform:
@@ -920,6 +924,7 @@ Transform:
   - {fileID: 1642642151}
   - {fileID: 306803991}
   - {fileID: 136283764}
+  - {fileID: 1541496917}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &816046452
@@ -985,6 +990,10 @@ MonoBehaviour:
   _coachSteps: {fileID: 11400000, guid: 2498b08a3bf2adb4aac4051f4b7a64ed, type: 2}
   _coach: {fileID: 136283763}
   _popup: {fileID: 306803990}
+  _boosterBar: {fileID: 378336733}
+  _boosterCoachText: 'Tap to try it!
+
+    This one is free.'
   _hand: {fileID: 2113583100}
   _gameplay: {fileID: 447282340}
   _levelManager: {fileID: 447282338}
@@ -992,6 +1001,19 @@ MonoBehaviour:
   _popupDelay: 0.5
   _showHand: 0
   _handTimeout: 7
+--- !u!114 &816046456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816046449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f485d65438f21a6469e7fd4ec4a3c3a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Economy.CoinWallet
+  _config: {fileID: 11400000, guid: 03d660bba28482e4db4114b2cd47e179, type: 2}
 --- !u!1 &820894064
 GameObject:
   m_ObjectHideFlags: 0
@@ -1328,6 +1350,8 @@ MonoBehaviour:
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 0
+      _rush: 0
     - _color: 6
       _count: 68
       _mystery: 0
@@ -1336,6 +1360,9 @@ MonoBehaviour:
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
   - _spools:
     - _color: 8
       _count: 16
@@ -1345,6 +1372,8 @@ MonoBehaviour:
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 0
+      _rush: 0
     - _color: 7
       _count: 72
       _mystery: 0
@@ -1353,8 +1382,14 @@ MonoBehaviour:
       _linkRight: 0
       _linkOffset: {x: 0, y: 0}
       _locked: 0
+      _key: 0
+      _rush: 0
+    _basket: 0
   _keyCells: []
   _hiddenCells: []
+  _difficulty: 0
+  _solution: 
+  _autoSendLast: 1
 --- !u!1 &1393110515
 GameObject:
   m_ObjectHideFlags: 0
@@ -1449,6 +1484,123 @@ Transform:
   - {fileID: 1334287576}
   m_Father: {fileID: 447282341}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1541496915
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 816046451}
+    m_Modifications:
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6350127822502336603, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_Name
+      value: Canvas_BoosterBuy
+      objectReference: {fileID: 0}
+    - target: {fileID: 6350127822502336603, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+--- !u!114 &1541496916 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2117668617202383240, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+  m_PrefabInstance: {fileID: 1541496915}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcc9cb49e9dcc3f49ad7d285f59832f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Boosters.BoosterBuyPopup
+--- !u!224 &1541496917 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3830728494921020090, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
+  m_PrefabInstance: {fileID: 1541496915}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1642642150 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2818198473254941604, guid: e1bc88f44bffa3c459b9d2566481e421, type: 3}
@@ -1992,6 +2144,14 @@ PrefabInstance:
       propertyPath: _menu
       value: 
       objectReference: {fileID: 671337269}
+    - target: {fileID: 7483687961803322332, guid: 684cda1e8a14eb141916c09073bce4ff, type: 3}
+      propertyPath: _wallet
+      value: 
+      objectReference: {fileID: 816046456}
+    - target: {fileID: 7483687961803322332, guid: 684cda1e8a14eb141916c09073bce4ff, type: 3}
+      propertyPath: _buyPopup
+      value: 
+      objectReference: {fileID: 1541496916}
     - target: {fileID: 7483687961803322332, guid: 684cda1e8a14eb141916c09073bce4ff, type: 3}
       propertyPath: _gameplay
       value: 

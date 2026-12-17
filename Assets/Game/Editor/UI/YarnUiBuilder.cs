@@ -279,9 +279,9 @@ namespace ThreadPuzzle.EditorTools.UI
         private static void Balls(RectTransform panel, string left, string right)
         {
             float bottom = panel.sizeDelta.y - 62f;
-            RectTransform a = NewImage(DoneMarker, panel, "ball_small_" + left, Vector2.zero);
+            RectTransform a = NewImage(DoneMarker, panel, "spool_small_" + left, Vector2.zero); // full spools now (names kept: DoneMarker)
             Place(a, panel, 34f, bottom);
-            RectTransform b = NewImage("YarnBallRight", panel, "ball_small_" + right, Vector2.zero);
+            RectTransform b = NewImage("YarnBallRight", panel, "spool_small_" + right, Vector2.zero);
             Place(b, panel, 822f, bottom + 10f);
         }
 

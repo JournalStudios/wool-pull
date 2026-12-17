@@ -95,7 +95,7 @@ namespace ThreadPuzzle.EditorTools.Art
 
             GameObject linkGo = Child("LinkRope", root.transform);
             LinkRope link = linkGo.AddComponent<LinkRope>();
-            link.enabled = false; // rope halves + plungers: LinkRopeBuilder
+            link.enabled = false; // twine halves + bows: LinkRopeBuilder
 
             so.FindProperty("_blockers").objectReferenceValue = blockers;
             so.FindProperty("_linkRope").objectReferenceValue = link;

@@ -3,6 +3,14 @@ using UnityEngine;
 
 namespace ThreadPuzzle.Levels
 {
+    /// <summary>How hard a level is (shown on the HUD).</summary>
+    public enum LevelDifficulty
+    {
+        Normal,
+        Hard,
+        SuperHard
+    }
+
     /// <summary>
     /// Sits on the root of a level prefab and only EXPOSES that level's parts and layout.
     /// Every per-level tweak is made here on the prefab, never in code.
@@ -57,6 +65,22 @@ namespace ThreadPuzzle.Levels
 
         [Tooltip("Grid cells whose colour is HIDDEN (grey) until a cube next to them is pulled out; hidden cubes can't be pulled until then.")]
         [SerializeField] private List<Vector3Int> _hiddenCells = new();
+
+        [Header("Difficulty")]
+        [Tooltip("How hard this level is: Hard and Super Hard get their own look on the HUD and a banner when the level starts.")]
+        [SerializeField] private LevelDifficulty _difficulty = LevelDifficulty.Normal;
+
+        [Tooltip("One winning order of taps (tray column numbers, 0 = left), written by the level designer tool. QA auto-play follows it; empty = it plays by its own rule.")]
+        [SerializeField] private List<int> _solution = new();
+
+        [Tooltip("ON: when the tray holds no more spools than the rack has free slots, they go to the rack by themselves. OFF on the first levels, where the player should make every tap.")]
+        [SerializeField] private bool _autoSendLast = true;
+
+        public bool AutoSendLast => _autoSendLast;
+        public LevelDifficulty Difficulty => _difficulty;
+        public int SolutionLength => _solution.Count;
+
+        public int GetSolutionStep(int index) => _solution[index];
 
         public FigureData FigureData => _figureData;
         public Transform FigurePivot => _figurePivot;

@@ -16,18 +16,28 @@ MonoBehaviour:
   - _type: 1
     _displayName: Pick
     _icon: {fileID: 21300000, guid: 09ff721856745c2458a0bed169473c85, type: 3}
+    _picture: {fileID: 21300000, guid: a8282bcf75561674da1ada6bf0004d44, type: 3}
+    _price: 120
+    _buyAmount: 1
     _unlockLevel: 3
     _startCount: 3
-    _introText: Choose any spool, even one at the back. It flies straight to the rack.
+    _introText: Choose any spool, even one at the back. It flies straight to the
+      rack.
   - _type: 2
     _displayName: Shuffle
     _icon: {fileID: 21300000, guid: 0cd522843d53be449afa34c360b55b95, type: 3}
-    _unlockLevel: 9
+    _picture: {fileID: 21300000, guid: 76867c6919948a14992e19230510c7b0, type: 3}
+    _price: 80
+    _buyAmount: 1
+    _unlockLevel: 8
     _startCount: 3
     _introText: Mixes the waiting spools and gives them all new places.
   - _type: 0
     _displayName: +1 Slot
     _icon: {fileID: 21300000, guid: a1347cda7c912414abe2de87c668de6c, type: 3}
+    _picture: {fileID: 21300000, guid: 70d7a6ae74aaefd45ad03295f38bf0c3, type: 3}
+    _price: 150
+    _buyAmount: 1
     _unlockLevel: 16
     _startCount: 3
     _introText: Gives you one more place on the rack for this whole level.

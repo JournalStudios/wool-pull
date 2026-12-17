@@ -75,6 +75,20 @@ def recolour(img, texture=0.10):
     return np.dstack([out, img[..., 3]])
 
 
+def tint(img, hue, sat=1.0, val=1.0):
+    """Turns the raspberry parts of a finished sprite into another colour (HARD = red-orange, SUPER HARD = violet); the rest stays."""
+    hsv = cv2.cvtColor(np.clip(img[..., :3], 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)
+    away = np.abs(((hsv[..., 0] - ACCENT_HUE + 180) % 360) - 180)
+    mask = (np.clip((45 - away) / 15, 0, 1) * np.clip((hsv[..., 1] - 0.2) / 0.15, 0, 1))[..., None]
+    turned = hsv.copy()
+    turned[..., 0] = hue
+    turned[..., 1] = np.clip(hsv[..., 1] * sat, 0, 1)
+    turned[..., 2] = np.clip(hsv[..., 2] * val, 0, 1)
+    out = img.copy()
+    out[..., :3] = img[..., :3] * (1 - mask) + cv2.cvtColor(turned, cv2.COLOR_HSV2RGB) * mask
+    return out
+
+
 def stitches(img, inset, dash=20, gap=13, width=5, box=None, colour=THREAD, alpha=0.95, solid=0.85):
     """Dashed thread that follows the shape's edge at 'inset' pixels. box = (x0, y0, x1, y1) limits it to one part."""
     h, w = img.shape[:2]
@@ -227,7 +241,7 @@ def panel(name, height, insets, plate_width):
 
 # ------------------------------------------------------------------ ribbon banner
 
-def banner(name, word, size):
+def banner(name, word, size, hue=None, sat=1.0, val=1.0):
     b = load("banner_complete")
     h, w = b.shape[:2]
     ref_x, x0, x1 = 196, 200, 690
@@ -279,6 +293,8 @@ def banner(name, word, size):
         src = ty - (mid[x] - th / 2)
         for c in range(4):
             bent[:, x, c] = np.interp(src, np.arange(th), t[:, x, c], 0, 0)
+    if hue is not None:
+        img = tint(img, hue, sat, val)
     over(img, bent, left, 0)
     save(img, name)
 
@@ -319,6 +335,175 @@ def ring(name, size, width):
     save(cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA), name)
 
 
+def sunburst(name, size, rays, width, colour, strength, alternate=1.0, power=1.25):
+    """Win-screen light rays: clean wedges (sharp sides, a pixel of anti-aliasing) that fade smoothly toward the rim.
+    width = share of each sector that is lit; alternate = brightness of every second ray."""
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    dx, dy = x - size / 2 + 0.5, y - size / 2 + 0.5
+    rad = np.hypot(dx, dy)
+    sector = 2 * np.pi / rays
+    turn = np.arctan2(dy, dx) / sector
+    a = np.abs(turn - np.round(turn))
+    edge = np.clip((width / 2 - a) * sector * rad / 1.4 + 0.5, 0, 1)
+    k = np.clip(rad / (size / 2 - 2), 0, 1)
+    fall = (1 - k) ** power * np.clip(k / 0.06, 0, 1)                 # no hard dot in the very middle
+    level = np.where(np.round(turn).astype(int) % 2 == 0, 1.0, alternate)
+    img = np.dstack([np.ones((size, size, 3), np.float32) * np.array(colour, np.float32) / 255, edge * fall * level * strength]).astype(np.float32)
+    save(img, name)
+
+
+def glow(name, size, colour, strength):
+    """Soft round light that sits behind the win-screen spools (meant to be soft: it has no edge at all)."""
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    k = np.clip(np.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2), 0, 1)
+    a = (1 - k * k * (3 - 2 * k)) ** 1.6 * strength
+    save(np.dstack([np.ones((size, size, 3), np.float32) * np.array(colour, np.float32) / 255, a]).astype(np.float32), name)
+
+
+def confetti(name, cell=64):
+    """Strip of 4 white party pieces (tinted in game): paper ribbon, pom-pom, star, curled streamer."""
+    s = 4
+    n = cell * s
+    strip = Image.new("RGBA", (n * 4, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(strip)
+    d.rounded_rectangle((n * 0.27, n * 0.12, n * 0.73, n * 0.88), radius=n * 0.08, fill=(255, 255, 255, 255))
+    d.polygon([(n * 0.27, n * 0.60), (n * 0.73, n * 0.38), (n * 0.73, n * 0.88), (n * 0.27, n * 0.88)], fill=(226, 226, 226, 255))
+    d.rounded_rectangle((n * 0.27, n * 0.12, n * 0.73, n * 0.88), radius=n * 0.08, outline=(255, 255, 255, 255), width=2)
+    d.ellipse((n * 1.14, n * 0.14, n * 1.86, n * 0.86), fill=(232, 232, 232, 255))
+    d.ellipse((n * 1.16, n * 0.14, n * 1.80, n * 0.78), fill=(255, 255, 255, 255))
+    cx, cy = n * 2.5, n * 0.53
+    pts = []
+    for i in range(10):
+        ang = -np.pi / 2 + i * np.pi / 5
+        rr = n * (0.40 if i % 2 == 0 else 0.19)
+        pts.append((cx + np.cos(ang) * rr, cy + np.sin(ang) * rr))
+    d.polygon(pts, fill=(255, 255, 255, 255))
+    d.line(pts + pts[:2], fill=(255, 255, 255, 255), width=int(n * 0.06), joint="curve")
+    t = np.linspace(0, 1, 160)
+    curl = [(n * 3 + n * (0.5 + 0.20 * np.sin(v * 2 * np.pi * 1.25)), n * (0.10 + 0.80 * v)) for v in t]
+    for q in curl:
+        d.ellipse((q[0] - n * 0.075, q[1] - n * 0.075, q[0] + n * 0.075, q[1] + n * 0.075), fill=(255, 255, 255, 255))
+    out = np.asarray(strip.resize((cell * 4, cell), Image.LANCZOS)).astype(np.float32) / 255
+    out[..., :3] = np.where(out[..., 3:] > 0, out[..., :3], 1)           # white under the soft edge: no dark fringe when tinted
+    save(out, name)
+
+
+def corner_spool(name, source, hue=None, sat=1.0, val=1.0, tilt=0.0, size=170):
+    """Full spool that peeks out at a popup's bottom corner (photo of our Spool prefab, plum outline, loose thread end).
+    Colour grade so the three sit in one family with the UI's own accents (raspberry rim, teal / green buttons, gold stars):
+    hue = new hue (teal is not in the game's palette), sat / val = multiply saturation / brightness."""
+    pic = trimmed(source)
+    if hue is not None or sat != 1.0 or val != 1.0:
+        hsv = cv2.cvtColor(pic[..., :3], cv2.COLOR_RGB2HSV)
+        if hue is not None:
+            hsv[..., 0] = hue
+        hsv[..., 1] = np.clip(hsv[..., 1] * sat, 0, 1)
+        hsv[..., 2] = np.clip(hsv[..., 2] * val, 0, 1)
+        pic = np.dstack([cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB), pic[..., 3]]).astype(np.float32)
+    pic = outlined(fit(pic, 128, 136), 4)
+    if tilt:
+        im = Image.fromarray((np.clip(pic, 0, 1) * 255).astype(np.uint8), "RGBA").rotate(tilt, Image.BICUBIC, expand=True)
+        pic = np.asarray(im).astype(np.float32) / 255
+    img = np.zeros((size, size, 4), np.float32)
+    h, w = pic.shape[:2]
+    x0, y0 = (size - w) // 2 - 8, (size - h) // 2 - 6
+    yarn = np.float32([[[np.median(cv2.cvtColor(pic[..., :3], cv2.COLOR_RGB2HSV)[pic[..., 3] > 0.9][:, 0]), 0.62, 0.97]]])
+    thread = tuple(int(v * 255) for v in cv2.cvtColor(yarn, cv2.COLOR_HSV2RGB)[0, 0]) + (255,)
+    s = 3
+    start, end = (x0 + w * 0.62, y0 + h * 0.80), (size - 9, size - 13)
+    knots = [np.array(q, np.float32) * s for q in (start, (start[0] + 30, start[1] + 46), (end[0] - 34, end[1] - 30), end)]
+    t = np.linspace(0, 1, 60)[:, None]
+    curve = (1 - t) ** 3 * knots[0] + 3 * (1 - t) ** 2 * t * knots[1] + 3 * (1 - t) * t ** 2 * knots[2] + t ** 3 * knots[3]
+    for width, colour in ((15 * s, (35, 8, 24, 255)), (8 * s, thread)):
+        im = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        for q in curve:                                                  # discs along the curve: a clean round thread
+            dr.ellipse((q[0] - width / 2, q[1] - width / 2, q[0] + width / 2, q[1] + width / 2), fill=colour)
+        over(img, np.asarray(im.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255, 0, 0)
+    over(img, pic, x0, y0)
+    save(img, name)
+
+
+def emblem(name, word, light, dark):
+    """Warning in the middle of the screen on hard levels: spiky badge in the danger colour, a skull over two crossed
+    knitting needles, the words on a dark bar with hazard stripes. Drawn 3x and scaled down (smooth edges)."""
+    w, h, k = 780, 640, 3
+    plum = (44, 10, 36, 255)
+    im = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy = w / 2, 262
+
+    def star(outer, inner, n=18, turn=0.0):
+        pts = []
+        for i in range(n * 2):
+            rad = outer if i % 2 == 0 else inner
+            a = np.pi * i / n + turn
+            pts.append(((cx + np.cos(a) * rad) * k, (cy + np.sin(a) * rad) * k))
+        return pts
+
+    d.polygon(star(262, 214), fill=plum)
+    d.polygon(star(248, 204), fill=dark + (255,))
+    d.ellipse(((cx - 196) * k, (cy - 196) * k, (cx + 196) * k, (cy + 196) * k), fill=light + (255,))
+    d.ellipse(((cx - 168) * k, (cy - 162) * k, (cx + 168) * k, (cy + 176) * k), fill=tuple(int(v * 0.82) for v in light) + (255,))
+    for sign in (-1, 1):                                    # crossed knitting needles behind the skull
+        a, b = (cx - sign * 178, cy + 150), (cx + sign * 170, cy - 150)
+        for width, colour in ((30, plum), (16, (255, 240, 214, 255))):
+            d.line((a[0] * k, a[1] * k, b[0] * k, b[1] * k), fill=colour, width=width * k)
+        for width, colour in ((30, plum), (20, (255, 196, 70, 255))):
+            d.ellipse(((b[0] - width) * k, (b[1] - width) * k, (b[0] + width) * k, (b[1] + width) * k), fill=colour)
+    bone = (255, 246, 230, 255)
+    for grow, colour in ((9, plum), (0, bone)):             # skull: round head + jaw
+        d.ellipse(((cx - 118 - grow) * k, (cy - 128 - grow) * k, (cx + 118 + grow) * k, (cy + 82 + grow) * k), fill=colour)
+        d.rounded_rectangle(((cx - 70 - grow) * k, (cy + 30 - grow) * k, (cx + 70 + grow) * k, (cy + 132 + grow) * k), radius=(26 + grow) * k, fill=colour)
+    for sign in (-1, 1):
+        d.ellipse(((cx + sign * 50 - 36) * k, (cy - 44) * k, (cx + sign * 50 + 36) * k, (cy + 36) * k), fill=plum)
+        d.ellipse(((cx + sign * 44 - 10) * k, (cy - 26) * k, (cx + sign * 44 + 8) * k, (cy - 8) * k), fill=light + (255,))
+    d.polygon([((cx) * k, (cy + 34) * k), ((cx - 17) * k, (cy + 66) * k), ((cx + 17) * k, (cy + 66) * k)], fill=plum)
+    for x in (-36, -12, 12, 36):
+        d.line(((cx + x) * k, (cy + 92) * k, (cx + x) * k, (cy + 132) * k), fill=plum, width=7 * k)
+    d.line(((cx - 62) * k, (cy + 92) * k, (cx + 62) * k, (cy + 92) * k), fill=plum, width=7 * k)
+    bar = (60, 468, w - 60, 622)                            # the words' bar with hazard stripes along its edges
+    d.rounded_rectangle([v * k for v in bar], radius=34 * k, fill=plum)
+    d.rounded_rectangle([(bar[0] + 9) * k, (bar[1] + 9) * k, (bar[2] - 9) * k, (bar[3] - 9) * k], radius=27 * k, fill=dark + (255,))
+    inner = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    di = ImageDraw.Draw(inner)
+    for x in range(-200, w + 200, 44):
+        for top in (bar[1] + 9, bar[3] - 31):
+            di.polygon([(x * k, (top + 22) * k), ((x + 22) * k, (top + 22) * k), ((x + 44) * k, top * k), ((x + 22) * k, top * k)], fill=(255, 205, 64, 255))
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([(bar[0] + 9) * k, (bar[1] + 9) * k, (bar[2] - 9) * k, (bar[3] - 9) * k], radius=27 * k, fill=255)
+    im.paste(inner, (0, 0), Image.composite(inner.split()[3], Image.new("L", im.size, 0), mask))
+    img = np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
+    t = text(word, 92)
+    over(img, t, (w - t.shape[1]) // 2, (bar[1] + bar[3]) // 2 - t.shape[0] // 2 - 2)
+    save(img, name)
+
+
+def vignette(name, size=256):
+    """Full-screen warning glow: clear in the middle, solid at the edges (white: tinted in game, stretched over the screen)."""
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    far = np.maximum(np.abs(x - size / 2 + 0.5), np.abs(y - size / 2 + 0.5) * 0.8) / (size / 2)
+    a = np.clip((far - 0.42) / 0.58, 0, 1) ** 1.6
+    save(np.dstack([np.ones((size, size, 3), np.float32), a]).astype(np.float32), name)
+
+
+def coin(name, size):
+    """Gold coin with a little spool pressed into it, plum outline."""
+    k = 4
+    n = size * k
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for inset, colour in ((0.02, (44, 10, 36, 255)), (0.075, (236, 150, 28, 255)), (0.10, (255, 204, 60, 255)), (0.20, (255, 226, 110, 255))):
+        d.ellipse((n * inset, n * inset, n * (1 - inset), n * (1 - inset)), fill=colour)
+    d.ellipse((n * 0.20, n * 0.22, n * 0.80, n * 0.82), fill=(255, 196, 52, 255))
+    mark = (214, 126, 20, 255)                              # the spool: two flanges and a waist
+    d.rounded_rectangle((n * 0.33, n * 0.31, n * 0.67, n * 0.41), radius=n * 0.04, fill=mark)
+    d.rounded_rectangle((n * 0.33, n * 0.62, n * 0.67, n * 0.72), radius=n * 0.04, fill=mark)
+    d.rectangle((n * 0.42, n * 0.40, n * 0.58, n * 0.63), fill=mark)
+    d.arc((n * 0.13, n * 0.13, n * 0.87, n * 0.87), 200, 290, fill=(255, 246, 200, 255), width=int(n * 0.035))
+    save(np.asarray(im.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255, name)
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     pink, teal, yellow = ACCENT_HUE, 178, 44
@@ -329,6 +514,9 @@ def build():
     banner("yarn_banner_win", "WELL DONE!", 88)
     banner("yarn_banner_feature", "NEW FEATURE!", 80)
     banner("yarn_banner_booster", "NEW BOOSTER!", 80)
+    banner("yarn_banner_buy", "GET MORE!", 84)                                     # buy panel (Canvas_BoosterBuy)
+    banner("yarn_banner_hard", "HARD LEVEL!", 84, hue=12, sat=1.05)                 # warning red-orange
+    banner("yarn_banner_super", "SUPER HARD!", 84, hue=272, sat=0.95, val=0.82)     # deep violet
 
     for name in ("green", "teal"):
         b = load("button_" + name)
@@ -356,6 +544,19 @@ def build():
     bar[..., :3] = bar[..., :3] * (1 - inner) + np.array([0.36, 0.13, 0.25]) * inner
     stitches(bar, 16, 12, 9, 3, alpha=0.55, solid=0.3)
     save(bar, "yarn_level_bar")
+    emblem("yarn_emblem_hard", "HARD LEVEL!", (236, 62, 52), (150, 22, 34))
+    emblem("yarn_emblem_super", "SUPER HARD!", (150, 88, 240), (58, 24, 128))
+    vignette("yarn_vignette")
+    coin("yarn_coin", 96)                                      # win screen, buy panel
+    coin("yarn_coin_small", 68)                                # HUD counter, price on the buy button
+    purse = slice9(recolour(lb, 0), 250, 92, (46, 40, 46, 40)) # the coin counter's pill: the level pill, shorter
+    solid = cv2.erode((purse[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
+    inner = np.clip((1 - purse[..., 3:]) / 0.45, 0, 1) * solid
+    purse[..., :3] = purse[..., :3] * (1 - inner) + np.array([0.36, 0.13, 0.25]) * inner
+    stitches(purse, 16, 12, 9, 3, alpha=0.55, solid=0.3)
+    save(purse, "yarn_coin_bar")
+    save(tint(bar, 12, 1.05), "yarn_level_bar_hard")
+    save(tint(bar, 272, 0.95, 0.82), "yarn_level_bar_super")
 
     size = (164, 165)
     box = recolour(load("booster_box"), 0.10)
@@ -382,7 +583,12 @@ def build():
         stitches(st, 17, 13, 9, 4, colour=(255, 250, 225), alpha=0.85)
         save(st, "yarn_" + name)
     save(recolour(load("stars_inlet"), 0.08), "yarn_stars_inlet")
-    save(load("flares"), "yarn_flares")
+    save(load("flares"), "yarn_flares")                       # old soft flare, no longer on the win screen
+    gold = (255, 206, 88)                                      # rich gold: stays golden when it blends over the dark plum
+    sunburst("yarn_rays_big", 980, 12, 0.46, gold, 0.78, alternate=0.6, power=1.05)
+    sunburst("yarn_rays_small", 700, 18, 0.26, (255, 234, 150), 0.5, power=1.4)
+    glow("yarn_glow", 620, (255, 222, 120), 0.6)
+    confetti("yarn_confetti")
     save(load("hand")[60:1000, 120:960], "yarn_hand", (170, 190))
     for name, hue in (("pink", pink), ("teal", teal), ("yellow", yellow)):
         save(yarn_ball(230, hue), "yarn_ball_" + name)
@@ -493,11 +699,18 @@ def icons():
     save(booster_icon("slot", 3, fit_to=101, shift=(-2, -2)), "yarn_icon_slot")  # up-left: clear of the count badge
     save(booster_icon("pick", 2), "yarn_icon_pick")
     save(booster_icon("shuffle", 2), "yarn_icon_shuffle")
+    # the same icons big and sharp for the panels (NEW BOOSTER!, buy): never stretch the small ones
+    save(booster_icon("slot", 3, size=300, fit_to=276, outline=8, inner=5, ss=2), "yarn_pic_slot")
+    save(booster_icon("pick", 2, size=300, fit_to=276, outline=8, inner=5, ss=2), "yarn_pic_pick")
+    save(booster_icon("shuffle", 2, size=300, fit_to=276, outline=8, inner=5, ss=2), "yarn_pic_shuffle")
 
-    for name in ("mystery", "frozen", "chained", "linked", "key", "hidden"):
+    for name in ("mystery", "frozen", "linked", "key", "rush", "basket"):
         pic = outlined(fit(trimmed("render_" + name), 560, 300), 4)
         save(pic, "yarn_feat_" + name)
     save(outlined(fit(trimmed("render_fail"), 520, 226), 4), "yarn_pic_fail")
+    corner_spool("yarn_spool_small_pink", "render_spool_pink", sat=1.35, val=0.98, tilt=-9)              # rosier: holds against the raspberry rim
+    corner_spool("yarn_spool_small_yellow", "render_spool_yellow", hue=46, sat=0.84, tilt=9)             # warm gold like the stars, not lemon
+    corner_spool("yarn_spool_small_teal", "render_spool_blue", hue=178, sat=0.80, val=0.90, tilt=-9)     # the RESTART button's teal, not neon
 
 
 if __name__ == "__main__":
