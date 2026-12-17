@@ -11,11 +11,14 @@ namespace ThreadPuzzle.Tutorial
     /// Intro panels: on the level where a feature first appears, or where a power-up unlocks, shows the "NEW!" panel
     /// (game paused). Each shows once per device (PlayerPrefs "tut_Feature" / "tut_Booster_Type"). With Show Hand on, a
     /// hand then points at the feature in play until the player acts or a few seconds pass (off: panels only).
+    /// "Show me" steps (Level 1: tap the spool) come after the panels: spotlight + hand + banner (<see cref="CoachView"/>),
+    /// done when the player sends a spool to the rack (PlayerPrefs "tut_Coach_Id").
     /// </summary>
     public sealed class TutorialController : MonoBehaviour
     {
         private const string SeenPrefix = "tut_";
         private const string BoosterPrefix = "tut_Booster_";
+        private const string CoachPrefix = "tut_Coach_";
         private const int Seen = 1;
         private const float Paused = 0f;
 
@@ -26,7 +29,13 @@ namespace ThreadPuzzle.Tutorial
         [Tooltip("Power-ups: each gets an intro panel on the level where it unlocks (its Intro Text). Empty = no power-up panels.")]
         [SerializeField] private BoosterCatalog _boosters;
 
+        [Tooltip("'Show me' steps (spotlight + hand + banner on the spool to tap). Empty = none.")]
+        [SerializeField] private CoachTutorialCatalog _coachSteps;
+
         [Header("Wiring")]
+        [Tooltip("Spotlight + hand + banner (Canvas_Coach). Empty = no 'show me' steps.")]
+        [SerializeField] private CoachView _coach;
+
         [Tooltip("The NEW! popup.")]
         [SerializeField] private TutorialPopup _popup;
 
@@ -55,6 +64,8 @@ namespace ThreadPuzzle.Tutorial
         private readonly Queue<BoosterDef> _boosterQueue = new();
         private FeatureTutorial _current;
         private BoosterDef _currentBooster;
+        private CoachStep _coachStep;
+        private bool _coaching;
         private Tween _delay;
         private Tween _handTimer;
         private TweenCallback _showPopup;
@@ -82,7 +93,7 @@ namespace ThreadPuzzle.Tutorial
 
             if (_gameplay != null)
             {
-                _gameplay.SpoolPicked += HandleSpoolAction;
+                _gameplay.SpoolPicked += HandleSpoolPicked;
                 _gameplay.BlockerCleared += HandleSpoolAction;
                 _gameplay.CubeRevealed += HandleCubeRevealed;
                 _gameplay.LevelCompleted += HandleLevelEnded;
@@ -104,7 +115,7 @@ namespace ThreadPuzzle.Tutorial
 
             if (_gameplay != null)
             {
-                _gameplay.SpoolPicked -= HandleSpoolAction;
+                _gameplay.SpoolPicked -= HandleSpoolPicked;
                 _gameplay.BlockerCleared -= HandleSpoolAction;
                 _gameplay.CubeRevealed -= HandleCubeRevealed;
                 _gameplay.LevelCompleted -= HandleLevelEnded;
@@ -131,6 +142,11 @@ namespace ThreadPuzzle.Tutorial
                 PlayerPrefs.DeleteKey(BoosterPrefix + _boosters.Get(i).Type);
             }
 
+            for (int i = 0; _coachSteps != null && i < _coachSteps.Count; i++)
+            {
+                PlayerPrefs.DeleteKey(CoachPrefix + _coachSteps.Get(i).Id);
+            }
+
             PlayerPrefs.Save();
         }
 
@@ -152,7 +168,10 @@ namespace ThreadPuzzle.Tutorial
                 }
             }
 
-            if (_current != null || _boosterQueue.Count > 0)
+            CoachStep step = _coachSteps != null && _coach != null ? _coachSteps.ForLevel(level) : null;
+            _coachStep = step != null && !IsSeen(CoachPrefix + step.Id) ? step : null;
+
+            if (_current != null || _boosterQueue.Count > 0 || _coachStep != null)
             {
                 _delay = DOVirtual.DelayedCall(_popupDelay, _showPopup);
             }
@@ -169,22 +188,52 @@ namespace ThreadPuzzle.Tutorial
         private void ShowPopup()
         {
             _delay = null;
-            if (_popup == null || !_gameplay.IsPlaying)
+            if (!_gameplay.IsPlaying)
             {
                 return;
             }
 
-            if (_current != null)
+            if (_popup != null && _current != null)
             {
                 Pause();
                 _popup.Show(_current);
             }
-            else if (_boosterQueue.Count > 0)
+            else if (_popup != null && _boosterQueue.Count > 0)
             {
                 _currentBooster = _boosterQueue.Dequeue();
                 Pause();
                 _popup.Show(_currentBooster);
             }
+            else
+            {
+                StartCoach();
+            }
+        }
+
+        /// <summary>After the panels: spotlight + hand on the spool to tap. Nothing to tap = the step waits for the next visit.</summary>
+        private void StartCoach()
+        {
+            Spool spool = _coachStep != null ? _gameplay.FindCoachSpool() : null;
+            if (spool == null)
+            {
+                return;
+            }
+
+            _coaching = true;
+            _coach.Show(spool.transform, _worldCamera, _coachStep.Text);
+        }
+
+        private void FinishCoach()
+        {
+            if (!_coaching)
+            {
+                return;
+            }
+
+            _coaching = false;
+            MarkSeen(CoachPrefix + _coachStep.Id);
+            _coachStep = null;
+            _coach.Hide(false);
         }
 
         private void Pause()
@@ -253,6 +302,12 @@ namespace ThreadPuzzle.Tutorial
 
         private void HandleSpoolAction(Spool spool) => HideHand();
 
+        private void HandleSpoolPicked(Spool spool)
+        {
+            HideHand();
+            FinishCoach();
+        }
+
         private void HandleCubeRevealed(YarnCube cube) => HideHand();
 
         private void HandleLevelEnded() => StopAll();
@@ -278,6 +333,13 @@ namespace ThreadPuzzle.Tutorial
 
             Resume();
             HideHand();
+            _coaching = false;
+            _coachStep = null;
+            if (_coach != null)
+            {
+                _coach.Hide(true);
+            }
+
             _current = null;
             _currentBooster = null;
             _boosterQueue.Clear();

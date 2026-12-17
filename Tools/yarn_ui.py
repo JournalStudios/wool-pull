@@ -309,6 +309,16 @@ def bubble(name, w, h, tail):
     save(img, name)
 
 
+def ring(name, size, width):
+    """Soft cream ring: the ripple under the tutorial hand's fingertip."""
+    s = 4
+    y, x = np.mgrid[0:size * s, 0:size * s].astype(np.float32)
+    r = np.hypot(x - size * s / 2 + 0.5, y - size * s / 2 + 0.5) / s
+    a = np.clip(1 - np.abs(r - (size / 2 - width / 2 - 2)) / (width / 2), 0, 1) ** 0.7
+    img = np.dstack([np.ones((size * s, size * s, 3), np.float32) * np.array([1.0, 0.96, 0.86], np.float32), a]).astype(np.float32)
+    save(cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA), name)
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     pink, teal, yellow = ACCENT_HUE, 178, 44
@@ -358,6 +368,8 @@ def build():
     save(recolour(load("booster_count"), 0), "yarn_booster_count", (64, 64))
     save(load("booster_plus"), "yarn_booster_plus", (64, 64))
     bubble("yarn_toast", 468, 158, 24)
+    bubble("yarn_tip", 560, 204, 26)                           # tutorial banner (Canvas_Coach)
+    ring("yarn_tap_ring", 170, 16)
     fade = np.zeros((120, 16, 4), np.float32)                  # soft lower edge of the pick view's dark area
     fade[..., :3] = np.array([0.10, 0.03, 0.07])
     fade[..., 3] = (np.linspace(1, 0, 120) ** 1.4)[:, None]

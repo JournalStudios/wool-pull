@@ -218,6 +218,32 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
+        /// <summary>Tutorial: the front spool to show the player - takeable now, its colour has cubes to pull, nearest the middle of the tray. Or null.</summary>
+        public Spool FindCoachSpool()
+        {
+            if (!IsPlaying || _rack.IsFull)
+            {
+                return null;
+            }
+
+            int free = _rack.SlotCount - _rack.Occupied;
+            float middle = (_tray.ColumnCount - 1) * 0.5f;
+            float bestDistance = float.MaxValue;
+            Spool best = null;
+            for (int c = 0; c < _tray.ColumnCount; c++)
+            {
+                Spool front = _tray.GetFront(c);
+                float distance = Mathf.Abs(c - middle);
+                if (distance < bestDistance && _tray.CanTake(front, free) && _figure.HasExposed(front.ColorIndex))
+                {
+                    bestDistance = distance;
+                    best = front;
+                }
+            }
+
+            return best;
+        }
+
         /// <summary>QA helper: a front spool worth tapping (takeable now, its colour has cubes to pull), or null.</summary>
         public Spool SuggestTap()
         {
