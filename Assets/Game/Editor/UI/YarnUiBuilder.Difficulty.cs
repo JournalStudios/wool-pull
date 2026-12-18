@@ -74,7 +74,7 @@ namespace ThreadPuzzle.EditorTools.UI
             tag.textWrappingMode = TextWrappingModes.NoWrap;
             tagGo.SetActive(false);
 
-            // The warning in the middle of the screen (DifficultySplash) is built by "Build Coins, Buy Panel + HUD Party".
+            // The intro screen of a hard level is Canvas_DifficultyIntro: "Build Hard-Level Intro (Sand Truck)".
             Wire(hud, ("_pill", pill.GetComponent<Image>()), ("_difficultyTag", tag));
             SerializedObject so = new(hud);
             SetSprites(so.FindProperty("_pillSprites"), "level_bar", "level_bar_hard", "level_bar_super");

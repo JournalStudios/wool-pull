@@ -263,6 +263,123 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 9003545593445385718, guid: a24559cbe352b7d43a594f2664ad69a6, type: 3}
   m_PrefabInstance: {fileID: 136283762}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &155397688
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 816046451}
+    m_Modifications:
+    - target: {fileID: 3643272870667576499, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_Name
+      value: Canvas_DifficultyIntro
+      objectReference: {fileID: 0}
+    - target: {fileID: 3643272870667576499, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+--- !u!114 &155397689 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4834813999269544798, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+  m_PrefabInstance: {fileID: 155397688}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e8b45e252497014e837dddf794e0d8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.UI.DifficultyIntroView
+--- !u!224 &155397690 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 9157794720141013052, guid: 03b9cd644662f184bad2e641054b667d, type: 3}
+  m_PrefabInstance: {fileID: 155397688}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &168421882 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6022981808622052760, guid: bf70d8224897b2343b825db66ad89702, type: 3}
@@ -899,6 +1016,8 @@ MonoBehaviour:
   _settings: {fileID: 816046454}
   _wallet: {fileID: 816046456}
   _economy: {fileID: 11400000, guid: 03d660bba28482e4db4114b2cd47e179, type: 2}
+  _difficultyIntro: {fileID: 155397689}
+  _difficultyLooks: {fileID: 11400000, guid: 34436dca89f2f414ea440415393d8b87, type: 2}
   _coinCounter: {fileID: 1804072329}
   _coinFly: {fileID: 1804072328}
   _headerFormat: Level {0}
@@ -924,6 +1043,7 @@ Transform:
   - {fileID: 136283764}
   - {fileID: 1541496917}
   - {fileID: 1804072330}
+  - {fileID: 155397690}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &816046452

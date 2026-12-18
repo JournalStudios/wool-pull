@@ -424,69 +424,6 @@ def corner_spool(name, source, hue=None, sat=1.0, val=1.0, tilt=0.0, size=170):
     save(img, name)
 
 
-def emblem(name, word, light, dark):
-    """Warning in the middle of the screen on hard levels: spiky badge in the danger colour, a skull over two crossed
-    knitting needles, the words on a dark bar with hazard stripes. Drawn 3x and scaled down (smooth edges)."""
-    w, h, k = 780, 640, 3
-    plum = (44, 10, 36, 255)
-    im = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    cx, cy = w / 2, 262
-
-    def star(outer, inner, n=18, turn=0.0):
-        pts = []
-        for i in range(n * 2):
-            rad = outer if i % 2 == 0 else inner
-            a = np.pi * i / n + turn
-            pts.append(((cx + np.cos(a) * rad) * k, (cy + np.sin(a) * rad) * k))
-        return pts
-
-    d.polygon(star(262, 214), fill=plum)
-    d.polygon(star(248, 204), fill=dark + (255,))
-    d.ellipse(((cx - 196) * k, (cy - 196) * k, (cx + 196) * k, (cy + 196) * k), fill=light + (255,))
-    d.ellipse(((cx - 168) * k, (cy - 162) * k, (cx + 168) * k, (cy + 176) * k), fill=tuple(int(v * 0.82) for v in light) + (255,))
-    for sign in (-1, 1):                                    # crossed knitting needles behind the skull
-        a, b = (cx - sign * 178, cy + 150), (cx + sign * 170, cy - 150)
-        for width, colour in ((30, plum), (16, (255, 240, 214, 255))):
-            d.line((a[0] * k, a[1] * k, b[0] * k, b[1] * k), fill=colour, width=width * k)
-        for width, colour in ((30, plum), (20, (255, 196, 70, 255))):
-            d.ellipse(((b[0] - width) * k, (b[1] - width) * k, (b[0] + width) * k, (b[1] + width) * k), fill=colour)
-    bone = (255, 246, 230, 255)
-    for grow, colour in ((9, plum), (0, bone)):             # skull: round head + jaw
-        d.ellipse(((cx - 118 - grow) * k, (cy - 128 - grow) * k, (cx + 118 + grow) * k, (cy + 82 + grow) * k), fill=colour)
-        d.rounded_rectangle(((cx - 70 - grow) * k, (cy + 30 - grow) * k, (cx + 70 + grow) * k, (cy + 132 + grow) * k), radius=(26 + grow) * k, fill=colour)
-    for sign in (-1, 1):
-        d.ellipse(((cx + sign * 50 - 36) * k, (cy - 44) * k, (cx + sign * 50 + 36) * k, (cy + 36) * k), fill=plum)
-        d.ellipse(((cx + sign * 44 - 10) * k, (cy - 26) * k, (cx + sign * 44 + 8) * k, (cy - 8) * k), fill=light + (255,))
-    d.polygon([((cx) * k, (cy + 34) * k), ((cx - 17) * k, (cy + 66) * k), ((cx + 17) * k, (cy + 66) * k)], fill=plum)
-    for x in (-36, -12, 12, 36):
-        d.line(((cx + x) * k, (cy + 92) * k, (cx + x) * k, (cy + 132) * k), fill=plum, width=7 * k)
-    d.line(((cx - 62) * k, (cy + 92) * k, (cx + 62) * k, (cy + 92) * k), fill=plum, width=7 * k)
-    bar = (60, 468, w - 60, 622)                            # the words' bar with hazard stripes along its edges
-    d.rounded_rectangle([v * k for v in bar], radius=34 * k, fill=plum)
-    d.rounded_rectangle([(bar[0] + 9) * k, (bar[1] + 9) * k, (bar[2] - 9) * k, (bar[3] - 9) * k], radius=27 * k, fill=dark + (255,))
-    inner = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    di = ImageDraw.Draw(inner)
-    for x in range(-200, w + 200, 44):
-        for top in (bar[1] + 9, bar[3] - 31):
-            di.polygon([(x * k, (top + 22) * k), ((x + 22) * k, (top + 22) * k), ((x + 44) * k, top * k), ((x + 22) * k, top * k)], fill=(255, 205, 64, 255))
-    mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([(bar[0] + 9) * k, (bar[1] + 9) * k, (bar[2] - 9) * k, (bar[3] - 9) * k], radius=27 * k, fill=255)
-    im.paste(inner, (0, 0), Image.composite(inner.split()[3], Image.new("L", im.size, 0), mask))
-    img = np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32) / 255
-    t = text(word, 92)
-    over(img, t, (w - t.shape[1]) // 2, (bar[1] + bar[3]) // 2 - t.shape[0] // 2 - 2)
-    save(img, name)
-
-
-def vignette(name, size=256):
-    """Full-screen warning glow: clear in the middle, solid at the edges (white: tinted in game, stretched over the screen)."""
-    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
-    far = np.maximum(np.abs(x - size / 2 + 0.5), np.abs(y - size / 2 + 0.5) * 0.8) / (size / 2)
-    a = np.clip((far - 0.42) / 0.58, 0, 1) ** 1.6
-    save(np.dstack([np.ones((size, size, 3), np.float32), a]).astype(np.float32), name)
-
-
 def coin_sprite(img, size, outline, ss=4):
     """A coin render (Tools/coin_render.py, Blender) as a square UI sprite with the plum outline of the icons:
     outlined at 4x, then scaled down, so the edge stays smooth."""
@@ -561,9 +498,6 @@ def build():
     bar[..., :3] = bar[..., :3] * (1 - inner) + np.array([0.36, 0.13, 0.25]) * inner
     stitches(bar, 16, 12, 9, 3, alpha=0.55, solid=0.3)
     save(bar, "yarn_level_bar")
-    emblem("yarn_emblem_hard", "HARD LEVEL!", (236, 62, 52), (150, 22, 34))
-    emblem("yarn_emblem_super", "SUPER HARD!", (150, 88, 240), (58, 24, 128))
-    vignette("yarn_vignette")
     coin("yarn_coin", 96, 3)                                   # win screen, buy panel (3D render: Tools/coin_render.py)
     coin("yarn_coin_small", 68, 2.5)                           # coin bar, price on the buy button
     coin_spin("yarn_coin_spin", 96, 3)                         # the coins that fly into the coin bar

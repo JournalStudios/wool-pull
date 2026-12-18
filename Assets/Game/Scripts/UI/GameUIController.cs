@@ -40,6 +40,12 @@ namespace ThreadPuzzle.UI
         [Tooltip("What a win pays.")]
         [SerializeField] private EconomyConfig _economy;
 
+        [Tooltip("Hard / Super Hard intro screen (Canvas_DifficultyIntro, Sand Truck's): plays at the start of such a level. Empty = no intro.")]
+        [SerializeField] private DifficultyIntroView _difficultyIntro;
+
+        [Tooltip("Art of that intro per difficulty.")]
+        [SerializeField] private DifficultyLookConfig _difficultyLooks;
+
         [Tooltip("Shared coin bar's counter (Canvas_Currency): it keeps the old number until the won coins have flown in.")]
         [SerializeField] private CoinCounterView _coinCounter;
 
@@ -99,11 +105,30 @@ namespace ThreadPuzzle.UI
             _winScreen.Hide();
             _failScreen.Hide();
             _hud.SetLevel(level);
-            _hud.SetDifficulty((int)_levelManager.CurrentDifficulty, true);
+            _hud.SetDifficulty((int)_levelManager.CurrentDifficulty);
+            PlayDifficultyIntro();
             _hud.SetSettingsVisible(true);
             string header = string.Format(_headerFormat, level);
             _winScreen.SetHeader(header);
             _failScreen.SetHeader(header);
+        }
+
+        /// <summary>Hard / Super Hard level: Sand Truck's intro (dim, flame ribbon slams in, edges blink, ~2 s). Normal: none.</summary>
+        private void PlayDifficultyIntro()
+        {
+            if (_difficultyIntro == null)
+            {
+                return;
+            }
+
+            if (_difficultyLooks != null && _difficultyLooks.TryGet(_levelManager.CurrentDifficulty, out DifficultyLookConfig.Look look))
+            {
+                _difficultyIntro.Show(look);
+            }
+            else
+            {
+                _difficultyIntro.Hide();
+            }
         }
 
         private void HandleCompleted()

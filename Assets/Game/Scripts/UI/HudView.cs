@@ -42,12 +42,6 @@ namespace ThreadPuzzle.UI
         [Tooltip("Power-up bar: its button boxes take the level's colour too.")]
         [SerializeField] private Boosters.BoosterController _boosters;
 
-        [Tooltip("Full-screen warning (coloured edges + skull emblem in the middle) when a hard level starts.")]
-        [SerializeField] private DifficultyBanner _banner;
-
-        [Tooltip("Emblem pictures: normal (unused), hard, super hard.")]
-        [SerializeField] private Sprite[] _bannerSprites = Array.Empty<Sprite>();
-
         [Header("Win burst")]
         [Tooltip("Party pieces on the HUD: two confetti cannons fire the instant a level is won (the win screen opens a moment later).")]
         [SerializeField] private UiConfetti _party;
@@ -99,8 +93,8 @@ namespace ThreadPuzzle.UI
             _levelText.text = string.Format(_levelFormat, level);
         }
 
-        /// <summary>Level start: pill, gear and power-up boxes take the difficulty's colour, hard levels get their word and the warning in the middle of the screen.</summary>
-        public void SetDifficulty(int difficulty, bool announce)
+        /// <summary>Level start: pill, gear and power-up boxes take the difficulty's colour, hard levels get their word under the pill (the intro screen is DifficultyIntroView).</summary>
+        public void SetDifficulty(int difficulty)
         {
             if (difficulty != _shownDifficulty)
             {
@@ -130,20 +124,6 @@ namespace ThreadPuzzle.UI
                         _difficultyTag.color = _difficultyColors[Mathf.Min(difficulty, _difficultyColors.Length - 1)];
                     }
                 }
-            }
-
-            if (_banner == null)
-            {
-                return;
-            }
-
-            if (announce && difficulty > 0 && difficulty < _bannerSprites.Length && _bannerSprites[difficulty] != null)
-            {
-                _banner.Play(_bannerSprites[difficulty], _difficultyColors[Mathf.Min(difficulty, _difficultyColors.Length - 1)]);
-            }
-            else
-            {
-                _banner.Hide();
             }
         }
 

@@ -12,7 +12,7 @@ namespace ThreadPuzzle.EditorTools.UI
 {
     /// <summary>
     /// Coins and the buy panel, plus the HUD's party pieces: the confetti cannons that fire the moment
-    /// a level is won, the hard-level warning in the middle of the screen, the win screen's reward line, the buy panel
+    /// a level is won, the win screen's reward line, the buy panel
     /// (Canvas_BoosterBuy, made from the intro panel's layout) and its links in the open Gameplay scene. Every part is
     /// skipped when it is already there, so hand tuning on the prefabs is safe.
     /// </summary>
@@ -48,30 +48,7 @@ namespace ThreadPuzzle.EditorTools.UI
         {
             HudView hud = root.GetComponent<HudView>();
             bool changed = false;
-            // The coin counter is NOT on the HUD: it is the shared Canvas_Currency (see YarnUiBuilder.Currency).
-            if (root.Find("DifficultySplash") == null)
-            {
-                Remove(root.Find("DifficultyBanner")); // the older ribbon that dropped in under the pill
-                RectTransform splash = Stretched("DifficultySplash", root);
-                RectTransform edges = Stretched("Vignette", splash);
-                Image vignette = edges.gameObject.AddComponent<Image>();
-                vignette.sprite = Sprite("vignette");
-                vignette.raycastTarget = false;
-                RectTransform emblem = NewImage("Emblem", splash, "emblem_hard", new Vector2(0f, 140f));
-                DifficultyBanner show = splash.gameObject.AddComponent<DifficultyBanner>();
-                Wire(show, ("_ribbon", emblem.GetComponent<Image>()), ("_vignette", vignette));
-                splash.gameObject.SetActive(false);
-                Wire(hud, ("_banner", show));
-                SerializedObject so = new(hud);
-                SetSprites(so.FindProperty("_bannerSprites"), null, "emblem_hard", "emblem_super");
-                SerializedProperty colours = so.FindProperty("_difficultyColors");
-                colours.arraySize = 3;
-                colours.GetArrayElementAtIndex(1).colorValue = new Color(1f, 0.30f, 0.22f);  // danger red (word under the pill + screen edges)
-                colours.GetArrayElementAtIndex(2).colorValue = new Color(0.70f, 0.42f, 1f);  // violet
-                so.ApplyModifiedPropertiesWithoutUndo();
-                changed = true;
-            }
-
+            // The hard-level intro is Canvas_DifficultyIntro (YarnUiBuilder.DifficultyIntro). The coin counter is NOT on the HUD: it is the shared Canvas_Currency (see YarnUiBuilder.Currency).
             if (root.Find("Party") == null)
             {
                 RectTransform party = Stretched("Party", root);
