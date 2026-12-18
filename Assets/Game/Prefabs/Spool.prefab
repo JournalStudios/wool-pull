@@ -2717,10 +2717,10 @@ MonoBehaviour:
   _mark: {fileID: 4646564689168369857}
   _restMaterial: {fileID: 2100000, guid: 4b6b0199a7a6c444eb78ea1731a99f64, type: 2}
   _flyMaterial: {fileID: 2100000, guid: 8be71b6b67058cb4e85bb512542952ec, type: 2}
-  _rise: 0.42
-  _duration: 0.62
-  _endScale: 1.1
-  _fadeCurve: 0.85
+  _rise: 0.75
+  _duration: 0.7
+  _endScale: 1
+  _fadeStart: 0.1
 --- !u!1 &7855347113291368023
 GameObject:
   m_ObjectHideFlags: 0

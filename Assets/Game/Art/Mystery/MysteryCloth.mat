@@ -33,11 +33,18 @@ Material:
     - _GlintPeriod: 4
     - _GlintStrength: 0.85
     - _GlintTime: 0.35
+    - _HangLength: 0.45
+    - _HangRadius: 0.2
     - _HemLift: 0.1
+    - _PinchRadius: 0.11
+    - _PleatCount: 7
+    - _Pleats: 0.25
     - _Reveal: 0
     - _Ripple: 0.035
     - _SheenStrength: 0.35
     - _SrcBlend: 1
+    - _Sway: 0.02
+    - _Twist: 0.35
     m_Colors:
     - _BaseColor: {r: 0.74, g: 0.69, b: 0.78999996, a: 1}
     - _LightDirection: {r: -0.546, g: 0.634, b: -0.546, a: 0}

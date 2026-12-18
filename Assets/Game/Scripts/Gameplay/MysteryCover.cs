@@ -6,8 +6,9 @@ namespace ThreadPuzzle.Gameplay
 {
     /// <summary>
     /// Silver "?" cloth over a mystery spool: hides its colour and count while it waits in the tray. When the spool moves
-    /// to the front of its column the cloth is whisked off: it rises, its hem flares out and it fades away. Lives on the
-    /// spool root (not the spinning part); one per spool prefab. The cloth shape itself moves in the Mystery Cloth shader.
+    /// to the front of its column the cloth is picked up BY ITS CENTRE, like a cloth lifted off a table (developer,
+    /// 2026-12-18): it rises from the top, gathers into hanging pleats (Mystery Cloth shader), then fades away. Lives on
+    /// the spool root (not the spinning part); one per spool prefab.
     /// </summary>
     public sealed class MysteryCover : MonoBehaviour
     {
@@ -31,11 +32,11 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Seconds the fly-off takes.")]
         [SerializeField, Min(0.01f)] private float _duration = 0.36f;
 
-        [Tooltip("Size of the cloth at the end of the fly-off (1 = same size). The hem flare is set on the cloth material.")]
-        [SerializeField, Min(0.01f)] private float _endScale = 1.1f;
+        [Tooltip("Size of the cloth at the end of the fly-off (1 = same size). How it gathers and hangs is set on the cloth material (Picked Up By The Centre).")]
+        [SerializeField, Min(0.01f)] private float _endScale = 1f;
 
-        [Tooltip("How fast it turns see-through: 1 = evenly, higher = fades early and lingers as a faint veil.")]
-        [SerializeField, Range(0.5f, 4f)] private float _fadeCurve = 1.15f;
+        [Tooltip("Share of the fly-off the cloth stays solid before it starts to fade (0.55 = it gathers into pleats first, then fades). 0 = fades from the start.")]
+        [SerializeField, Range(0f, 0.95f)] private float _fadeStart = 0.55f;
 
         private const float Solid = 1f;
 
@@ -122,7 +123,7 @@ namespace ThreadPuzzle.Gameplay
             float eased = 1f - (left * left);
             transform.localPosition = _flyFrom + (_flyUp * (_rise * eased));
             transform.localScale = _flyScale * Mathf.Lerp(1f, _endScale, eased);
-            float alpha = Mathf.Pow(left, _fadeCurve);
+            float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_fadeStart, 1f, time));
             _block.SetFloat(RevealId, eased);
             _block.SetFloat(AlphaId, alpha);
             _cloth.SetPropertyBlock(_block);
