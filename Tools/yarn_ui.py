@@ -560,6 +560,30 @@ def build():
     clock = np.dstack([np.ones((92, 270, 3), np.float32) * np.array(PILL_FILL, np.float32), clock_alpha])
     stitches(clock, 8, 10, 6, 2, colour=(0x9F, 0xB2, 0xD6), alpha=0.75, solid=0.3)
     save(clock, "yarn_timer_bar")
+    # "not enough coins" toast on the buy panel (rises from the bottom; senior designer + artist pick "B" of
+    # Tools/ui_themes/toast_previews.py): 680x140 cream plate (the panels' cream), 12 px corners, 6 px royal rim #3A5BB0,
+    # 2 px gap, the quiet #9FB2D6 stitch, soft navy drop shadow (40 %, 0/6, blur 10). The plate sits 11 px above the
+    # sprite's centre (room for the shadow below): its children are placed against the plate, not the sprite.
+    tw, th, pad_x, pad_top, pad_bottom = 680, 140, 20, 14, 36
+    sw, sh = tw + pad_x * 2, th + pad_top + pad_bottom
+    big = Image.new("L", (tw * 4, th * 4), 0)
+    ImageDraw.Draw(big).rounded_rectangle((0, 0, tw * 4 - 1, th * 4 - 1), radius=12 * 4, fill=255)
+    plate_a = np.asarray(big.resize((tw, th), Image.LANCZOS), np.float32) / 255
+    big = Image.new("L", (tw * 4, th * 4), 0)
+    ImageDraw.Draw(big).rounded_rectangle((6 * 4, 6 * 4, (tw - 6) * 4 - 1, (th - 6) * 4 - 1), radius=6 * 4, fill=255)
+    face_a = np.asarray(big.resize((tw, th), Image.LANCZOS), np.float32)[..., None] / 255
+    rim = np.array((0x3A, 0x5B, 0xB0), np.float32) / 255
+    cream = np.array((245, 240, 235), np.float32) / 255
+    plate = np.dstack([rim * (1 - face_a) + cream * face_a, plate_a])
+    stitches(plate, 14, 14, 9, 3, colour=(0x9F, 0xB2, 0xD6), alpha=0.95, solid=0.3)
+    toast_img = np.zeros((sh, sw, 4), np.float32)
+    shadow = np.zeros((sh, sw), np.float32)
+    shadow[pad_top + 6:pad_top + 6 + th, pad_x:pad_x + tw] = plate_a
+    shadow = cv2.GaussianBlur(shadow, (0, 0), 5) * 0.40
+    toast_img[..., :3] = np.array((0x0F, 0x15, 0x28), np.float32) / 255
+    toast_img[..., 3] = shadow
+    over(toast_img, plate.astype(np.float32), pad_x, pad_top)
+    save(toast_img, "yarn_toast_coins")
     save(tint(bar, 12, 1.05), "yarn_level_bar_hard")
     save(tint(bar, 272, 0.95, 0.82), "yarn_level_bar_super")
 

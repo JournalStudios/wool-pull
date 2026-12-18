@@ -31,6 +31,9 @@ namespace ThreadPuzzle.UI
         [Tooltip("Close (X) button.")]
         [SerializeField] private Button _closeButton;
 
+        [Tooltip("'NOT ENOUGH COINS!' toast (CoinToast prefab) that rises from the bottom when REFILL can't be paid. Empty = shake only.")]
+        [SerializeField] private RiseToast _coinToast;
+
         [Tooltip("UI pixels FULL LIVES shakes when the player cannot afford it.")]
         [SerializeField] private float _shakeStrength = 18f;
 
@@ -91,6 +94,10 @@ namespace ThreadPuzzle.UI
             _shake?.Kill();
             button.anchoredPosition = _fullHome;
             _shake = button.DOShakeAnchorPos(_shakeDuration, new Vector2(_shakeStrength, 0f), ShakeVibrato).SetUpdate(true);
+            if (_coinToast != null)
+            {
+                _coinToast.Show();
+            }
         }
 
         protected override void OnDestroy()

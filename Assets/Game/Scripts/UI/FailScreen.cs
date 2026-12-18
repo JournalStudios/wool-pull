@@ -30,6 +30,9 @@ namespace ThreadPuzzle.UI
         [Tooltip("Coin price on the revive button (the revive costs coins, like Sand Truck's road-jam offer).")]
         [SerializeField] private TMP_Text _revivePrice;
 
+        [Tooltip("'NOT ENOUGH COINS!' toast (CoinToast prefab) that rises from the bottom when the revive can't be paid. Empty = shake only.")]
+        [SerializeField] private RiseToast _coinToast;
+
         [Tooltip("UI pixels the revive button shakes when the player cannot afford it.")]
         [SerializeField] private float _shakeStrength = 18f;
 
@@ -106,6 +109,10 @@ namespace ThreadPuzzle.UI
             _shake?.Kill();
             button.anchoredPosition = _reviveHome;
             _shake = button.DOShakeAnchorPos(_shakeDuration, new Vector2(_shakeStrength, 0f), ShakeVibrato).SetUpdate(true);
+            if (_coinToast != null)
+            {
+                _coinToast.Show();
+            }
         }
 
         private void HandleRetry() => RetryPressed?.Invoke();

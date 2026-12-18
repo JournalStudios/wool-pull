@@ -23,11 +23,14 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Price on the buy button.")]
         [SerializeField] private TMP_Text _priceText;
 
-        [Tooltip("The player's coins.")]
+        [Tooltip("The player's coins. Empty = no balance line (the coin bar at the top already shows them - developer 2026-12-18).")]
         [SerializeField] private TMP_Text _balanceText;
 
-        [Tooltip("Line shown when the coins are not enough (hidden otherwise).")]
+        [Tooltip("Old red line shown when the coins are not enough - only used when there is no Toast below. Empty = none.")]
         [SerializeField] private TMP_Text _message;
+
+        [Tooltip("'NOT ENOUGH COINS!' toast that rises from the bottom when the player can't pay (replaces the red line).")]
+        [SerializeField] private RiseToast _toast;
 
         [Tooltip("Buys.")]
         [SerializeField] private Button _buyButton;
@@ -42,7 +45,7 @@ namespace ThreadPuzzle.Boosters
         [Tooltip("Coins line. {0} = the player's coins.")]
         [SerializeField] private string _balanceFormat = "You have {0}";
 
-        [Tooltip("Shown when the player can't pay.")]
+        [Tooltip("Shown on the old red line when the player can't pay (only without a Toast).")]
         [SerializeField] private string _tooPoor = "Not enough coins - win levels to earn more!";
 
         [Tooltip("Scale punch of the buy button when the player can't pay.")]
@@ -71,16 +74,36 @@ namespace ThreadPuzzle.Boosters
             _picture.SetNativeSize();
             _nameText.text = string.Format(_nameFormat, def.DisplayName, def.BuyAmount);
             _priceText.SetText("{0}", def.Price);
-            _balanceText.text = string.Format(_balanceFormat, coins);
-            _message.gameObject.SetActive(false);
+            if (_balanceText != null)
+            {
+                _balanceText.text = string.Format(_balanceFormat, coins);
+            }
+            if (_message != null)
+            {
+                _message.gameObject.SetActive(false);
+            }
+
+            if (_toast != null)
+            {
+                _toast.HideNow();
+            }
+
             ShowScreen();
         }
 
-        /// <summary>The player can't pay: the button shakes its head and the line says why (spam-safe).</summary>
+        /// <summary>The player can't pay: the button shakes its head and the toast rises to say why (spam-safe).</summary>
         public void Refuse()
         {
-            _message.text = _tooPoor;
-            _message.gameObject.SetActive(true);
+            if (_toast != null)
+            {
+                _toast.Show();
+            }
+            else if (_message != null)
+            {
+                _message.text = _tooPoor;
+                _message.gameObject.SetActive(true);
+            }
+
             _punch?.Kill();
             _buyButton.transform.localScale = Vector3.one;
             _punch = _buyButton.transform.DOPunchScale(Vector3.one * _refusePunch, 0.3f, 8, 0.6f).SetUpdate(true);
@@ -89,6 +112,11 @@ namespace ThreadPuzzle.Boosters
         public void Close()
         {
             _punch?.Kill();
+            if (_toast != null)
+            {
+                _toast.HideNow();
+            }
+
             Def = null;
             Hide();
         }
