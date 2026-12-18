@@ -17,10 +17,11 @@ SRC = os.path.join(ROOT, "Tools", "ui_source")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "Assets", "Game", "Art", "UI", "Yarn")
 FONT = os.path.join(ROOT, "Assets", "Game", "Art", "Fonts", "LilitaOne-Regular.ttf")
 
-ACCENT_HUE = float(os.environ.get("ACCENT_HUE", 338))   # raspberry wool
+# "Royal Navy & Gold" (developer's pick 2026-12-18 from Tools/ui_themes previews; raspberry 338 / 0.94 / 1.0 before)
+ACCENT_HUE = float(os.environ.get("ACCENT_HUE", 224))   # navy wool
 SOURCE_HUE = 216.0                                       # Sand Truck blue
-ACCENT_SAT = float(os.environ.get("ACCENT_SAT", 0.94))
-ACCENT_VAL = float(os.environ.get("ACCENT_VAL", 1.0))    # < 1 = a deeper, darker accent (theme previews)
+ACCENT_SAT = float(os.environ.get("ACCENT_SAT", 0.88))   # design review: deeper royal (#3A5BB0) instead of lavender-ish
+ACCENT_VAL = float(os.environ.get("ACCENT_VAL", 0.74))   # < 1 = a deeper, darker accent
 
 
 def _rgb_env(name, default):
@@ -28,10 +29,19 @@ def _rgb_env(name, default):
     return np.array([float(v) for v in value.split(",")]) if value else np.array(default)
 
 
-CREAM = _rgb_env("CREAM", [1.035, 1.0, 0.93])           # tint of the white panels
-INSET = _rgb_env("INSET", [1.07, 0.90, 1.04])           # rosy tint of the sunk picture boxes
+CREAM = _rgb_env("CREAM", [1.01, 1.0, 0.975])           # warm white panels (developer 2026-12-18: cream 1.05/1.0/0.88 too strong, soft ivory 1.03/1.0/0.94 not liked)
+INSET = _rgb_env("INSET", [0.88, 1.13, 1.48])           # clear sky-blue picture boxes (#A9C4E8, design review)
 THREAD = (255, 246, 226)
+TEXT_OUTLINE = (15, 26, 51, 255)   # dark outline of the white titles drawn into sprites (navy-black; plum (35, 8, 24) before)
+BUBBLE_SHADOW = (14, 20, 40)       # toast / tip bubble drop shadow (plum (30, 14, 46) before)
+PILL_OPACITY = float(os.environ.get("PILL_OPACITY", 0.95))  # the pill's middle: nearly solid, so it looks the same on any background
 # the cream panels' own dashed seam: a pale shade of the accent (raspberry = (226, 150, 176), the colour used so far)
+# the toast / tip bubbles' knitted rim follows the accent too (raspberry = (240, 52, 128))
+BUBBLE_RIM = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(((ACCENT_HUE - 2.3) % 360) / 360,
+                                                                   min(1.0, 0.783 * ACCENT_SAT / 0.94), min(1.0, 0.941 * ACCENT_VAL)))
+# the dark middle of the level pill / coin bar: a deep shade of the accent (raspberry = plum (0.36, 0.13, 0.25)),
+# or PILL_FILL="r,g,b" (0-1) to set it directly
+PILL_FILL = tuple(_rgb_env("PILL_FILL", colorsys.hsv_to_rgb(((ACCENT_HUE - 9) % 360) / 360, 0.64, 0.36)))
 PANEL_STITCH = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(((ACCENT_HUE + 1.5) % 360) / 360, 0.3363, 0.8863))
 
 
@@ -162,8 +172,8 @@ def text(word, size, spacing=0):
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     o = (4 * s - box[0], 4 * s - box[1])
-    d.text((o[0], o[1] + 5 * s), word, font=font, fill=(35, 8, 24, 255), stroke_width=stroke, stroke_fill=(35, 8, 24, 255))
-    d.text(o, word, font=font, fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=(35, 8, 24, 255))
+    d.text((o[0], o[1] + 5 * s), word, font=font, fill=TEXT_OUTLINE, stroke_width=stroke, stroke_fill=TEXT_OUTLINE)
+    d.text(o, word, font=font, fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=TEXT_OUTLINE)
     im = im.resize((w // s, h // s), Image.LANCZOS)
     return np.asarray(im).astype(np.float32) / 255
 
@@ -345,12 +355,12 @@ def bubble(name, w, h, tail):
     y = np.linspace(0, 1, h)[:, None, None]
     img = np.zeros((h, w, 4), np.float32)
     shadow = np.roll(cv2.GaussianBlur(layer(0)[..., 0], (0, 0), 3), 4, 0)[..., None] * 0.32
-    over(img, np.dstack([flat((30, 14, 46)), shadow]).astype(np.float32), 0, 0)
-    over(img, np.dstack([flat((44, 10, 36)), layer(0)]).astype(np.float32), 0, 0)
-    rim = flat((240, 52, 128)) * (1.08 - 0.26 * y) * (1 + (knit(w, h, 22)[..., None] - 0.45) * 0.22)
+    over(img, np.dstack([flat(BUBBLE_SHADOW), shadow]).astype(np.float32), 0, 0)
+    over(img, np.dstack([flat(TEXT_OUTLINE[:3]), layer(0)]).astype(np.float32), 0, 0)
+    rim = flat(BUBBLE_RIM) * (1.08 - 0.26 * y) * (1 + (knit(w, h, 22)[..., None] - 0.45) * 0.22)
     over(img, np.dstack([rim, layer(4)]).astype(np.float32), 0, 0)
     over(img, np.dstack([flat((255, 246, 230)) * (1.0 - 0.05 * y), layer(12)]).astype(np.float32), 0, 0)
-    stitches(img, 18, 13, 9, 3, box=(0, 0, w, bottom), colour=(226, 150, 176), alpha=0.85)
+    stitches(img, 18, 13, 9, 3, box=(0, 0, w, bottom), colour=PANEL_STITCH, alpha=0.85)
     save(img, name)
 
 
@@ -524,7 +534,8 @@ def build():
     bar = slice9(recolour(lb, 0), 330, 92, (46, 40, 46, 40))
     solid = cv2.erode((bar[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
     inner = np.clip((1 - bar[..., 3:]) / 0.45, 0, 1) * solid     # the see-through middle, with its soft edge
-    bar[..., :3] = bar[..., :3] * (1 - inner) + np.array([0.36, 0.13, 0.25]) * inner
+    bar[..., :3] = bar[..., :3] * (1 - inner) + np.array(PILL_FILL) * inner
+    bar[..., 3:] = np.maximum(bar[..., 3:], inner * PILL_OPACITY)
     stitches(bar, 16, 12, 9, 3, alpha=0.55, solid=0.3)
     save(bar, "yarn_level_bar")
     coin("yarn_coin", 96, 3)                                   # win screen, buy panel (3D render: Tools/coin_render.py)
@@ -533,7 +544,8 @@ def build():
     purse = slice9(recolour(lb, 0), 250, 92, (46, 40, 46, 40)) # the coin counter's pill: the level pill, shorter
     solid = cv2.erode((purse[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
     inner = np.clip((1 - purse[..., 3:]) / 0.45, 0, 1) * solid
-    purse[..., :3] = purse[..., :3] * (1 - inner) + np.array([0.36, 0.13, 0.25]) * inner
+    purse[..., :3] = purse[..., :3] * (1 - inner) + np.array(PILL_FILL) * inner
+    purse[..., 3:] = np.maximum(purse[..., 3:], inner * PILL_OPACITY)
     stitches(purse, 16, 12, 9, 3, alpha=0.55, solid=0.3)
     save(purse, "yarn_coin_bar")
     save(tint(bar, 12, 1.05), "yarn_level_bar_hard")

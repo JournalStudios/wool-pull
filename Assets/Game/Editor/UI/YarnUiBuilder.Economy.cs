@@ -78,9 +78,9 @@ namespace ThreadPuzzle.EditorTools.UI
         private static bool WinReward(Transform root)
         {
             RectTransform panel = (RectTransform)root.Find("Panel");
-            if (panel.Find("RewardText") != null)
+            if (new SerializedObject(root.GetComponent<WinScreen>()).FindProperty("_rewardText").objectReferenceValue != null)
             {
-                return false;
+                return false; // already built (the reward line may sit in a group under the panel now)
             }
 
             NewImage("RewardCoin", panel, "coin_small", new Vector2(-66f, -302f));
@@ -113,14 +113,15 @@ namespace ThreadPuzzle.EditorTools.UI
             Object.DestroyImmediate(old);
 
             RectTransform panel = (RectTransform)root.transform.Find("Panel");
-            Set(panel.Find("Header"), "banner_buy");
-            Image picture = panel.Find("Icon").GetComponent<Image>();
+            // Canvas_Tutorial's panel is grouped (Header / Content / Footer, 2026-12-18): find its parts by name at any depth
+            Set(Deep(panel, "Ribbon"), "banner_buy");
+            Image picture = Deep(panel, "Picture").GetComponent<Image>();
             picture.name = "Picture";
             Set(picture.transform, "pic_pick");
-            TMP_Text name = panel.Find("Title").GetComponent<TMP_Text>();
+            TMP_Text name = Deep(panel, "Title").GetComponent<TMP_Text>();
             name.name = "Name";
             name.text = "Pick x1";
-            TMP_Text balance = panel.Find("Body").GetComponent<TMP_Text>();
+            TMP_Text balance = Deep(panel, "Body").GetComponent<TMP_Text>();
             balance.name = "Balance";
             Centre(balance.transform, new Vector2(38f, -206f), new Vector2(520f, 60f));
             Label(balance.transform, "You have 150", 44f, false);
@@ -131,7 +132,7 @@ namespace ThreadPuzzle.EditorTools.UI
             message.textWrappingMode = TextWrappingModes.Normal;
             message.gameObject.SetActive(false);
 
-            Transform buy = panel.Find("OkButton");
+            Transform buy = Deep(panel, "OkButton");
             buy.name = "BuyButton";
             TMP_Text price = buy.Find("Label").GetComponent<TMP_Text>();
             price.name = "Price";
@@ -150,6 +151,19 @@ namespace ThreadPuzzle.EditorTools.UI
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
             return true;
+        }
+
+        private static Transform Deep(Transform root, string name)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == name)
+                {
+                    return t;
+                }
+            }
+
+            return null;
         }
 
         private static TMP_Text NewLabel(string name, Transform parent, Vector2 position, Vector2 size, string word, float fontSize, bool outlined)

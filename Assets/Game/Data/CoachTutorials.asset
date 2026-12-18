@@ -15,6 +15,6 @@ MonoBehaviour:
   _steps:
   - _id: TapSpool
     _level: 1
-    _text: 'Tap the <color=#DB1A6B>spool</color>
+    _text: 'Tap the <color=#2F499E>spool</color>
 
       to collect wool!'

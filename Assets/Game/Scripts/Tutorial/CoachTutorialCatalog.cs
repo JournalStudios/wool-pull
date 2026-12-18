@@ -14,7 +14,7 @@ namespace ThreadPuzzle.Tutorial
         [Tooltip("Level number where this step shows.")]
         [SerializeField, Min(1)] private int _level = 1;
 
-        [Tooltip("Banner text, two short lines at most. Rich text works, e.g. <color=#DB1A6B>spool</color>.")]
+        [Tooltip("Banner text, two short lines at most. Rich text works, e.g. <color=#2F499E>spool</color>.")]
         [SerializeField, TextArea] private string _text = "";
 
         public string Id => _id;

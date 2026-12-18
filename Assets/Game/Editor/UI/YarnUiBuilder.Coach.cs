@@ -20,7 +20,7 @@ namespace ThreadPuzzle.EditorTools.UI
         private const string SpotlightMaterialPath = "Assets/Game/Art/UI/SpotlightDim.mat";
         private const string SpotlightShader = "ThreadPuzzle/UI/Spotlight Dim";
         private const string CoachName = "Canvas_Coach";
-        private const string FirstStepText = "Tap the <color=#DB1A6B>spool</color>\nto collect wool!";
+        private const string FirstStepText = "Tap the <color=#2F499E>spool</color>\nto collect wool!";
         private const int UiLayer = 5;
         private const int CoachSortingOrder = 5; // above the HUD (0), below every popup (10+)
         private const float BannerTailTip = 10f;  // pixels from the sprite's bottom edge to the tip of its tail

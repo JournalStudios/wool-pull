@@ -177,7 +177,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Tap the <color=#DB1A6B>spool</color>
+  m_text: 'Tap the <color=#2F499E>spool</color>
 
     to collect wool!'
   m_isRightToLeft: 0
@@ -189,7 +189,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.24, g: 0.08, b: 0.2, a: 1}
+  m_fontColor: {r: 0.16862746, g: 0.22745098, b: 0.36862746, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -575,7 +575,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 2100000, guid: 2a0efb1cc21de8b4cb5d11b4183d43af, type: 2}
-  m_Color: {r: 0.1, g: 0.03, b: 0.07, a: 0.88}
+  m_Color: {r: 0.05882353, g: 0.08235294, b: 0.15686275, a: 0.88}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
