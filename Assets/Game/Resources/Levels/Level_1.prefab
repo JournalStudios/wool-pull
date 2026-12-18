@@ -123,7 +123,7 @@ MonoBehaviour:
   _columns:
   - _spools:
     - _color: 8
-      _count: 6
+      _count: 18
       _mystery: 0
       _frozen: 0
       _chained: 0
@@ -133,7 +133,7 @@ MonoBehaviour:
       _key: 0
       _rush: 0
     - _color: 6
-      _count: 25
+      _count: 28
       _mystery: 0
       _frozen: 0
       _chained: 0
@@ -145,6 +145,26 @@ MonoBehaviour:
     _basket: 0
   - _spools:
     - _color: 7
+      _count: 37
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 7
+      _count: 29
+      _mystery: 0
+      _frozen: 0
+      _chained: 0
+      _linkRight: 0
+      _linkOffset: {x: 0, y: 0}
+      _locked: 0
+      _key: 0
+      _rush: 0
+    - _color: 6
       _count: 33
       _mystery: 0
       _frozen: 0
@@ -154,30 +174,10 @@ MonoBehaviour:
       _locked: 0
       _key: 0
       _rush: 0
-    - _color: 7
-      _count: 25
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-      _key: 0
-      _rush: 0
-    - _color: 6
-      _count: 29
-      _mystery: 0
-      _frozen: 0
-      _chained: 0
-      _linkRight: 0
-      _linkOffset: {x: 0, y: 0}
-      _locked: 0
-      _key: 0
-      _rush: 0
     _basket: 0
   - _spools:
     - _color: 7
-      _count: 31
+      _count: 36
       _mystery: 0
       _frozen: 0
       _chained: 0
@@ -187,7 +187,7 @@ MonoBehaviour:
       _key: 0
       _rush: 0
     - _color: 6
-      _count: 29
+      _count: 33
       _mystery: 0
       _frozen: 0
       _chained: 0

@@ -169,7 +169,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _level = level;
-            _figure.Build(level.FigureData, level.FigurePivot, level.CubeSize, _palette);
+            _figure.Build(level.FigureData, level.FigurePivot, level.CubeSize, _palette, _config.CubeSpacing);
             _figure.ApplyFeatures(level.KeyCells, level.HiddenCells, _palette.HiddenMaterial);
             _rotator.SetPivot(level.FigurePivot);
             _rack.Setup(level.RackAnchor, level.GetRackSlots(_config.DefaultRackSlots), level.RackSlotSpacing);

@@ -29,6 +29,10 @@ namespace ThreadPuzzle.Core
         [Tooltip("Arc height (metres) of the jump from tray to rack slot.")]
         [SerializeField, Min(0f)] private float _spoolJumpPower = 0.6f;
 
+        [Header("Figure")]
+        [Tooltip("Distance between neighbouring cubes, as a share of the cube size (1 = they just touch). The cube's rounded edges leave a V slot between neighbours that runs right through the figure, so a seam facing the camera showed the background (developer, 2026-12-18). A little less brings them closer and closes it; the cube's shape and size stay as they are. Smaller = cubes press into each other more and the figure gets a little smaller.")]
+        [SerializeField, Range(0.75f, 1f)] private float _cubeSpacing = 1f;
+
         [Header("Yarn Pull")]
         [Tooltip("Seconds one cube takes to unravel. A spool pulls one cube at a time, so 0.1 = 10 cubes per second (reference speed). Smaller = faster.")]
         [SerializeField, Min(0.01f)] private float _pullDuration = 0.1f;
@@ -169,6 +173,7 @@ namespace ThreadPuzzle.Core
         public float SpoolPopDuration => _spoolPopDuration;
         public float SpoolJumpPower => _spoolJumpPower;
         public float PullDuration => _pullDuration;
+        public float CubeSpacing => _cubeSpacing;
         public float VisibleFacingDot => _visibleFacingDot;
         public float VisibilityScanInterval => _visibilityScanInterval;
         public float AutoRotateSpeed => _autoRotateSpeed;

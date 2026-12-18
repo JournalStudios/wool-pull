@@ -89,10 +89,11 @@ def tint(img, hue, sat=1.0, val=1.0):
     return out
 
 
-def stitches(img, inset, dash=20, gap=13, width=5, box=None, colour=THREAD, alpha=0.95, solid=0.85):
-    """Dashed thread that follows the shape's edge at 'inset' pixels. box = (x0, y0, x1, y1) limits it to one part."""
+def stitches(img, inset, dash=20, gap=13, width=5, box=None, colour=THREAD, alpha=0.95, solid=0.85, shape=None):
+    """Dashed thread that follows the shape's edge at 'inset' pixels. box = (x0, y0, x1, y1) limits it to one part.
+    shape = a mask of the part to sew (default: every solid pixel) - for a part cut out of a bigger picture."""
     h, w = img.shape[:2]
-    mask = (img[..., 3] > solid).astype(np.uint8)
+    mask = (img[..., 3] > solid).astype(np.uint8) if shape is None else shape.astype(np.uint8)
     if box:
         keep = np.zeros_like(mask)
         keep[box[1]:box[3], box[0]:box[2]] = 1
@@ -220,6 +221,15 @@ def panel_parts():
     return tile, inset, plate
 
 
+def plate_face(img):
+    """The coloured face of a title plate (no dark outline, no shadow, no cream around it), holes filled."""
+    hsv = cv2.cvtColor(np.clip(img[..., :3], 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)
+    face = ((img[..., 3] > 0.9) & (hsv[..., 1] > 0.35) & (hsv[..., 2] > 0.55)).astype(np.uint8)
+    outside, _ = cv2.findContours(face, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(face, [max(outside, key=cv2.contourArea)], -1, 1, cv2.FILLED)
+    return face
+
+
 def panel(name, height, insets, plate_width):
     tile, inset, plate = panel_parts()
     body = slice9(tile, 848, height, (110, 150, 110, 120))
@@ -234,7 +244,9 @@ def panel(name, height, insets, plate_width):
         over(img, box, x - 15, y - 15)
     if plate_width:
         pl = recolour(slice9(plate, plate_width, 172, (70, 60, 70, 60)), 0.11)
-        stitches(pl, 19, 20, 13, 5, box=(0, 0, plate_width, 159))
+        # Sew along the pink face only: the cut-out also holds the panel's cream around the plate, which bent the
+        # thread at the rounded ends (developer: "sahi rounded nahi").
+        stitches(pl, 12, 20, 13, 5, shape=plate_face(pl))
         over(img, pl, (848 - plate_width) // 2, 0)
     save(img, name)
 

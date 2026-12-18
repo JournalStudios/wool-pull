@@ -19,11 +19,23 @@ MonoBehaviour:
   _spoolPopDelay: 0.1
   _spoolPopDuration: 0.2
   _spoolJumpPower: 0.6
+  _cubeSpacing: 0.92
   _pullDuration: 0.1
   _visibleFacingDot: 0.05
   _visibilityScanInterval: 0.1
   _autoRotateSpeed: 10
   _autoRotateResumeDelay: 1.5
+  _autoRotateAfterPull: 0
+  _pullLeanSpeed: 60
+  _pullLeanSmoothing: 0.35
+  _pullLeanSpoolBias: 0.2
+  _forcePullDelay: 2.5
+  _maxBoosterRackSlots: 6
+  _shuffleDuration: 0.45
+  _boosterJumpPower: 0.6
+  _pickFlyDuration: 0.55
+  _pickFlyArc: {x: 0, y: 0.7, z: -1.4}
+  _pickHintLift: 0.42
   _fillPunch: 0.025
   _fillPunchDuration: 0.1
   _deniedShakeStrength: 0.12
@@ -38,3 +50,11 @@ MonoBehaviour:
   _screenShowDuration: 0.25
   _nextLevelDelay: 1.2
   _retryDelay: 1.2
+  _autoSendStep: 0.18
+  _rushFailDelay: 0.9
+  _rushReviveMoves: 3
+  _keyDelay: 0.3
+  _lastLevel: 50
+  _endlessFrom: 20
+  _hardLevels: 19000000230000002d000000
+  _superHardLevels: 1d0000002700000031000000

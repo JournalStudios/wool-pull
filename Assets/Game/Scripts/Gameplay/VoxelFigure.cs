@@ -73,8 +73,8 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>Spawns every cube of the figure under the pivot, centred on it.</summary>
-        public void Build(FigureData data, Transform pivot, float cubeSize, YarnPalette palette)
+        /// <summary>Spawns every cube of the figure under the pivot, centred on it. spacing = distance between cubes / cube size (1 = just touching).</summary>
+        public void Build(FigureData data, Transform pivot, float cubeSize, YarnPalette palette, float spacing)
         {
             Clear();
             _data = data;
@@ -88,7 +88,7 @@ namespace ThreadPuzzle.Gameplay
 
             Vector3 size = data.Size;
             Vector3 centreOffset = (size - Vector3.one) * Half;
-            _cubeSize = cubeSize;
+            _cubeSize = cubeSize * spacing; // the grid step (ToGrid uses it); each cube keeps its own size
             _centreOffset = centreOffset;
             for (int i = 0; i < count; i++)
             {
@@ -100,7 +100,7 @@ namespace ThreadPuzzle.Gameplay
                     continue;
                 }
 
-                Vector3 local = ((Vector3)data.ToCoord(i) - centreOffset) * cubeSize;
+                Vector3 local = ((Vector3)data.ToCoord(i) - centreOffset) * _cubeSize;
                 YarnCube cube = _cubePool.Get(pivot);
                 cube.Setup(color, i, palette.GetMaterial(color), local, cubeSize);
                 cube.SetVisible(false);

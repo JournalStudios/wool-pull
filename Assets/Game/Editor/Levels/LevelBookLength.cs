@@ -99,7 +99,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             int[] cells = new int[deep.x * deep.y * deep.z];
             for (int z = 0; z < deep.z; z++)
             {
-                int from = deep.z == 1 ? 0 : Mathf.RoundToInt(z * (size.z - 1) / (float)(deep.z - 1));
+                int from = SourceLayer(z, deep.z, size.z);
                 for (int y = 0; y < deep.y; y++)
                 {
                     for (int x = 0; x < deep.x; x++)
@@ -110,6 +110,22 @@ namespace ThreadPuzzle.EditorTools.Levels
             }
 
             return Save(cells, deep, page.Level);
+        }
+
+        /// <summary>
+        /// Which layer of the thin picture a layer of the thick one copies: the front and the back stay the picture's own
+        /// front and back, every new layer in between copies its MIDDLE layer. So a picture whose middle is wider (its
+        /// edges rounded off, like the level 1 popsicle) keeps that shape; repeating the front / back layers instead left
+        /// a one-cube slab sticking out with deep slots beside it, which looked hollow (developer, 2026-12-18).
+        /// </summary>
+        private static int SourceLayer(int z, int depth, int sourceDepth)
+        {
+            if (z == 0 || sourceDepth == 1)
+            {
+                return 0;
+            }
+
+            return z == depth - 1 ? sourceDepth - 1 : (sourceDepth - 1) / 2 + (sourceDepth % 2 == 0 && z >= depth / 2 ? 1 : 0);
         }
 
         public static int Count(FigureData figure)
