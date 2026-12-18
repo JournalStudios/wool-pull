@@ -166,6 +166,23 @@ namespace ThreadPuzzle.Boosters
         /// <summary>A usable power-up button was pressed and its power-up started (Pick: the choice opened).</summary>
         public event System.Action<BoosterType> Pressed;
 
+        /// <summary>A power-up was tapped while the level is locked (no lives).</summary>
+        public event System.Action LockedPressed;
+
+        private bool _locked;
+
+        /// <summary>Lives: no lives = the bar looks busy (dimmed) and a tap raises LockedPressed instead.</summary>
+        public void SetLocked(bool locked)
+        {
+            if (_locked == locked)
+            {
+                return;
+            }
+
+            _locked = locked;
+            Refresh();
+        }
+
         /// <summary>The button of a power-up (the tutorial lights it), or null.</summary>
         public RectTransform GetButton(BoosterType type)
         {
@@ -209,6 +226,12 @@ namespace ThreadPuzzle.Boosters
         private void HandleClick(BoosterButtonView view)
         {
             BoosterDef def = view.Def;
+            if (_locked)
+            {
+                LockedPressed?.Invoke(); // no lives: the level is locked, a power-up tap opens Out of Lives
+                return;
+            }
+
             if (_busy || def == null || _gameplay == null)
             {
                 return;
@@ -424,7 +447,7 @@ namespace ThreadPuzzle.Boosters
             for (int i = 0; i < _buttons.Length && i < _catalog.Count; i++)
             {
                 BoosterDef def = _catalog.Get(i);
-                _buttons[i].Refresh(_level >= def.UnlockLevel, _inventory.GetCount(def), _busy);
+                _buttons[i].Refresh(_level >= def.UnlockLevel, _inventory.GetCount(def), _busy || _locked);
             }
         }
     }

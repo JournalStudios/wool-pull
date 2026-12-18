@@ -77,6 +77,9 @@ namespace ThreadPuzzle.Cheats
         [Tooltip("Power-up buttons controller (the 'Power-ups +3' cheat refills them).")]
         [SerializeField] private BoosterController _boosters;
 
+        [Tooltip("Lives (the 'Lives full' / 'Lives 0' cheats).")]
+        [SerializeField] private Lives.LivesService _lives;
+
         [Tooltip("Feature intros (the 'Tutorials reset' cheat shows them all again).")]
         [SerializeField] private TutorialController _tutorials;
 
@@ -256,6 +259,32 @@ namespace ThreadPuzzle.Cheats
             _boosters.AddToAll(Amount);
             _boosters.CheatAddCoins(Coins);
             Status("Power-ups +3, coins +500");
+        }
+
+        /// <summary>QA: every life back.</summary>
+        public void RefillLives()
+        {
+            if (_lives == null)
+            {
+                Status("No lives service wired");
+                return;
+            }
+
+            _lives.Refill();
+            Status("Lives full");
+        }
+
+        /// <summary>QA: every life gone (the timer starts; the next level load is locked).</summary>
+        public void EmptyLives()
+        {
+            if (_lives == null)
+            {
+                Status("No lives service wired");
+                return;
+            }
+
+            _lives.Drain();
+            Status("Lives 0 - restart / next level to see the lock");
         }
 
         /// <summary>QA: every feature intro (NEW! popup + hand) shows again on its level.</summary>

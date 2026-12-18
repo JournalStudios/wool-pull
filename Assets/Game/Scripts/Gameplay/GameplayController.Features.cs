@@ -116,8 +116,20 @@ namespace ThreadPuzzle.Gameplay
         }
 
         /// <summary>Player tapped a tray spool: refused while blocked, linked pairs go together (need 2 free slots).</summary>
+        /// <summary>
+        /// While set, a spool tap goes here instead of into the game (lives: no lives left = the level is locked and a tap
+        /// opens the Out of Lives panel). Null = normal play.
+        /// </summary>
+        public Action<Spool> TapRedirect { get; set; }
+
         private void TryTapSpool(Spool spool)
         {
+            if (TapRedirect != null && !IsPicking)
+            {
+                TapRedirect(spool);
+                return;
+            }
+
             if (IsPicking)
             {
                 PickSpool(spool);

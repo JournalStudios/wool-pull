@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BackgroundFloor
+  m_Shader: {fileID: 4800000, guid: 38e77a91dfc27ce4cb66cee03d231dd5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 7a4bd19c80ef0294faf9919c1f039af1, type: 3}
+        m_Scale: {x: 1.1805556, y: 0.5448718}
+        m_Offset: {x: -0.09027779, y: 0.2275641}
+    m_Ints: []
+    m_Floats:
+    - _EdgeShadow: 0.045
+    - _EdgeWidth: 0.02
+    - _FloorBlend: 0.08
+    - _FloorFalloff: 0.045
+    - _FloorLift: 0.018
+    - _FloorScale: 1.25
+    - _FloorScaleEdge: 1.15
+    - _FloorStart: 0.7
+    - _Lip: 0
+    - _TopLight: 0
+    - _Vignette: 0.03
+    m_Colors:
+    - _BaseColor: {r: 0.63058823, g: 0.7507246, b: 0.70804596, a: 1}
+    - _FloorColor: {r: 0.5292437, g: 0.65942025, b: 0.63724136, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

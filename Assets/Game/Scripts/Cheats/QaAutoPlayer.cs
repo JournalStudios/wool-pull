@@ -30,6 +30,9 @@ namespace ThreadPuzzle.Cheats
         [Tooltip("Game seconds the bot waits on the Win / Fail result before going on.")]
         [SerializeField, Min(0f)] private float _resultWait = 1.6f;
 
+        [Tooltip("Lives - topped up while the bot plays, so a lock never stops it.")]
+        [SerializeField] private Lives.LivesService _lives;
+
         private float _timer;
         private float _resultTimer;
         private bool _won;
@@ -91,6 +94,11 @@ namespace ThreadPuzzle.Cheats
             if (_menu.IsPanelOpen)
             {
                 return;
+            }
+
+            if (_lives != null && !_lives.HasLife)
+            {
+                _lives.Refill(); // QA plays on: no lives would lock the level
             }
 
             float deltaTime = Time.deltaTime;

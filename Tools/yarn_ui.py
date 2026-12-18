@@ -506,6 +506,9 @@ def build():
     banner("yarn_banner_feature", "NEW FEATURE!", 80)
     banner("yarn_banner_booster", "NEW BOOSTER!", 80)
     banner("yarn_banner_buy", "GET MORE!", 84)                                     # buy panel (Canvas_BoosterBuy)
+    banner("yarn_banner_lifelost", "LIFE LOST!", 84)                               # lives: Canvas_LifeLost (level failed)
+    banner("yarn_banner_restart", "RESTART?", 84)                                  # lives: Canvas_LifeLost (confirm a restart)
+    banner("yarn_banner_outoflives", "OUT OF LIVES!", 80)                          # lives: Canvas_OutOfLives
     banner("yarn_banner_hard", "HARD LEVEL!", 84, hue=12, sat=1.05)                 # warning red-orange
     banner("yarn_banner_super", "SUPER HARD!", 84, hue=272, sat=0.95, val=0.82)     # deep violet
 
@@ -548,6 +551,13 @@ def build():
     purse[..., 3:] = np.maximum(purse[..., 3:], inner * PILL_OPACITY)
     stitches(purse, 16, 12, 9, 3, alpha=0.55, solid=0.3)
     save(purse, "yarn_coin_bar")
+    clock = slice9(recolour(lb, 0), 270, 92, (46, 40, 46, 40))  # lives: the "next life in" timer pill, same as the coin bar
+    solid = cv2.erode((clock[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
+    inner = np.clip((1 - clock[..., 3:]) / 0.45, 0, 1) * solid
+    clock[..., :3] = clock[..., :3] * (1 - inner) + np.array(PILL_FILL) * inner
+    clock[..., 3:] = np.maximum(clock[..., 3:], inner * PILL_OPACITY)
+    stitches(clock, 16, 12, 9, 3, alpha=0.55, solid=0.3)
+    save(clock, "yarn_timer_bar")
     save(tint(bar, 12, 1.05), "yarn_level_bar_hard")
     save(tint(bar, 272, 0.95, 0.82), "yarn_level_bar_super")
 

@@ -52,6 +52,9 @@ namespace ThreadPuzzle.UI
         [Tooltip("Flies the won coins from the win screen into the coin bar when CONTINUE is pressed. Empty = no flight.")]
         [SerializeField] private CoinFlyEffect _coinFly;
 
+        [Tooltip("Lives rules: RETRY on the Fail screen (revive turned down) costs a life, a Settings restart after the first move asks first. Empty = no lives.")]
+        [SerializeField] private Lives.LivesController _lives;
+
         [Tooltip("Header text of the Win / Fail popups. {0} = level number.")]
         [SerializeField] private string _headerFormat = "Level {0}";
 
@@ -78,9 +81,9 @@ namespace ThreadPuzzle.UI
 
             _gameplay.LevelFailed += HandleFailed;
             _levelManager.LevelLoaded += HandleLevelLoaded;
-            if (_settings != null) _settings.RestartRequested += HandleRetry;
+            if (_settings != null) _settings.RestartRequested += HandleRestartRequest;
             _winScreen.NextPressed += HandleNext;
-            _failScreen.RetryPressed += HandleRetry;
+            _failScreen.RetryPressed += HandleFailRetry;
             _failScreen.RevivePressed += HandleRevive;
         }
 
@@ -90,9 +93,9 @@ namespace ThreadPuzzle.UI
 
             _gameplay.LevelFailed -= HandleFailed;
             _levelManager.LevelLoaded -= HandleLevelLoaded;
-            if (_settings != null) _settings.RestartRequested -= HandleRetry;
+            if (_settings != null) _settings.RestartRequested -= HandleRestartRequest;
             _winScreen.NextPressed -= HandleNext;
-            _failScreen.RetryPressed -= HandleRetry;
+            _failScreen.RetryPressed -= HandleFailRetry;
             _failScreen.RevivePressed -= HandleRevive;
         }
 
@@ -164,7 +167,10 @@ namespace ThreadPuzzle.UI
 
         private void ShowWin() => _winScreen.Show();
 
-        private void ShowFail() => _failScreen.Show(_gameplay.CanRevive, _gameplay.LastFailReason);
+        private void ShowFail() => _failScreen.Show(_gameplay.CanRevive, RevivePrice, _gameplay.LastFailReason);
+
+        /// <summary>'+1 SLOT' costs coins (Sand Truck's road-jam offer): 150, then 100 more for each further one in the level.</summary>
+        private int RevivePrice => _economy != null ? _economy.RevivePrice(_gameplay.RevivesUsed) : 0;
 
         /// <summary>CONTINUE: the won coins fly into the coin bar first (like Sand Truck), then the next level loads.</summary>
         private void HandleNext()
@@ -198,10 +204,50 @@ namespace ThreadPuzzle.UI
             }
         }
 
-        private void HandleRetry() => _levelManager.Retry();
+        /// <summary>RETRY on the Fail screen = the revive was turned down: with lives on, that costs a life first.</summary>
+        private void HandleFailRetry()
+        {
+            _failScreen.Hide();
+            if (_lives != null)
+            {
+                _lives.DeclineRevive();
+                return;
+            }
+
+            _levelManager.Retry();
+        }
+
+        /// <summary>Settings > Restart: free before the first move; afterwards (lives on) the Life Lost panel asks first.</summary>
+        private void HandleRestartRequest()
+        {
+            if (_lives != null)
+            {
+                _lives.RequestRestart();
+                return;
+            }
+
+            _levelManager.Retry();
+        }
 
         private void HandleRevive()
         {
+            if (!_gameplay.CanRevive)
+            {
+                return;
+            }
+
+            int price = RevivePrice;
+            if (price > 0 && (_wallet == null || !_wallet.TrySpend(price)))
+            {
+                _failScreen.PlayCannotAfford();
+                if (_coinCounter != null)
+                {
+                    _coinCounter.Punch();
+                }
+
+                return;
+            }
+
             if (_gameplay.Revive())
             {
                 _failScreen.Hide();

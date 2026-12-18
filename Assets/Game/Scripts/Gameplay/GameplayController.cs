@@ -109,6 +109,9 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>True on a failed level that still has a revive left.</summary>
         public bool CanRevive => _hasFailed && _level != null && _revivesUsed < _config.MaxRevivesPerLevel;
 
+        /// <summary>Revives already bought in this level (the next one costs more).</summary>
+        public int RevivesUsed => _revivesUsed;
+
         private void Awake()
         {
             _spoolPool = new ComponentPool<Spool>(_spoolPrefab, _poolRoot, _spoolPrewarm);

@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using ThreadPuzzle.Gameplay;
 using TMPro;
 using UnityEngine;
@@ -26,6 +27,20 @@ namespace ThreadPuzzle.UI
         [Tooltip("Label of the revive button.")]
         [SerializeField] private TMP_Text _reviveLabel;
 
+        [Tooltip("Coin price on the revive button (the revive costs coins, like Sand Truck's road-jam offer).")]
+        [SerializeField] private TMP_Text _revivePrice;
+
+        [Tooltip("UI pixels the revive button shakes when the player cannot afford it.")]
+        [SerializeField] private float _shakeStrength = 18f;
+
+        [Tooltip("Seconds of the cannot-afford shake.")]
+        [SerializeField, Min(0.01f)] private float _shakeDuration = 0.35f;
+
+        private const int ShakeVibrato = 14;
+        private Tween _shake;
+        private Vector2 _reviveHome;
+        private bool _homeKept;
+
         [Tooltip("Texts when the rack is full: title, line, revive button.")]
         [SerializeField] private string[] _rackFull = { "OUT OF SPACE!", "THE RACK IS FULL!", "+1 SLOT" };
 
@@ -47,12 +62,21 @@ namespace ThreadPuzzle.UI
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            _shake?.Kill();
             _retryButton.onClick.RemoveListener(HandleRetry);
             _reviveButton.onClick.RemoveListener(HandleRevive);
         }
 
-        public void Show(bool canRevive, FailReason reason = FailReason.RackFull)
+        public void Show(bool canRevive, FailReason reason = FailReason.RackFull) => Show(canRevive, 0, reason);
+
+        /// <summary>Shows the screen; the revive button carries its coin price.</summary>
+        public void Show(bool canRevive, int revivePrice, FailReason reason = FailReason.RackFull)
         {
+            if (_revivePrice != null)
+            {
+                _revivePrice.SetText("{0}", revivePrice);
+            }
+
             string[] texts = reason == FailReason.Rush ? _rush : reason == FailReason.Stuck ? _stuck : _rackFull;
             SetText(_title, texts, 0);
             SetText(_subtitle, texts, 1);
@@ -67,6 +91,21 @@ namespace ThreadPuzzle.UI
             {
                 label.SetText(texts[index]);
             }
+        }
+
+        /// <summary>Not enough coins for the revive: the button shakes (spam-safe: back to its place first).</summary>
+        public void PlayCannotAfford()
+        {
+            RectTransform button = (RectTransform)_reviveButton.transform;
+            if (!_homeKept)
+            {
+                _homeKept = true;
+                _reviveHome = button.anchoredPosition;
+            }
+
+            _shake?.Kill();
+            button.anchoredPosition = _reviveHome;
+            _shake = button.DOShakeAnchorPos(_shakeDuration, new Vector2(_shakeStrength, 0f), ShakeVibrato).SetUpdate(true);
         }
 
         private void HandleRetry() => RetryPressed?.Invoke();
