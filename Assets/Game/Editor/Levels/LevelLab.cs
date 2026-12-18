@@ -15,6 +15,10 @@ namespace ThreadPuzzle.EditorTools.Levels
         public bool Mystery;
         public int LinkColumn = -1; // partner's column (only set on the LEFT spool of a pair)
         public int LinkRow;
+        public int Second = -1;     // double colour spool: its second colour (-1 = a normal spool)
+        public int SecondCount;     // ... and how many cubes of it
+
+        public bool IsDuo => Second >= 0;
 
         public LabSpool(int color, int count)
         {
@@ -58,9 +62,12 @@ namespace ThreadPuzzle.EditorTools.Levels
         private int[] _front;
         private readonly List<int> _rackColor = new();
         private readonly List<int> _rackLeft = new();
+        private readonly List<int> _rackColor2 = new(); // a double colour spool's second colour (-1 = none)
+        private readonly List<int> _rackLeft2 = new();
         private int _left;
         private int _sent;
         private int _keys;
+        private bool[] _opened; // per lock: a key has gone to it
         private bool _rushLost;
 
         public LevelLab(int[] cells, Vector3Int size, List<LabSpool>[] columns, int slots)
@@ -125,9 +132,12 @@ namespace ThreadPuzzle.EditorTools.Levels
             _front = new int[_columns.Length];
             _rackColor.Clear();
             _rackLeft.Clear();
+            _rackColor2.Clear();
+            _rackLeft2.Clear();
             _left = _total;
             _sent = 0;
             _keys = 0;
+            _opened = new bool[_locks.Count];
             _rushLost = false;
             for (int i = 0; i < _cells.Length; i++)
             {
@@ -189,6 +199,9 @@ namespace ThreadPuzzle.EditorTools.Levels
             return false;
         }
 
+        /// <summary>The spool (either colour of a double one) has an open cube to pull right now.</summary>
+        public bool Useful(LabSpool spool) => HasOpen(spool.Color) || (spool.IsDuo && HasOpen(spool.Second));
+
         public LabSpool Front(int column) => _front[column] < _columns[column].Count ? _columns[column][_front[column]] : null;
 
         public bool CanTap(int column)
@@ -230,6 +243,8 @@ namespace ThreadPuzzle.EditorTools.Levels
             _sent++;
             _rackColor.Add(spool.Color);
             _rackLeft.Add(spool.Count);
+            _rackColor2.Add(spool.IsDuo ? spool.Second : Empty);
+            _rackLeft2.Add(spool.IsDuo ? spool.SecondCount : 0);
             for (int c = 0; c < _columns.Length; c++) // every Rush spool still waiting has lost a move
             {
                 for (int r = _front[c]; r < _columns[c].Count; r++)
@@ -239,6 +254,10 @@ namespace ThreadPuzzle.EditorTools.Levels
             }
         }
 
+        /// <summary>
+        /// Every key spool that stands in front (or already went) has sent its key. Like the game (SpoolTray.FindLockedForKey),
+        /// a key goes to the lock that is front-most AT THAT MOMENT - row by row as the columns stand now, left to right.
+        /// </summary>
         private void CountKeys()
         {
             _keys = 0;
@@ -252,12 +271,52 @@ namespace ThreadPuzzle.EditorTools.Levels
                     }
                 }
             }
+
+            int opened = 0;
+            foreach (bool o in _opened)
+            {
+                opened += o ? 1 : 0;
+            }
+
+            while (opened < _keys)
+            {
+                int best = -1;
+                for (int i = 0; i < _locks.Count; i++)
+                {
+                    Vector2Int at = _locks[i];
+                    if (_opened[i] || at.y < _front[at.x])
+                    {
+                        continue;
+                    }
+
+                    if (best < 0 || Before(at, _locks[best]))
+                    {
+                        best = i;
+                    }
+                }
+
+                if (best < 0)
+                {
+                    break;
+                }
+
+                _opened[best] = true;
+                opened++;
+            }
+        }
+
+        /// <summary>Lock a stands before lock b in the tray as it is now (nearer the front row, then further left).</summary>
+        private bool Before(Vector2Int a, Vector2Int b)
+        {
+            int rowA = a.y - _front[a.x];
+            int rowB = b.y - _front[b.x];
+            return rowA < rowB || (rowA == rowB && a.x < b.x);
         }
 
         private bool IsHeld(int column, int row)
         {
             LabSpool spool = _columns[column][row];
-            return spool.Frozen > _sent || (spool.Locked && _locks.IndexOf(new Vector2Int(column, row)) >= _keys);
+            return spool.Frozen > _sent || (spool.Locked && !_opened[_locks.IndexOf(new Vector2Int(column, row))]);
         }
 
         private bool TryPartner(int column, int row, out Vector2Int partner)
@@ -299,7 +358,14 @@ namespace ThreadPuzzle.EditorTools.Levels
                 pulled = false;
                 for (int i = _rackColor.Count - 1; i >= 0; i--)
                 {
-                    int cell = FindOpen(_rackColor[i]);
+                    bool first = _rackLeft[i] > 0;
+                    int cell = first ? FindOpen(_rackColor[i]) : Empty;
+                    if (cell == Empty && _rackLeft2[i] > 0)
+                    {
+                        first = false;
+                        cell = FindOpen(_rackColor2[i]);
+                    }
+
                     if (cell == Empty)
                     {
                         continue;
@@ -316,10 +382,21 @@ namespace ThreadPuzzle.EditorTools.Levels
                     }
 
                     pulled = true;
-                    if (--_rackLeft[i] == 0)
+                    if (first)
+                    {
+                        _rackLeft[i]--;
+                    }
+                    else
+                    {
+                        _rackLeft2[i]--;
+                    }
+
+                    if (_rackLeft[i] == 0 && _rackLeft2[i] == 0) // a double spool leaves when BOTH halves are full
                     {
                         _rackColor.RemoveAt(i);
                         _rackLeft.RemoveAt(i);
+                        _rackColor2.RemoveAt(i);
+                        _rackLeft2.RemoveAt(i);
                     }
                 }
             }
@@ -378,7 +455,7 @@ namespace ThreadPuzzle.EditorTools.Levels
                     }
 
                     LabSpool spool = Front(c);
-                    if (pass == 2 || (pass == 0 && spool.Rush > 0) || (pass == 1 && HasOpen(spool.Color)))
+                    if (pass == 2 || (pass == 0 && spool.Rush > 0) || (pass == 1 && Useful(spool)))
                     {
                         picks.Add(c);
                     }
@@ -459,6 +536,11 @@ namespace ThreadPuzzle.EditorTools.Levels
                 key = (key << FrontBits) | (long)_front[c];
             }
 
+            foreach (bool o in _opened) // which locks the keys went to is part of the state too
+            {
+                key = (key << 1) | (o ? 1L : 0L);
+            }
+
             if (dead.Contains(key))
             {
                 return false;
@@ -469,13 +551,16 @@ namespace ThreadPuzzle.EditorTools.Levels
             int[] front = (int[])_front.Clone();
             int[] rackColor = _rackColor.ToArray();
             int[] rackLeft = _rackLeft.ToArray();
+            int[] rackColor2 = _rackColor2.ToArray();
+            int[] rackLeft2 = _rackLeft2.ToArray();
             int left = _left;
             int sent = _sent;
+            bool[] opened = (bool[])_opened.Clone();
             for (int pass = 0; pass < 2; pass++) // useful colours first: the found order is the natural one
             {
                 for (int c = 0; c < _columns.Length; c++)
                 {
-                    if (!CanTap(c) || HasOpen(Front(c).Color) != (pass == 0))
+                    if (!CanTap(c) || Useful(Front(c)) != (pass == 0))
                     {
                         continue;
                     }
@@ -495,9 +580,14 @@ namespace ThreadPuzzle.EditorTools.Levels
                     _rackColor.AddRange(rackColor);
                     _rackLeft.Clear();
                     _rackLeft.AddRange(rackLeft);
+                    _rackColor2.Clear();
+                    _rackColor2.AddRange(rackColor2);
+                    _rackLeft2.Clear();
+                    _rackLeft2.AddRange(rackLeft2);
                     _left = left;
                     _sent = sent;
                     _rushLost = false;
+                    _opened = (bool[])opened.Clone();
                     CountKeys();
                 }
             }

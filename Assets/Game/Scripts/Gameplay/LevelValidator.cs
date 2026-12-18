@@ -177,6 +177,11 @@ namespace ThreadPuzzle.Gameplay
                     {
                         _spoolCounts[entry.Color] += entry.Count;
                     }
+
+                    if (entry.IsDuo && entry.SecondColor >= 0 && entry.SecondColor < _spoolCounts.Length)
+                    {
+                        _spoolCounts[entry.SecondColor] += entry.SecondCount;
+                    }
                 }
             }
 

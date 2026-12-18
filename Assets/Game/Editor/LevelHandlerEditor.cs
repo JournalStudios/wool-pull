@@ -98,6 +98,12 @@ namespace ThreadPuzzle.EditorTools
                         spoolTotals[entry.Color] += entry.Count;
                         spoolCounts[entry.Color]++;
                     }
+
+                    if (entry.IsDuo && palette.IsValid(entry.SecondColor))
+                    {
+                        spoolTotals[entry.SecondColor] += entry.SecondCount;
+                        spoolCounts[entry.SecondColor]++;
+                    }
                 }
             }
 

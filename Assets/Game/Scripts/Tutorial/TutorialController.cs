@@ -337,6 +337,7 @@ namespace ThreadPuzzle.Tutorial
                 FeatureId.Frozen => _gameplay.FindTraySpool(TrayFeature.Frozen),
                 FeatureId.Chained => _gameplay.FindChainBreaker(),
                 FeatureId.Linked => _gameplay.FindTraySpool(TrayFeature.Linked),
+                FeatureId.Double => _gameplay.FindTraySpool(TrayFeature.Duo),
                 _ => null
             };
 

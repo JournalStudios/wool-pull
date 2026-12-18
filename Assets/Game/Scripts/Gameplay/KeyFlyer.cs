@@ -24,6 +24,9 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Key size at the top of its flight (1 = normal): it comes toward the player.")]
         [SerializeField, Min(1f)] private float _flyScale = 1.5f;
 
+        [Tooltip("The key model inside this flyer (its place, size and turn are matched to the spool's key at take-off).")]
+        [SerializeField] private Transform _model;
+
         [Header("Into the lock (keyhole space: Z points out of the lock)")]
         [Tooltip("Where the key stops in front of the keyhole before it goes in.")]
         [SerializeField] private Vector3 _hover = new(0.02f, -0.07f, 0.2f);
@@ -56,6 +59,12 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Spool this key opens. Runtime state.</summary>
         public Spool Target { get; private set; }
 
+        /// <summary>Spool this key came from (null for a key cube). Runtime state.</summary>
+        public Spool Source { get; private set; }
+
+        private Action<KeyFlyer> _onLaunch;
+        private TweenCallback _launch;
+
         private void Awake() => _arrived = Arrive;
 
         private void OnDestroy() => _flight?.Kill();
@@ -63,23 +72,68 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Flies from a world point to the target's padlock after a delay, goes in and turns; then onArrive (open the lock).</summary>
         public void Fly(Vector3 from, Spool target, float delay, Action<KeyFlyer> onArrive)
         {
-            if (!_captured)
-            {
-                _captured = true;
-                _restScale = transform.localScale;
-            }
-
+            Capture();
+            Source = null;
             Target = target;
             _onArrive = onArrive;
             _flight?.Kill();
+            SetModelVisible(true);
             _home = transform.parent;
             transform.SetPositionAndRotation(from, Quaternion.identity);
             transform.localScale = _restScale;
             transform.SetParent(target.LockPoint, true);
+            _flight = Flight(delay);
+        }
+
+        /// <summary>
+        /// The key of a tray spool: waits (hidden) while that spool slides to the front, then takes over the spool's key
+        /// exactly where it is - same place, size and turn, no jump in size (developer, 2026-12-18) - and flies to the
+        /// target's padlock, spinning, goes in and turns. onLaunch fires as it leaves (sound), onArrive when it has turned.
+        /// </summary>
+        public void FlyFrom(Spool source, Spool target, float delay, Action<KeyFlyer> onLaunch, Action<KeyFlyer> onArrive)
+        {
+            Capture();
+            Source = source;
+            Target = target;
+            _onLaunch = onLaunch;
+            _onArrive = onArrive;
+            _flight?.Kill();
+            SetModelVisible(false);
+            _launch ??= Launch;
+            _flight = DOTween.Sequence().AppendInterval(delay).AppendCallback(_launch);
+        }
+
+        private void Launch()
+        {
+            Transform key = Source != null ? Source.KeyModel : null;
+            if (key == null || Target == null)
+            {
+                Arrive();
+                return;
+            }
+
+            // Take the spool key's exact pose: rotation and world size of the model, then ride on the target's keyhole.
+            transform.localScale = _restScale;
+            Quaternion modelTurn = _model != null ? _model.localRotation : Quaternion.identity;
+            float modelSize = _model != null ? _model.localScale.x : 1f;
+            Transform parent = transform.parent;
+            float parentSize = parent != null ? parent.lossyScale.x : 1f;
+            transform.SetPositionAndRotation(key.position, key.rotation * Quaternion.Inverse(modelTurn));
+            transform.localScale = Vector3.one * (key.lossyScale.x / modelSize / parentSize);
+            Source.HideKey();
+            SetModelVisible(true);
+            _home = parent;
+            transform.SetParent(Target.LockPoint, true);
+            _onLaunch?.Invoke(this);
+            _flight = Flight(0f);
+        }
+
+        private Sequence Flight(float delay)
+        {
             Vector3 size = transform.localScale;
             Quaternion pose = Quaternion.Euler(_insertAngles);
             float settle = _duration * 0.3f;
-            _flight = DOTween.Sequence()
+            return DOTween.Sequence()
                 .AppendInterval(delay)
                 .Append(transform.DOLocalJump(_hover, _jumpPower, 1, _duration).SetEase(Ease.InOutQuad))
                 .Join(transform.DOLocalRotate(new Vector3(0f, _spins * FullTurn, 0f), _duration - settle, RotateMode.FastBeyond360))
@@ -91,13 +145,35 @@ namespace ThreadPuzzle.Gameplay
                 .OnComplete(_arrived);
         }
 
+        private void SetModelVisible(bool on)
+        {
+            if (_model != null)
+            {
+                _model.gameObject.SetActive(on);
+            }
+        }
+
+        private void Capture()
+        {
+            if (_captured)
+            {
+                return;
+            }
+
+            _captured = true;
+            _restScale = transform.localScale;
+        }
+
         /// <summary>Back to how it lies in the pool (level unloaded, or it has arrived).</summary>
         public void Stop()
         {
             _flight?.Kill();
             _flight = null;
             Target = null;
+            Source = null;
             _onArrive = null;
+            _onLaunch = null;
+            SetModelVisible(true);
             if (_home != null)
             {
                 transform.SetParent(_home, false);

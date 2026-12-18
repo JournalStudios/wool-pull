@@ -308,14 +308,13 @@ namespace ThreadPuzzle.Gameplay
         private Transform FindHiddenCube(Spool spool)
         {
             Vector3 near = spool.HasLastPull ? spool.LastPullPosition : _viewTransform.position;
-            return _figure.TryFindExposed(spool.ColorIndex, near, out YarnCube cube) ? cube.transform : null;
+            return TryFindExposedFor(spool, near, out YarnCube cube) ? cube.transform : null;
         }
 
         private bool TryPullNext(Spool spool)
         {
             Vector3 near = spool.HasLastPull ? spool.LastPullPosition : spool.PullPoint.position;
-            if (!_figure.TryTakeVisible(spool.ColorIndex, near, _viewTransform.position, spool.PullPoint.position,
-                    _config.VisibleFacingDot, out YarnCube cube))
+            if (!TryTakeVisibleFor(spool, near, out YarnCube cube))
             {
                 return false;
             }
@@ -328,7 +327,7 @@ namespace ThreadPuzzle.Gameplay
         private void StartPull(Spool spool, YarnCube cube)
         {
             _waitingTime = 0f;
-            spool.ReserveOne(_config.PullDuration);
+            spool.ReserveOne(cube.ColorIndex, _config.PullDuration);
             spool.LastPullPosition = cube.transform.position;
             spool.HasLastPull = true;
             _pullsInFlight++;
@@ -343,15 +342,21 @@ namespace ThreadPuzzle.Gameplay
 
         private void AttachThread(Spool spool, YarnCube cube)
         {
-            if (spool.Thread != null)
+            if (spool.Thread != null && spool.ThreadColor == cube.ColorIndex)
             {
                 spool.Thread.Retarget(cube);
                 return;
             }
 
+            if (spool.Thread != null)
+            {
+                spool.Thread.Retract(); // a double colour spool switches colour: the old thread snaps in, a new one shoots down
+            }
+
             ThreadLine thread = _threadPool.Get(transform);
-            thread.Play(cube, spool.PullPoint, _palette.GetColor(spool.ColorIndex), _onThreadDone, _onThreadHooked);
+            thread.Play(cube, spool.PullPoint, _palette.GetColor(cube.ColorIndex), _onThreadDone, _onThreadHooked);
             spool.Thread = thread;
+            spool.ThreadColor = cube.ColorIndex;
             _activeThreads.Add(thread);
         }
 
@@ -398,7 +403,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _pullsInFlight--;
-            spool.AddFilled(_config.FillPunch, _config.FillPunchDuration);
+            spool.AddFilled(cube.ColorIndex, _config.FillPunch, _config.FillPunchDuration);
             CubeUnravelled?.Invoke(spool);
             if (spool.IsComplete)
             {
@@ -424,12 +429,12 @@ namespace ThreadPuzzle.Gameplay
             spool.PlayPop(_config.SpoolPopDelay, _config.SpoolPopDuration, () => OnSpoolBurst(spool), () => OnSpoolPopped(spool));
         }
 
-        /// <summary>The shrinking spool bursts into dots of its own colour (sound and haptics follow the same moment).</summary>
+        /// <summary>The swollen spool bursts into dots of its own colour (sound and haptics follow the same moment).</summary>
         private void OnSpoolBurst(Spool spool)
         {
             if (_fx != null)
             {
-                _fx.SpoolDone(_rack.GetSlotPosition(spool.RackSlot), _palette.GetColor(spool.ColorIndex));
+                BurstDots(spool);
             }
 
             SpoolPopped?.Invoke(spool);
@@ -534,8 +539,7 @@ namespace ThreadPuzzle.Gameplay
             for (int slot = 0; slot < _rack.SlotCount; slot++)
             {
                 Spool spool = _rack.Get(slot);
-                if (spool != null && spool.State == SpoolState.InRack && spool.HasFreeCapacity
-                    && _figure.HasExposed(spool.ColorIndex))
+                if (spool != null && spool.State == SpoolState.InRack && spool.HasFreeCapacity && HasExposedFor(spool))
                 {
                     return true;
                 }

@@ -36,6 +36,8 @@ namespace ThreadPuzzle.Gameplay
         private Action<Spool> _onIceChipped;
         private Action<KeyFlyer> _onKeyArrived;
         private Action<Spool> _onSpoolAtFront;
+        private Action<Spool> _onSpoolAlreadyAtFront;
+        private Action<KeyFlyer> _onKeyLaunched;
         private Action<Spool> _onRushTick;
         private TweenCallback _autoSendNext;
         private TweenCallback _failRush;
@@ -96,6 +98,7 @@ namespace ThreadPuzzle.Gameplay
             _onIceChipped = OnIceChipped;
             _onKeyArrived = OnKeyArrived;
             _onSpoolAtFront = OnSpoolAtFront;
+            _onSpoolAlreadyAtFront = OnSpoolAlreadyAtFront;
             _onRushTick = OnRushTick;
             _autoSendNext = AutoSendNext;
             _failRush = FailRush;
@@ -282,11 +285,17 @@ namespace ThreadPuzzle.Gameplay
         {
             _playerTapped = false;
             LastFailReason = FailReason.RackFull;
-            _tray.NotifyFronts(_onSpoolAtFront);
+            _tray.NotifyFronts(_onSpoolAlreadyAtFront);
         }
 
-        /// <summary>A spool moved to the front of its column: if it carries a key, the key flies to the front-most padlock.</summary>
-        private void OnSpoolAtFront(Spool spool)
+        /// <summary>A spool moved to the front of its column: if it carries a key, the key flies to the front-most padlock
+        /// once the spool has slid into place (the key rides along on the spool until then).</summary>
+        private void OnSpoolAtFront(Spool spool) => SendSpoolKey(spool, _config.TrayShiftDuration + _config.KeyDelay);
+
+        /// <summary>Level start: a key spool that already stands in front sends its key after the usual short wait.</summary>
+        private void OnSpoolAlreadyAtFront(Spool spool) => SendSpoolKey(spool, _config.KeyDelay);
+
+        private void SendSpoolKey(Spool spool, float wait)
         {
             if (!spool.HasKey)
             {
@@ -299,13 +308,15 @@ namespace ThreadPuzzle.Gameplay
                 return; // no lock left: the key simply stays on its spool
             }
 
-            Vector3 from = spool.TakeKey();
+            spool.ReleaseKey();
             target.KeyIncoming = true;
             KeyFlyer flyer = _keyPool.Get(_poolRoot);
             _keyFlights.Add(flyer);
-            flyer.Fly(from, target, _config.KeyDelay, _onKeyArrived);
-            KeySent?.Invoke(spool);
+            _onKeyLaunched ??= OnKeyLaunched;
+            flyer.FlyFrom(spool, target, wait, _onKeyLaunched, _onKeyArrived);
         }
+
+        private void OnKeyLaunched(KeyFlyer flyer) => KeySent?.Invoke(flyer.Source);
 
         private void OnRushTick(Spool spool) => RushTicked?.Invoke(spool);
 
@@ -401,7 +412,7 @@ namespace ThreadPuzzle.Gameplay
                 }
 
                 Vector3 near = spool.HasLastPull ? spool.LastPullPosition : _viewTransform.position;
-                if (_figure.TryTakeExposed(spool.ColorIndex, near, _viewTransform.position, spool.PullPoint.position, out YarnCube cube))
+                if (TryTakeExposedFor(spool, near, out YarnCube cube))
                 {
                     StartPull(spool, cube);
                     return;
@@ -425,7 +436,7 @@ namespace ThreadPuzzle.Gameplay
             {
                 Spool front = _tray.GetFront(c);
                 float distance = Mathf.Abs(c - middle);
-                if (distance < bestDistance && _tray.CanTake(front, free) && _figure.HasExposed(front.ColorIndex))
+                if (distance < bestDistance && _tray.CanTake(front, free) && HasExposedFor(front))
                 {
                     bestDistance = distance;
                     best = front;
@@ -453,7 +464,7 @@ namespace ThreadPuzzle.Gameplay
                     continue;
                 }
 
-                if (_figure.HasExposed(front.ColorIndex))
+                if (HasExposedFor(front))
                 {
                     return front;
                 }

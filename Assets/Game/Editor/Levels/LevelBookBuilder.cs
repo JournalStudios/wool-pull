@@ -18,7 +18,7 @@ namespace ThreadPuzzle.EditorTools.Levels
         private const string LevelFolder = "Assets/Game/Resources/Levels/Level_";
         private const string FigureFolder = "Assets/Game/Levels/Figures/Figure_";
         private const int Slots = 5;
-        private const int Rows = 3;        // rows of a normal column that fit on screen above the power-up bar
+        private const int Rows = LevelBookSpools.VisibleRows; // blockers stay in the rows that show above the power-up bar
         private const int BasketRows = 5;  // a basket column: the front spool + up to 4 hidden in the basket
         private const int Tries = 400;
         private const int Games = 80;
@@ -29,6 +29,7 @@ namespace ThreadPuzzle.EditorTools.Levels
         private const int ReviveMoves = 3;      // GameConfig Rush Revive Moves
         private const float ReviveNeeded = 0.8f; // framework: common fails of a hard level are saved by ONE revive
         private const float InBand = 0.001f;
+        private const double AimedShare = 0.5; // hard levels: share of tries whose blockers are placed where they cost slots
 
         [MenuItem("Thread Puzzle/Levels/Rebuild All 50 Levels (Level Book)")]
         private static void BuildFromMenu() => Debug.Log("[LevelBook]\n" + Build(1, 50));
@@ -57,6 +58,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             }
 
             figure = LevelBookLength.Shape(figure, page); // thicker for play time, buried colours on medium / hard levels
+            figure = LevelBookSize.FixSmallColours(figure, page); // every colour 10+ cubes (a spool takes 10-20), same shape
 
             int[] cells = new int[figure.CellCount];
             int[] counts = new int[Colors];
@@ -70,21 +72,33 @@ namespace ThreadPuzzle.EditorTools.Levels
             }
 
             System.Random random = new(page.Level * 977);
+            int leastColumns = page.Columns;
             List<LabSpool>[] best = null;
             List<int> bestSolution = new();
             List<int> solution = new();
             float bestMiss = float.MaxValue;
             float bestRate = 0f;
             float bestRevive = 1f;
+            int bestSpools = int.MaxValue;
             bool hard = page.Tier >= Tier.Hard;
             int tries = 0;
             float[] depth = ColourDepths(cells, figure.Size);
             for (; tries < Tries && bestMiss > InBand; tries++)
             {
-                List<LabSpool> spools = Split(counts, page, random);
+                int want = LevelBookSpools.Plan(counts, page, leastColumns, random); // spools of 10-20: big figures get more spools and columns
+                List<LabSpool> spools = LevelBookSpools.Split(counts, page, want - page.Duo, random, depth);
+                if (!LevelBookDuos.Make(spools, page.Duo, random))
+                {
+                    continue;
+                }
+
                 Order(spools, depth, page.Tier, random);
                 List<LabSpool>[] columns = Deal(spools, page, random, out bool[] basket);
-                if (!Decorate(columns, basket, page, random))
+                if (page.Intro)
+                {
+                    LevelBookDuos.ToFront(columns);
+                }
+                if (!Decorate(columns, basket, page, random, depth))
                 {
                     continue;
                 }
@@ -104,8 +118,10 @@ namespace ThreadPuzzle.EditorTools.Levels
                     miss += Mathf.Max(0f, ReviveNeeded - revive);
                 }
 
-                if (miss < bestMiss)
+                // equally far from the band (a picture can't be lost): the tray with fewer spools wins - fewer taps, quicker level
+                if (miss < bestMiss - InBand || (miss < bestMiss + InBand && spools.Count < bestSpools))
                 {
+                    bestSpools = spools.Count;
                     bestMiss = miss;
                     bestRate = rate;
                     bestRevive = revive;
@@ -166,83 +182,6 @@ namespace ThreadPuzzle.EditorTools.Levels
         }
 
         // ---------- spools ----------
-
-        /// <summary>Cuts every colour's cubes into spools so the level has about page.Spools of them (never more than fit on screen).</summary>
-        private static List<LabSpool> Split(int[] counts, Page page, System.Random random)
-        {
-            int room = ((page.Columns - page.Baskets) * Rows) + (page.Baskets * BasketRows);
-            int want = Mathf.Min(page.Spools, room);
-            int total = 0;
-            int used = 0;
-            foreach (int n in counts)
-            {
-                total += n;
-            }
-
-            // Easy levels: spools in proportion to the cubes. Medium and hard ones try uneven cuts too (a small buried colour
-            // in several little spools), because with 5 slots only many "useless for now" spools make a level hard.
-            bool uneven = page.Tier >= Tier.Normal; // medium too: a hidden colour in several small spools is what makes 5 slots fill up
-            float power = uneven ? 0.15f + (0.85f * (float)random.NextDouble()) : 1f;
-            float[] weight = new float[Colors];
-            float weights = 0f;
-            for (int c = 0; c < Colors; c++)
-            {
-                weight[c] = counts[c] > 0 ? Mathf.Pow(counts[c], power) * (uneven ? 0.6f + (0.8f * (float)random.NextDouble()) : 1f) : 0f;
-                weights += weight[c];
-            }
-
-            int[] parts = new int[Colors];
-            for (int c = 0; c < Colors; c++)
-            {
-                if (counts[c] > 0)
-                {
-                    parts[c] = Mathf.Clamp(Mathf.RoundToInt(weight[c] * want / weights), 1, counts[c]);
-                    used += parts[c];
-                }
-            }
-
-            while (used != want) // give to / take from the colour with the biggest / smallest spools
-            {
-                int pick = -1;
-                float edge = used < want ? 0f : float.MaxValue;
-                for (int c = 0; c < Colors; c++)
-                {
-                    if (counts[c] == 0 || (used > want && parts[c] <= 1) || (used < want && parts[c] >= counts[c]))
-                    {
-                        continue;
-                    }
-
-                    float size = counts[c] / (float)parts[c];
-                    if (used < want ? size > edge : size < edge)
-                    {
-                        edge = size;
-                        pick = c;
-                    }
-                }
-
-                if (pick < 0)
-                {
-                    break;
-                }
-
-                parts[pick] += used < want ? 1 : -1;
-                used += used < want ? 1 : -1;
-            }
-
-            List<LabSpool> spools = new();
-            for (int c = 0; c < Colors; c++)
-            {
-                int left = counts[c];
-                for (int k = parts[c]; k > 0; k--)
-                {
-                    int size = k == 1 ? left : Mathf.Clamp(Mathf.RoundToInt(left / (float)k * (0.85f + (0.3f * (float)random.NextDouble()))), 1, left - (k - 1));
-                    spools.Add(new LabSpool(c, size));
-                    left -= size;
-                }
-            }
-
-            return spools;
-        }
 
         /// <summary>
         /// The order the spools are dealt in (first = front row). Easy: colours on the outside of the figure come first,
@@ -361,7 +300,7 @@ namespace ThreadPuzzle.EditorTools.Levels
                 for (int k = 0; k < page.Columns; k++)
                 {
                     int c = (start + k) % page.Columns;
-                    int room = basket[c] ? BasketRows : Rows;
+                    int room = basket[c] ? BasketRows : page.Rows;
                     // a basket column fills up first to 3 (so it really hides something), the rest evenly
                     float ratio = columns[c].Count >= room ? float.MaxValue : basket[c] && columns[c].Count < Rows ? -1f + (columns[c].Count * 0.1f) : columns[c].Count / (float)room;
                     if (ratio < fill)
@@ -383,9 +322,38 @@ namespace ThreadPuzzle.EditorTools.Levels
         // ---------- blockers ----------
 
         /// <summary>Puts the page's blockers on free spools. False = this deal has no room for them.</summary>
-        private static bool Decorate(List<LabSpool>[] columns, bool[] basket, Page page, System.Random random)
+        private static bool Decorate(List<LabSpool>[] columns, bool[] basket, Page page, System.Random random, float[] depth)
         {
             HashSet<Vector2Int> used = new();
+            // hard / super hard (design review 2026-12-18): in about half the tries the blockers go where they cost slots -
+            // ice on spools of the OUTSIDE colour in the front row (the useful ones wait), a rope from an outside colour to a
+            // buried one (2 slots, one of them stuck). The search keeps whichever lands in the band.
+            bool aimed = page.Tier >= Tier.Hard && random.NextDouble() < AimedShare;
+            float shallow = float.MaxValue;
+            float deep = 0f;
+            foreach (List<LabSpool> column in columns)
+            {
+                foreach (LabSpool spool in column)
+                {
+                    shallow = Mathf.Min(shallow, depth[spool.Color]);
+                    deep = Mathf.Max(deep, depth[spool.Color]);
+                }
+            }
+
+            float middle = (shallow + deep) * 0.5f;
+            System.Predicate<LabSpool> outside = aimed ? spool => depth[spool.Color] < middle : null;
+            System.Predicate<LabSpool> buried = aimed ? spool => depth[spool.Color] >= middle : null;
+            for (int c = 0; c < columns.Length; c++) // one feature per spool: a double colour spool carries nothing else
+            {
+                for (int r = 0; r < columns[c].Count; r++)
+                {
+                    if (columns[c][r].IsDuo)
+                    {
+                        used.Add(new Vector2Int(c, r));
+                    }
+                }
+            }
+
             for (int k = 0; k < page.Locks; k++)
             {
                 if (!Pick(columns, basket, used, random, page.Intro ? 0 : 0, page.Intro ? 0 : Rows - 1, -1, out Vector2Int padlock)
@@ -400,8 +368,8 @@ namespace ThreadPuzzle.EditorTools.Levels
 
             for (int k = 0; k < page.Links; k++)
             {
-                if (!Pick(columns, basket, used, random, 0, page.Intro ? 0 : 1, -1, out Vector2Int a)
-                    || !Pick(columns, basket, used, random, 0, page.Intro ? 0 : 1, a.x, out Vector2Int b))
+                if (!Pick(columns, basket, used, random, 0, page.Intro ? 0 : 1, -1, out Vector2Int a, outside)
+                    || !Pick(columns, basket, used, random, 0, page.Intro ? 0 : 1, a.x, out Vector2Int b, buried))
                 {
                     return false;
                 }
@@ -414,7 +382,7 @@ namespace ThreadPuzzle.EditorTools.Levels
 
             foreach (int count in page.Frozen)
             {
-                if (!Pick(columns, basket, used, random, 0, page.Intro ? 0 : 1, -1, out Vector2Int at))
+                if (!Pick(columns, basket, used, random, 0, page.Intro || aimed ? 0 : 1, -1, out Vector2Int at, outside))
                 {
                     return false;
                 }
@@ -447,14 +415,14 @@ namespace ThreadPuzzle.EditorTools.Levels
 
         /// <summary>A random free spool in rows minRow..maxRow, outside basket columns and outside column 'avoid'.</summary>
         private static bool Pick(List<LabSpool>[] columns, bool[] basket, HashSet<Vector2Int> used, System.Random random, int minRow, int maxRow, int avoid,
-            out Vector2Int cell)
+            out Vector2Int cell, System.Predicate<LabSpool> only = null)
         {
             List<Vector2Int> free = new();
             for (int c = 0; c < columns.Length; c++)
             {
                 for (int r = minRow; r <= maxRow && r < columns[c].Count && !basket[c] && c != avoid; r++)
                 {
-                    if (!used.Contains(new Vector2Int(c, r)))
+                    if (!used.Contains(new Vector2Int(c, r)) && (only == null || only(columns[c][r])))
                     {
                         free.Add(new Vector2Int(c, r));
                     }
@@ -509,6 +477,8 @@ namespace ThreadPuzzle.EditorTools.Levels
                     entry.FindPropertyRelative("_locked").boolValue = spool.Locked;
                     entry.FindPropertyRelative("_key").boolValue = spool.Key;
                     entry.FindPropertyRelative("_rush").intValue = spool.Rush;
+                    entry.FindPropertyRelative("_secondColor").intValue = spool.IsDuo ? spool.Second : 0;
+                    entry.FindPropertyRelative("_secondCount").intValue = spool.IsDuo ? spool.SecondCount : 0;
                 }
             }
 

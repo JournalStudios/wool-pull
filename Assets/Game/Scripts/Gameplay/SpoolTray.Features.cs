@@ -43,9 +43,9 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>Shuffle leaves special spools (frozen / chained / locked / linked) where they are.</summary>
+        /// <summary>Shuffle leaves special spools (frozen / chained / locked / linked / double colour) where they are.</summary>
         private static bool IsShuffleFree(Spool spool) =>
-            !spool.IsBlocked && spool.LinkPartner == null && !spool.HasRush && !spool.HasKey && !spool.BasketColumn;
+            !spool.IsBlocked && spool.LinkPartner == null && !spool.HasRush && !spool.HasKey && !spool.BasketColumn && !spool.IsDuo;
 
         /// <summary>Yarn-basket column: every spool behind the front one waits unseen in a basket standing in the second row.</summary>
         private void FillBasket(int columnIndex, List<Spool> column, Transform parent)
@@ -315,6 +315,7 @@ namespace ThreadPuzzle.Gameplay
             TrayFeature.Linked => spool.LinkPartner != null,
             TrayFeature.Locked => spool.IsLocked,
             TrayFeature.Mystery => spool.IsMystery,
+            TrayFeature.Duo => spool.IsDuo,
             _ => false
         };
 
@@ -337,6 +338,7 @@ namespace ThreadPuzzle.Gameplay
         Chained,
         Linked,
         Locked,
-        Mystery
+        Mystery,
+        Duo
     }
 }

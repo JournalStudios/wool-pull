@@ -132,17 +132,22 @@ namespace ThreadPuzzle.Gameplay
             }
         }
 
-        /// <summary>The key leaves this spool; returns where it was (the flying key starts there).</summary>
-        public Vector3 TakeKey()
+        /// <summary>
+        /// The key is promised to a lock (model, at once: it can't be sent twice) but stays drawn on the spool until the
+        /// flying key takes over (HideKey) - so it rides along while the spool slides to the front.
+        /// </summary>
+        public void ReleaseKey() => HasKey = false;
+
+        /// <summary>Where the key is drawn on this spool (null = no key part).</summary>
+        public Transform KeyModel => _keyHolder != null ? _keyHolder.Model : null;
+
+        /// <summary>The flying key has taken over: the spool's own key goes.</summary>
+        public void HideKey()
         {
-            HasKey = false;
-            Vector3 from = _keyHolder != null ? _keyHolder.transform.position : transform.position;
             if (_keyHolder != null)
             {
                 _keyHolder.Show(false);
             }
-
-            return from;
         }
 
         /// <summary>Hides the spool inside a yarn basket at this place (level start).</summary>

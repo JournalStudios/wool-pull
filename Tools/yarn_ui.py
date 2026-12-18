@@ -670,7 +670,7 @@ def icons():
     save(booster_icon("pick", 2, size=300, fit_to=276, outline=8, inner=5, ss=2), "yarn_pic_pick")
     save(booster_icon("shuffle", 2, size=300, fit_to=276, outline=8, inner=5, ss=2), "yarn_pic_shuffle")
 
-    for name in ("mystery", "frozen", "linked", "key", "rush", "basket"):
+    for name in ("mystery", "frozen", "linked", "key", "rush", "basket", "duo"):
         pic = outlined(fit(trimmed("render_" + name), 560, 300), 4)
         save(pic, "yarn_feat_" + name)
     save(outlined(fit(trimmed("render_fail"), 520, 226), 4), "yarn_pic_fail")

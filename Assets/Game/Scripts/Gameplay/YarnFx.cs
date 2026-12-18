@@ -180,6 +180,15 @@ namespace ThreadPuzzle.Gameplay
 
         public void SpoolDone(Vector3 position, Color color) => Burst(_popRing, InFront(position), color, _popBurst);
 
+        /// <summary>A double colour spool pops: the same burst, half the dots in each of its two colours.</summary>
+        public void SpoolDone(Vector3 position, Color first, Color second)
+        {
+            Vector3 at = InFront(position);
+            int half = _popBurst / 2;
+            Burst(_popRing, at, first, _popBurst - half);
+            Burst(_popRing, at, second, half);
+        }
+
         public void MysteryRevealed(Vector3 position)
         {
             if (_sparkle == null)

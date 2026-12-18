@@ -23,7 +23,7 @@ namespace ThreadPuzzle.Core
         [Tooltip("Seconds a full spool (badge at 0) waits in its socket before it pops.")]
         [SerializeField, Min(0f)] private float _spoolPopDelay = 0.1f;
 
-        [Tooltip("Seconds of the pop itself (quick swell, then gone). The slot frees when it ends.")]
+        [Tooltip("Seconds a full spool takes to swell before it bursts (gone at once, dots fly). The slot frees at the burst.")]
         [SerializeField, Min(0.01f)] private float _spoolPopDuration = 0.2f;
 
         [Tooltip("Arc height (metres) of the jump from tray to rack slot.")]

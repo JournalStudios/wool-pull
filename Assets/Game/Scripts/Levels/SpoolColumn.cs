@@ -35,6 +35,12 @@ namespace ThreadPuzzle.Levels
         [Tooltip("Key spool: carries a key. When it reaches the FRONT of its column the key flies to the front-most locked spool and opens it. Never put it behind the lock it must open.")]
         [SerializeField] private bool _key;
 
+        [Tooltip("Double colour spool: cubes of the SECOND colour (Second Color) it also takes - the right half of the spool. 0 = a normal spool. The badge shows Count + this. Can be mystery, frozen or linked; never locked, a key, a bomb or in a basket.")]
+        [SerializeField, Min(0)] private int _secondCount;
+
+        [Tooltip("Double colour spool only: YarnPalette colour of its second half (must differ from Color).")]
+        [SerializeField] private int _secondColor;
+
         [Tooltip("Rush spool: a clock with this many moves. It drops by 1 every time ANOTHER spool is sent to the rack; the spool must be sent before it hits 0 or the level fails. 0 = no clock.")]
         [SerializeField, Min(0)] private int _rush;
 
@@ -52,6 +58,15 @@ namespace ThreadPuzzle.Levels
         public bool Key => _key;
         public int Rush => _rush;
 
+        /// <summary>A double colour spool takes SecondCount cubes of SecondColor as well.</summary>
+        public bool IsDuo => _secondCount > 0;
+
+        public int SecondColor => _secondColor;
+        public int SecondCount => _secondCount;
+
+        /// <summary>All cubes this spool pulls (both halves of a double colour spool).</summary>
+        public int Total => _count + _secondCount;
+
         public SpoolEntry(int color, int count, bool mystery = false)
         {
             _color = color;
@@ -64,6 +79,8 @@ namespace ThreadPuzzle.Levels
             _locked = false;
             _key = false;
             _rush = 0;
+            _secondCount = 0;
+            _secondColor = 0;
         }
     }
 

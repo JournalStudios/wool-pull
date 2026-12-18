@@ -70,6 +70,20 @@ namespace ThreadPuzzle.Gameplay
                     spool.Setup(color, entry.Count, palette.GetPlasticMaterial(color), palette.GetPlasticFadeMaterial(color),
                         palette.GetWoundMaterial(color), entry.Mystery && column.Count > Front);
                     spool.TrayColumn = c;
+                    if (entry.IsDuo)
+                    {
+                        int second = entry.SecondColor;
+                        if (palette.IsValid(second) && second != color)
+                        {
+                            spool.SetDuo(second, entry.SecondCount, palette.GetPlasticMaterial(second), palette.GetPlasticFadeMaterial(second),
+                                palette.GetWoundMaterial(color), palette.GetWoundMaterial(second));
+                        }
+                        else
+                        {
+                            Debug.LogWarning($"[SpoolTray] Column {c} row {r}: double colour spool has an invalid second colour {second} - it is a normal spool.");
+                        }
+                    }
+
                     spool.SetBlockers(entry.Frozen, entry.Chained, entry.Locked);
                     spool.SetExtras(entry.Rush, entry.Key);
                     spool.SetPose(GetPosition(c, column.Count), _spoolRotation);

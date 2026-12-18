@@ -53,17 +53,26 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Where the key goes in: an empty at the keyhole, its Z axis pointing out of the lock.")]
         [SerializeField] private Transform _keyhole;
 
-        [Tooltip("Metres the shackle jumps up when the lock opens.")]
-        [SerializeField, Min(0f)] private float _shackleLift = 0.045f;
+        [Tooltip("Fades the opened padlock out (see-through twins of its materials).")]
+        [SerializeField] private FadeGroup _lockFade;
 
-        [Tooltip("Degrees the shackle swings aside when the lock opens.")]
-        [SerializeField] private float _shackleSwing = 38f;
+        [Tooltip("Metres the shackle jumps up when the lock opens (its free leg comes out of the body).")]
+        [SerializeField, Min(0f)] private float _shackleLift = 0.06f;
 
-        [Tooltip("Seconds the open padlock hangs there before it drops away.")]
+        [Tooltip("Seconds of that jump.")]
+        [SerializeField, Min(0.01f)] private float _shackleLiftTime = 0.12f;
+
+        [Tooltip("Degrees the shackle swings open around its other leg, like a real padlock opening to one side. Negative = it swings past the player's side; about -170 ends with the bow beside the lock, in its plane, where the spool's top disc can't hide it.")]
+        [SerializeField] private float _shackleSwing = 110f;
+
+        [Tooltip("Seconds of that swing.")]
+        [SerializeField, Min(0.01f)] private float _shackleSwingTime = 0.24f;
+
+        [Tooltip("Seconds the open padlock stays before it fades.")]
         [SerializeField, Min(0f)] private float _openHold = 0.16f;
 
-        [Tooltip("Metres the open padlock drops as it shrinks away.")]
-        [SerializeField, Min(0f)] private float _lockDrop = 0.3f;
+        [Tooltip("Seconds the open padlock takes to fade out (it keeps its size and place).")]
+        [SerializeField, Min(0.01f)] private float _lockFadeTime = 0.3f;
 
         [Header("Break")]
         [Tooltip("Seconds a blocker takes to burst away when it breaks.")]
@@ -86,6 +95,7 @@ namespace ThreadPuzzle.Gameplay
         private Tween _iceTween;
         private Tween _chainTween;
         private Tween _lockTween;
+        private TweenCallback<float> _setLockAlpha;
         private Tween _labelTween;
         private Sequence _hitTween;
         private Quaternion _iceRotation = Quaternion.identity;
@@ -207,7 +217,10 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Where a flying key goes in (null when the lock has no keyhole set).</summary>
         public Transform Keyhole => _keyhole;
 
-        /// <summary>The key turned: the shackle jumps open, the padlock hangs a blink, then drops and shrinks away.</summary>
+        /// <summary>
+        /// The key turned: like a real padlock (developer, 2026-12-18) the shackle jumps up out of the body, swings open
+        /// to one side around its other leg, the open padlock stays a moment and then fades out - same size, same place.
+        /// </summary>
         public void BreakLock()
         {
             if (_lock == null || !_lock.gameObject.activeSelf)
@@ -223,17 +236,20 @@ namespace ThreadPuzzle.Gameplay
 
             _lockTween?.Kill();
             RestLock();
-            float open = _breakDuration * 0.5f;
-            _lockTween = DOTween.Sequence()
-                .Append(_shackle.DOLocalMove(_shacklePosition + (Vector3.up * _shackleLift), open).SetEase(Ease.OutBack))
-                .Join(_shackle.DOLocalRotate(_shackleAngles + new Vector3(0f, _shackleSwing, 0f), open).SetEase(Ease.OutBack))
-                .Join(_lock.DOPunchScale(_lockScale * 0.14f, open, 5, 0.5f))
-                .AppendInterval(_openHold)
-                .Append(_lock.DOLocalMove(_lockPosition + (Vector3.down * _lockDrop), _breakDuration).SetEase(Ease.InQuad))
-                .Join(_lock.DOLocalRotate(_lockAngles + new Vector3(0f, 0f, -35f), _breakDuration).SetEase(Ease.InQuad))
-                .Join(_lock.DOScale(Vector3.zero, _breakDuration).SetEase(Ease.InQuad))
-                .OnComplete(HideLock);
+            _setLockAlpha ??= SetLockAlpha;
+            Sequence open = DOTween.Sequence()
+                .Append(_shackle.DOLocalMove(_shacklePosition + (Vector3.up * _shackleLift), _shackleLiftTime).SetEase(Ease.OutQuad))
+                .Append(_shackle.DOLocalRotate(_shackleAngles + new Vector3(0f, _shackleSwing, 0f), _shackleSwingTime, RotateMode.FastBeyond360).SetEase(Ease.OutBack))
+                .AppendInterval(_openHold);
+            if (_lockFade != null)
+            {
+                open.Append(DOVirtual.Float(1f, 0f, _lockFadeTime, _setLockAlpha).SetEase(Ease.InQuad));
+            }
+
+            _lockTween = open.OnComplete(HideLock);
         }
+
+        private void SetLockAlpha(float alpha) => _lockFade.SetAlpha(alpha);
 
         private void HideLock()
         {
@@ -251,6 +267,11 @@ namespace ThreadPuzzle.Gameplay
 
             _lock.localScale = _lockScale;
             _lock.SetLocalPositionAndRotation(_lockPosition, Quaternion.Euler(_lockAngles));
+            if (_lockFade != null)
+            {
+                _lockFade.Restore();
+            }
+
             if (_shackle != null)
             {
                 _shackle.SetLocalPositionAndRotation(_shacklePosition, Quaternion.Euler(_shackleAngles));

@@ -17,7 +17,7 @@ MonoBehaviour:
   _trayShiftDuration: 0.2
   _mysteryRevealDelay: 0.03
   _spoolPopDelay: 0.1
-  _spoolPopDuration: 0.2
+  _spoolPopDuration: 0.14
   _spoolJumpPower: 0.6
   _cubeSpacing: 0.92
   _pullDuration: 0.1

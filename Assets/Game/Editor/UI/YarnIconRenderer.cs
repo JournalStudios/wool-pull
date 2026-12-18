@@ -101,6 +101,8 @@ namespace ThreadPuzzle.EditorTools.UI
                 count.text = inside.Length.ToString();
                 count.ForceMeshUpdate();
             });
+            Picture("render_duo", PictureWidth, PictureHeight, 0.40f, () => Duo(Spool("Pink", Vector3.zero, true), "Pink", "Blue"));
+
             Object.DestroyImmediate(_gold);
             Debug.Log("[YarnIconRenderer] Icons rendered to " + OutputFolder + " - now run Tools/yarn_ui.py.");
         }
@@ -140,6 +142,12 @@ namespace ThreadPuzzle.EditorTools.UI
             finally
             {
                 Object.DestroyImmediate(_root.gameObject);
+                foreach (Mesh band in _bands)
+                {
+                    Object.DestroyImmediate(band);
+                }
+
+                _bands.Clear();
                 if (target != null)
                 {
                     target.Release();
@@ -232,6 +240,45 @@ namespace ThreadPuzzle.EditorTools.UI
                 renderer.enabled = true;
             }
         }
+
+        /// <summary>Double colour spool: the split bobbin (left = first colour, right = second) wound in two bands, first colour on top.</summary>
+        private static void Duo(GameObject spool, string first, string second)
+        {
+            Transform visual = spool.transform.Find("Visual");
+            MeshRenderer body = visual.Find("Body").GetComponent<MeshRenderer>();
+            body.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Game/Art/Generated/BobbinSplit.asset");
+            body.sharedMaterials = new[] { _palette.GetPlasticMaterial(ColorIndex(first)), _palette.GetPlasticMaterial(ColorIndex(second)) };
+            MeshFilter upper = visual.Find("Coils").GetComponent<MeshFilter>();
+            Transform lowerPart = visual.Find("CoilsB");
+            if (lowerPart == null)
+            {
+                return;
+            }
+
+            MeshFilter lower = lowerPart.GetComponent<MeshFilter>();
+            Mesh full = upper.sharedMesh;
+            int indices = (int)full.GetIndexCount(0);
+            int split = indices / 2 / Quad * Quad;
+            upper.sharedMesh = Band(full, 0, split);
+            lower.sharedMesh = Band(full, split, indices - split);
+            MeshRenderer lowerRenderer = lower.GetComponent<MeshRenderer>();
+            lowerRenderer.sharedMaterial = _palette.GetWoundMaterial(ColorIndex(second));
+            lowerRenderer.enabled = true;
+        }
+
+        private const int Quad = 6;
+
+        /// <summary>A copy of the yarn spiral that draws only part of the strand (destroyed with the stage).</summary>
+        private static Mesh Band(Mesh full, int start, int count)
+        {
+            Mesh band = Object.Instantiate(full);
+            band.hideFlags = HideFlags.HideAndDontSave;
+            band.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(start, count), UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+            _bands.Add(band);
+            return band;
+        }
+
+        private static readonly System.Collections.Generic.List<Mesh> _bands = new();
 
         /// <summary>The real mystery cloth with its question mark (no glint caught in the photo).</summary>
         private static void Cover(GameObject spool)

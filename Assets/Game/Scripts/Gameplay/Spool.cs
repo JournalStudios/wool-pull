@@ -74,17 +74,8 @@ namespace ThreadPuzzle.Gameplay
         [SerializeField, Min(0f)] private float _flyRock = 9f;
 
         [Header("Pop")]
-        [Tooltip("Scale multiplier of the quick swell right before a full spool disappears.")]
-        [SerializeField, Min(1f)] private float _popSwell = 1.08f;
-
-        [Tooltip("Metres the spool lifts out of its socket while it shrinks away.")]
-        [SerializeField, Min(0f)] private float _popRise = 0.16f;
-
-        [Tooltip("Share of the pop spent swelling (the rest is the lift + shrink).")]
-        [SerializeField, Range(0.05f, 0.95f)] private float _popSwellShare = 0.45f;
-
-        [Tooltip("When the dots burst out, as a share of the shrink (0 = as it starts shrinking, 1 = when it is gone).")]
-        [SerializeField, Range(0f, 1f)] private float _popBurstAt = 0.4f;
+        [Tooltip("How big a full spool swells right before it bursts (1.15 = 15 % bigger). At the top of the swell it is gone at once and its dots burst out, like a popped balloon.")]
+        [SerializeField, Min(1f)] private float _popSwell = 1.15f;
 
         [Header("Waiting (back of tray)")]
         [Tooltip("Badge text alpha while the spool waits behind the front one (its body uses the palette's see-through plastic of the SAME colour).")]
@@ -245,6 +236,7 @@ namespace ThreadPuzzle.Gameplay
 
             _plasticMaterial = plasticMaterial;
             _plasticFadeMaterial = plasticFadeMaterial != null ? plasticFadeMaterial : plasticMaterial;
+            ResetDuo();
             _winding.ResetYarn(count, woundMaterial);
 
             _isDimmed = true;
@@ -398,11 +390,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _isDimmed = value;
-            Material material = value ? _plasticFadeMaterial : _plasticMaterial;
-            for (int i = 0; i < _colorRenderers.Length; i++)
-            {
-                _colorRenderers[i].sharedMaterial = material;
-            }
+            ApplyPlastic();
 
             if (_countText != null)
             {
@@ -417,19 +405,19 @@ namespace ThreadPuzzle.Gameplay
             transform.SetPositionAndRotation(position, rotation);
         }
 
-        /// <summary>A cube was assigned and unravels in cubeDuration seconds: keep rolling its yarn on.</summary>
-        public void ReserveOne(float cubeDuration)
+        /// <summary>A cube of this colour was assigned and unravels in cubeDuration seconds: keep rolling its yarn on.</summary>
+        public void ReserveOne(int color, float cubeDuration)
         {
-            Reserved++;
-            _winding.SetProgress(Filled, Reserved);
-            _winding.Roll(cubeDuration);
+            int band = ReserveBand(color);
+            ShowProgress();
+            _winding.Roll(band, cubeDuration);
         }
 
-        /// <summary>A cube's yarn is on: count down + a tiny punch on top of the roll (spam-safe).</summary>
-        public void AddFilled(float punch, float punchDuration)
+        /// <summary>A cube's yarn (of this colour) is on: count down + a tiny punch on top of the roll (spam-safe).</summary>
+        public void AddFilled(int color, float punch, float punchDuration)
         {
-            Filled++;
-            _winding.SetProgress(Filled, Reserved);
+            FillBand(color);
+            ShowProgress();
             RefreshBadge();
             PlayPunch(punch, punchDuration);
         }
@@ -483,24 +471,23 @@ namespace ThreadPuzzle.Gameplay
         }
 
         /// <summary>
-        /// Full spool: rests for a moment, swells a little, then lifts out of its socket and shrinks to nothing. onBurst
-        /// fires while it is still shrinking (dots + sound come out of it), onDone when it is gone (the slot frees).
+        /// Full spool, like a balloon (developer, 2026-12-18): rests for a moment, swells, and at the top of the swell it
+        /// is gone at once and bursts - onBurst (dots, sound, haptic) and onDone (the slot frees) fire on that same frame.
         /// </summary>
         public void PlayPop(float holdDelay, float duration, TweenCallback onBurst, TweenCallback onDone)
         {
             ResetFeedback();
             _moveTween?.Kill();
             StopWinding();
-            float swell = duration * _popSwellShare;
-            float shrink = duration - swell;
-            float shrinkStart = holdDelay + swell;
             _moveTween = DOTween.Sequence()
-                .Insert(holdDelay, transform.DOScale(_baseScale * _popSwell, swell).SetEase(Ease.OutQuad))
-                .Insert(shrinkStart, transform.DOScale(Vector3.zero, shrink).SetEase(Ease.InQuad))
-                .Insert(shrinkStart, transform.DOMove(transform.position + (Vector3.up * _popRise), shrink).SetEase(Ease.OutQuad))
-                .InsertCallback(shrinkStart + (shrink * _popBurstAt), onBurst)
+                .Insert(holdDelay, transform.DOScale(_baseScale * _popSwell, duration).SetEase(Ease.OutQuad))
+                .AppendCallback(HideForBurst)
+                .AppendCallback(onBurst)
                 .OnComplete(onDone);
         }
+
+        /// <summary>The popped spool vanishes on the spot (it goes back to the pool right after).</summary>
+        private void HideForBurst() => transform.localScale = Vector3.zero;
 
         /// <summary>"Rack is full" shake. Kills the old one and resets first so spam never drifts the spool.</summary>
         public void PlayDenied(float strength, float duration)

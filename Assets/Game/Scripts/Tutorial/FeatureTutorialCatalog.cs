@@ -14,7 +14,8 @@ namespace ThreadPuzzle.Tutorial
         KeyLock,
         Hidden,
         Rush,
-        Basket
+        Basket,
+        Double
     }
 
     /// <summary>One feature intro: which level shows it, the popup text / icon.</summary>

@@ -9,6 +9,12 @@ namespace ThreadPuzzle.Gameplay
     /// </summary>
     public sealed class SpoolKey : MonoBehaviour
     {
+        [Tooltip("The key model: the flying key starts exactly where it is, as big and turned the same way.")]
+        [SerializeField] private Transform _model;
+
+        /// <summary>Where the key is drawn (the flying key copies its place, size and turn).</summary>
+        public Transform Model => _model != null ? _model : transform;
+
         public void Show(bool on) => gameObject.SetActive(on);
     }
 }
