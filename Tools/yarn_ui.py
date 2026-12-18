@@ -551,12 +551,14 @@ def build():
     purse[..., 3:] = np.maximum(purse[..., 3:], inner * PILL_OPACITY)
     stitches(purse, 16, 12, 9, 3, alpha=0.55, solid=0.3)
     save(purse, "yarn_coin_bar")
-    clock = slice9(recolour(lb, 0), 270, 92, (46, 40, 46, 40))  # lives: the "next life in" timer pill, same as the coin bar
-    solid = cv2.erode((clock[..., 3] > 0.3).astype(np.uint8), np.ones((7, 7), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)[..., None]
-    inner = np.clip((1 - clock[..., 3:]) / 0.45, 0, 1) * solid
-    clock[..., :3] = clock[..., :3] * (1 - inner) + np.array(PILL_FILL) * inner
-    clock[..., 3:] = np.maximum(clock[..., 3:], inner * PILL_OPACITY)
-    stitches(clock, 16, 12, 9, 3, alpha=0.55, solid=0.3)
+    # lives: the "next life in" timer bar (developer 2026-12-18: no outline, a rectangle - not a capsule). Senior
+    # designer + artist pick "B" (Tools/ui_themes/timer_previews.py): 6 px corners still read as a rectangle, solid
+    # navy, a quiet stitch (#9FB2D6 at 75 %, 2 px, 10 / 6 dashes, 8 px in) so the digits stay the loudest thing.
+    clock_mask = Image.new("L", (270 * 4, 92 * 4), 0)
+    ImageDraw.Draw(clock_mask).rounded_rectangle((0, 0, 270 * 4 - 1, 92 * 4 - 1), radius=6 * 4, fill=255)
+    clock_alpha = np.asarray(clock_mask.resize((270, 92), Image.LANCZOS), np.float32) / 255
+    clock = np.dstack([np.ones((92, 270, 3), np.float32) * np.array(PILL_FILL, np.float32), clock_alpha])
+    stitches(clock, 8, 10, 6, 2, colour=(0x9F, 0xB2, 0xD6), alpha=0.75, solid=0.3)
     save(clock, "yarn_timer_bar")
     save(tint(bar, 12, 1.05), "yarn_level_bar_hard")
     save(tint(bar, 272, 0.95, 0.82), "yarn_level_bar_super")

@@ -122,16 +122,18 @@ namespace ThreadPuzzle.EditorTools
             row.anchorMin = Vector2.zero;
             row.anchorMax = Vector2.one;
             row.sizeDelta = Vector2.zero;
-            RectTransform watch = NewImage(row, "Stopwatch", LivesArt + "stopwatch", new Vector2(-92f, -196f));
-            TMP_Text timer = Object.Instantiate(caption.gameObject, row).GetComponent<TMP_Text>();
+            // Navy rectangle bar (yarn_timer_bar, no outline), the stopwatch on its left end, the time centred in the rest.
+            NewImage(row, "Pill", Yarn + "yarn_timer_bar", new Vector2(20f, -196f));
+            NewImage(row, "Stopwatch", LivesArt + "stopwatch", new Vector2(-107f, -189f));
+            TMP_Text timer = Object.Instantiate(panel.Find("Footer/BuyButton/Price").gameObject, row).GetComponent<TMP_Text>();
             timer.name = "Timer";
             timer.text = "29:59";
-            timer.fontSize = 76f;
-            timer.alignment = TextAlignmentOptions.Left;
+            timer.fontSize = 68f;
+            timer.alignment = TextAlignmentOptions.Center;
             RectTransform timerRect = (RectTransform)timer.transform;
-            timerRect.sizeDelta = new Vector2(260f, 100f);
-            timerRect.anchoredPosition = new Vector2(90f, -198f);
-            watch.SetAsFirstSibling();
+            timerRect.anchorMin = timerRect.anchorMax = timerRect.pivot = new Vector2(0.5f, 0.5f);
+            timerRect.sizeDelta = new Vector2(210f, 92f);
+            timerRect.anchoredPosition = new Vector2(43f, -193f);
 
             Transform full = panel.Find("Footer/BuyButton");
             full.name = "FullButton";
