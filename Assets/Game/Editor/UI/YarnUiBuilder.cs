@@ -18,7 +18,7 @@ namespace ThreadPuzzle.EditorTools.UI
     public static partial class YarnUiBuilder
     {
         private const string Art = "Assets/Game/Art/UI/Yarn/yarn_";
-        private const string DoneMarker = "YarnBallLeft";
+        private const string DonePanel = "yarn_panel_settings"; // the Settings panel already wears the yarn look = built
         private const float BoosterStep = 196f;
         private static readonly Color Ink = new(0.36f, 0.10f, 0.23f);
         private static readonly Color Dim = new(0.10f, 0.03f, 0.07f, 0.8f);
@@ -45,7 +45,8 @@ namespace ThreadPuzzle.EditorTools.UI
                 return "open the Gameplay scene first (a screen or the font is missing)";
             }
 
-            if (settings.transform.Find("Panel/" + DoneMarker) != null)
+            Transform built = settings.transform.Find("Panel");
+            if (built != null && built.TryGetComponent(out Image look) && look.sprite != null && look.sprite.name == DonePanel)
             {
                 return "skipped - already built";
             }
@@ -129,7 +130,6 @@ namespace ThreadPuzzle.EditorTools.UI
 
             Remove(card);
             ActionButton(panel.Find("RestartButton"), panel, "button_teal", "RESTART", 592f);
-            Balls(panel, "teal", "yellow");
         }
 
         private static void Fail(FailScreen screen)
@@ -149,7 +149,6 @@ namespace ThreadPuzzle.EditorTools.UI
             Place(NewImage("Picture", panel, "pic_fail", Vector2.zero), panel, 424f, 366f);
             ActionButton(panel.Find("ReviveButton"), panel, "button_teal", "+1 SLOT", 700f);
             ActionButton(panel.Find("RetryButton"), panel, "button_green", "RETRY", 886f);
-            Balls(panel, "pink", "teal");
         }
 
         private static void Feature(Transform screen)
@@ -176,7 +175,6 @@ namespace ThreadPuzzle.EditorTools.UI
             Remove(card);
             header.SetAsLastSibling();
             ActionButton(panel.Find("OkButton"), panel, "button_green", "GOT IT!", 1006f);
-            Balls(panel, "yellow", "pink");
         }
 
         private static void Win(WinScreen screen)
@@ -274,15 +272,6 @@ namespace ThreadPuzzle.EditorTools.UI
             Set(button, sprite);
             Place(button, panel, 424f, y);
             Label(button.Find("Label"), word, 70f, true);
-        }
-
-        private static void Balls(RectTransform panel, string left, string right)
-        {
-            float bottom = panel.sizeDelta.y - 62f;
-            RectTransform a = NewImage(DoneMarker, panel, "spool_small_" + left, Vector2.zero); // full spools now (names kept: DoneMarker)
-            Place(a, panel, 34f, bottom);
-            RectTransform b = NewImage("YarnBallRight", panel, "spool_small_" + right, Vector2.zero);
-            Place(b, panel, 822f, bottom + 10f);
         }
 
         private static T Find<T>() where T : Object => Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);

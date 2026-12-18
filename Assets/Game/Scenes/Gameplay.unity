@@ -162,10 +162,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas_Coach
       objectReference: {fileID: 0}
-    - target: {fileID: 6584969412455934809, guid: a24559cbe352b7d43a594f2664ad69a6, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 9003545593445385718, guid: a24559cbe352b7d43a594f2664ad69a6, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1584,10 +1580,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas_BoosterBuy
       objectReference: {fileID: 0}
-    - target: {fileID: 6350127822502336603, guid: 15c03d021a934944db20bfcbf3ed4801, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1671,10 +1663,6 @@ PrefabInstance:
     - target: {fileID: 4557310028090710595, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
       propertyPath: m_Name
       value: Canvas_Currency
-      objectReference: {fileID: 0}
-    - target: {fileID: 4557310028090710595, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7064021675244649899, guid: 54de4dd73148d60469de8d39a8950ce5, type: 3}
       propertyPath: m_Pivot.x
@@ -1870,10 +1858,6 @@ PrefabInstance:
     - target: {fileID: 6546388733017099541, guid: 82fd13ecddbfef844908d122e3a406e7, type: 3}
       propertyPath: m_Name
       value: Canvas_Fail
-      objectReference: {fileID: 0}
-    - target: {fileID: 6546388733017099541, guid: 82fd13ecddbfef844908d122e3a406e7, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8166752774776284895, guid: 82fd13ecddbfef844908d122e3a406e7, type: 3}
       propertyPath: m_Pivot.x
@@ -2072,10 +2056,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas_Cheats
       objectReference: {fileID: 0}
-    - target: {fileID: 3904363124873499592, guid: f8a1b990e4ca2d749bb14d0d8fd31827, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2092,10 +2072,6 @@ PrefabInstance:
     - target: {fileID: 3140865291801336287, guid: bf70d8224897b2343b825db66ad89702, type: 3}
       propertyPath: m_Name
       value: Canvas_Win
-      objectReference: {fileID: 0}
-    - target: {fileID: 3140865291801336287, guid: bf70d8224897b2343b825db66ad89702, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6029179735350060869, guid: bf70d8224897b2343b825db66ad89702, type: 3}
       propertyPath: _coinBar
@@ -2197,10 +2173,6 @@ PrefabInstance:
     - target: {fileID: 1269466900483132088, guid: 47a70b25431dde04c8c46db3680395f0, type: 3}
       propertyPath: m_Name
       value: Canvas_Tutorial
-      objectReference: {fileID: 0}
-    - target: {fileID: 1269466900483132088, guid: 47a70b25431dde04c8c46db3680395f0, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1359100824232906714, guid: 47a70b25431dde04c8c46db3680395f0, type: 3}
       propertyPath: m_Pivot.x
@@ -2419,10 +2391,6 @@ PrefabInstance:
     - target: {fileID: 219394381855905608, guid: e1bc88f44bffa3c459b9d2566481e421, type: 3}
       propertyPath: m_Name
       value: Canvas_Settings
-      objectReference: {fileID: 0}
-    - target: {fileID: 219394381855905608, guid: e1bc88f44bffa3c459b9d2566481e421, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8273251175831560400, guid: e1bc88f44bffa3c459b9d2566481e421, type: 3}
       propertyPath: m_Pivot.x

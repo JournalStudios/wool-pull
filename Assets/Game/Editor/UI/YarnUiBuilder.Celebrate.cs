@@ -10,35 +10,28 @@ namespace ThreadPuzzle.EditorTools.UI
 {
     /// <summary>
     /// One-time upgrade of the popup PREFABS (never the scene): the win screen gets turning light rays, a glow and the
-    /// party graphic (stars sparkle, confetti cannons, fireworks) with its sounds; Settings / Fail / New Feature get full
-    /// spools on their bottom corners instead of wool balls. Each part is skipped when it is already there.
+    /// party graphic (stars sparkle, confetti cannons, fireworks) with its sounds. Each part is skipped when it is already
+    /// there. (Popups have NO corner spools / wool balls any more - the developer removed them on 2026-12-18.)
     /// </summary>
     public static partial class YarnUiBuilder
     {
         private const string UiPrefabs = "Assets/Game/Prefabs/UI/";
         private const string SfxFolder = "Assets/Game/Audio/SFX/";
         private const string LibraryPath = "Assets/Game/Data/AudioLibrary.asset";
-        private const string BallPrefix = "yarn_ball_small_";
         private static readonly Vector2 LightCentre = new(0f, -130f); // behind the three spools
-        private static readonly string[] CornerPanels = { "Canvas_Settings", "Canvas_Fail", "Canvas_Tutorial" };
         private static readonly Color[] PartyColors =
         {
             new(1f, 0.80f, 0.25f), new(0.24f, 0.80f, 0.80f), new(0.95f, 0.22f, 0.52f),
             new(0.66f, 0.46f, 0.95f), new(0.50f, 0.85f, 0.38f), new(1f, 0.95f, 0.84f)
         };
 
-        [MenuItem("Thread Puzzle/UI/Apply Win Celebration + Corner Spools")]
+        [MenuItem("Thread Puzzle/UI/Apply Win Celebration")]
         private static void ApplyCelebrationFromMenu() => Debug.Log("[YarnUiBuilder] " + ApplyCelebration());
 
         public static string ApplyCelebration()
         {
             ImportSprites();
             string log = Edit("Canvas_Win", WinCelebration) ? "win screen upgraded; " : "win screen already done; ";
-            foreach (string panel in CornerPanels)
-            {
-                log += Edit(panel, CornerSpools) ? panel + " spools; " : "";
-            }
-
             log += WinSounds() ? "win sounds set; " : "";
             AssetDatabase.SaveAssets();
             return log;
@@ -117,31 +110,6 @@ namespace ThreadPuzzle.EditorTools.UI
             style.FindPropertyRelative("_firstShape").intValue = firstShape;
             style.FindPropertyRelative("_lastShape").intValue = lastShape;
             style.FindPropertyRelative("_fade").floatValue = fade;
-        }
-
-        /// <summary>Wool balls on a popup's bottom corners become full spools of the same colour (place and size untouched).</summary>
-        private static bool CornerSpools(Transform root)
-        {
-            bool changed = false;
-            foreach (string name in new[] { DoneMarker, "YarnBallRight" })
-            {
-                Transform corner = root.Find("Panel/" + name);
-                Image image = corner != null ? corner.GetComponent<Image>() : null;
-                if (image == null || image.sprite == null || !image.sprite.name.StartsWith(BallPrefix, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                Sprite spool = Sprite("spool_small_" + image.sprite.name.Substring(BallPrefix.Length));
-                if (spool != null)
-                {
-                    image.sprite = spool;
-                    image.SetNativeSize();
-                    changed = true;
-                }
-            }
-
-            return changed;
         }
 
         private static bool WinSounds()
