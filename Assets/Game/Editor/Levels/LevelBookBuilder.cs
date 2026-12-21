@@ -26,6 +26,10 @@ namespace ThreadPuzzle.EditorTools.Levels
         private const int Colors = 16;
         private const float PatchSpan = 2.3f; // a layered solid is this wide (metres): it clears the power-up row while turning
         private const int ReviveGames = 40;
+        // Hard / Super Hard: 80 games measured the fail rate +-10-15 %, so trays the builder thought in band were up to
+        // 20 % too easy when measured with 1500 games (L19, L25, L49 - 2026-12-18). These pages are measured with more.
+        private const int HardGames = 600;
+        private const int HardReviveGames = 150;
         private const int ReviveMoves = 3;      // GameConfig Rush Revive Moves
         private const float ReviveNeeded = 0.8f; // framework: common fails of a hard level are saved by ONE revive
         private const float InBand = 0.001f;
@@ -109,12 +113,12 @@ namespace ThreadPuzzle.EditorTools.Levels
                     continue;
                 }
 
-                float rate = lab.SensibleWinRate(Games, random);
+                float rate = lab.SensibleWinRate(hard ? HardGames : Games, random);
                 float miss = LevelBookLength.Miss(page, rate);
                 float revive = 1f;
                 if (hard && miss < InBand) // only a tray in its band is worth the (slower) revive check
                 {
-                    revive = lab.ReviveRate(ReviveGames, random, ReviveMoves);
+                    revive = lab.ReviveRate(hard ? HardReviveGames : ReviveGames, random, ReviveMoves);
                     miss += Mathf.Max(0f, ReviveNeeded - revive);
                 }
 

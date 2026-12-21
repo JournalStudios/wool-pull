@@ -82,7 +82,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             // ---- mastered Mystery + Frozen before the 19 spike ----
             new() { Level = 17, Figure = "L20_Balloon", Cube = 0.291f, Columns = 4, Spools = 10, Tier = Tier.Easy, Mystery = 1 },
             new() { Level = 18, Figure = "L21_Tree", Cube = 0.291f, Columns = 4, Spools = 11, Tier = Tier.Easy, Frozen = new[] { 3 } },
-            new() { Level = 19, Patch = new[] { 1, 8, 1, 1, 1 }, Colours = new[] { 4, 2, 6, 1, 0 }, Columns = 5, Spools = 14, Tier = Tier.Super, Frozen = new[] { 4, 5, 5 }, Mystery = 2 },
+            new() { Level = 19, Patch = new[] { 1, 8, 1, 1, 1 }, Colours = new[] { 4, 2, 6, 1, 0 }, Columns = 5, Spools = 14, Tier = Tier.Super, Frozen = new[] { 4, 5, 5, 5 }, Mystery = 2 }, // 4th ice (2026-12-18): 3 only reached 38 % measured with 600 games
 
             // ---- Linked (tied): learn 20 (breather after 19), reinforce 21, main 22, reinforce 23, + Mystery 24, wall 25 ----
             new() { Level = 20, Figure = "L22_Candy", Cube = 0.229f, Columns = 5, Spools = 13, Tier = Tier.Easy, Intro = true, Links = 1 },
@@ -90,7 +90,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             new() { Level = 22, Patch = new[] { 0, 6, 1, 1, 1 }, Colours = new[] { 4, 2, 1, 5 }, Columns = 5, Spools = 12, Links = 2 },
             new() { Level = 23, Figure = "L27_Ghost", Cube = 0.291f, Columns = 4, Spools = 10, Tier = Tier.Easy, Links = 1 },
             new() { Level = 24, Figure = "L28_Car", Cube = 0.267f, Columns = 5, Spools = 11, Links = 1, Mystery = 1 },
-            new() { Level = 25, Patch = new[] { 1, 8, 1, 1, 1 }, Colours = new[] { 7, 0, 3, 5 }, Columns = 5, Spools = 14, Tier = Tier.Hard, Links = 2, Mystery = 2 },
+            new() { Level = 25, Patch = new[] { 1, 8, 1, 1, 1 }, Colours = new[] { 7, 0, 3, 5 }, Columns = 5, Spools = 14, Tier = Tier.Hard, Links = 3, Mystery = 2 }, // 3rd rope (2026-12-18): 2 only reached 26 % measured with 1500 games
             new() { Level = 26, Figure = "L26_Umbrella", Cube = 0.267f, Columns = 5, Spools = 11, Tier = Tier.Easy, Frozen = new[] { 3 } },
             new() { Level = 27, Figure = "L30_Butterfly", Cube = 0.291f, Columns = 5, Spools = 13, Links = 1, Frozen = new[] { 3 } },
             new() { Level = 28, Patch = new[] { 2, 7, 1, 1, 1 }, Colours = new[] { 1, 6, 3, 2 }, Columns = 5, Spools = 12, Links = 1, Mystery = 1 },
