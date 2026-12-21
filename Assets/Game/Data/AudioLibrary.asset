@@ -17,20 +17,16 @@ MonoBehaviour:
   _musicFade: 1.5
   _spoolPick:
     clips:
-    - {fileID: 8300000, guid: fca7b3ca0355b6240bedd272c4cd03e4, type: 3}
-    - {fileID: 8300000, guid: 0d581b9d6e94da743b17bfad28e3278b, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: 8514b04df92f53644afe182074d745be, type: 3}
+    volume: 0.6
     pitch: 1
-    pitchVariance: 0.08
+    pitchVariance: 0.05
     minInterval: 0.03
   _spoolLand:
-    clips:
-    - {fileID: 8300000, guid: 226c3a45860df224684ff5f3eb76a679, type: 3}
-    - {fileID: 8300000, guid: f8ce9f1175c3408469a1dbc2c780df6d, type: 3}
-    - {fileID: 8300000, guid: c41c829792ffd454a8f9bcffdd266366, type: 3}
-    volume: 0.7
+    clips: []
+    volume: 0.6
     pitch: 1
-    pitchVariance: 0.06
+    pitchVariance: 0.05
     minInterval: 0.03
   _tapBlocked:
     clips:
@@ -47,6 +43,19 @@ MonoBehaviour:
     pitch: 1
     pitchVariance: 0.08
     minInterval: 0.06
+  _pullLoop:
+    clips:
+    - {fileID: 8300000, guid: ea584accecc23cc4891815e32d257c84, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchVariance: 0
+    minInterval: 0
+  _spoolFull:
+    clips: []
+    volume: 0.6
+    pitch: 1
+    pitchVariance: 0.04
+    minInterval: 0.05
   _spoolPop:
     clips:
     - {fileID: 8300000, guid: 99f72b1f673fa6f479ee1e66b02f4756, type: 3}
@@ -128,8 +137,8 @@ MonoBehaviour:
     minInterval: 0.1
   _win:
     clips:
-    - {fileID: 8300000, guid: 9a360e72b53df9a409f2b5d61bd66b1b, type: 3}
-    volume: 0.9
+    - {fileID: 8300000, guid: 53e065c9a25904b458590d2f8bc11b86, type: 3}
+    volume: 1
     pitch: 1
     pitchVariance: 0
     minInterval: 0

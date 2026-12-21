@@ -104,6 +104,12 @@ namespace ThreadPuzzle.Gameplay
         public event Action<Spool> SpoolLanded;
         public event Action<Spool> CubeUnravelled;
 
+        /// <summary>Wool is being pulled (true) / no spool pulls any more (false). Raised only on a change; between two cubes of one strand it stays true.</summary>
+        public event Action<bool> PullingChanged;
+
+        /// <summary>A spool's last cube has just arrived (it is full; it pops a moment later).</summary>
+        public event Action<Spool> SpoolFilled;
+
         /// <summary>A spool's thread has just shot down from the figure and hooked onto it.</summary>
         public event Action<Spool> ThreadHooked;
 
@@ -223,6 +229,7 @@ namespace ThreadPuzzle.Gameplay
             _activeFrames.Clear();
             _rack.Clear();
             _pullsInFlight = 0;
+            NotifyPulling();
             _spoolsMoving = 0;
             _spoolsPopping = 0;
             _revivesUsed = 0;
@@ -324,6 +331,7 @@ namespace ThreadPuzzle.Gameplay
             spool.LastPullPosition = cube.transform.position;
             spool.HasLastPull = true;
             _pullsInFlight++;
+            NotifyPulling();
             AttachThread(spool, cube);
             _rotator.LeanToward(cube.transform, spool.PullPoint);
             if (cube.HasKey)
@@ -400,6 +408,7 @@ namespace ThreadPuzzle.Gameplay
             CubeUnravelled?.Invoke(spool);
             if (spool.IsComplete)
             {
+                SpoolFilled?.Invoke(spool);
                 DetachThread(spool);
                 SendAway(spool);
             }
@@ -412,6 +421,20 @@ namespace ThreadPuzzle.Gameplay
             _figure.ReleaseCube(cube);
             AssignPulls();
             Evaluate();
+            NotifyPulling();
+        }
+
+        private bool _wasPulling;
+
+        /// <summary>Tells listeners when pulling starts / stops (after a whole cube step, so a strand never blinks off).</summary>
+        private void NotifyPulling()
+        {
+            bool pulling = _pullsInFlight > 0;
+            if (pulling != _wasPulling)
+            {
+                _wasPulling = pulling;
+                PullingChanged?.Invoke(pulling);
+            }
         }
 
         /// <summary>Full spool rests a moment, pops in its socket; the slot frees only when it is gone.</summary>

@@ -21,3 +21,8 @@ Soft SFX (Assets/Game/Audio/SFX/soft_*.wav)
   Files: win_star_1..3 (win-screen stars, rising bell notes), win_confetti (party pop), win_firework_1..2 (soft boom + crackle) - Tools/win_sfx.py
   Files: ice_chip_1..2 (ice number drops), ice_break (ice bursts), slot_add (new rack slot), coin (a won coin lands in the coin bar) - Tools/fx_sfx.py
   scratch_* and glass_* are no longer used (too sharp) - kept only as alternatives.
+
+Developer's SFX (Assets/Game/Audio/SFX/SFX new) - supplied by the developer 2026-12-18; source / licence: TO FILL IN by the developer
+  Level Complete (win screen, replaced jingles_pizzi_2), Spool On Rack (spool leaves for the rack AND lands in its socket, replaced k_pluck_* and k_chip_lay_1..3),
+  Pulling Wool (loops while wool is pulled, replaced the per-cube soft_collect), Pulling wool at last one (a spool's last cube)
+  Imported Force To Mono + Normalize like the rest. jingles_pizzi_2 / k_chip_lay_* / soft_collect_* are kept but no longer played for those moments.

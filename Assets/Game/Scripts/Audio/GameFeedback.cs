@@ -12,7 +12,7 @@ namespace ThreadPuzzle.Audio
     /// gameplay logic, and the game runs the same when this component, a clip, the library or the haptic config is
     /// missing. Same role as the Sand Truck GameFeedback.
     /// </summary>
-    public sealed class GameFeedback : MonoBehaviour
+    public sealed partial class GameFeedback : MonoBehaviour
     {
         private const float NoTime = float.NegativeInfinity;
         private const float FullVolume = 1f;
@@ -77,6 +77,8 @@ namespace ThreadPuzzle.Audio
                 _gameplay.MysteryRevealed += HandleMysteryRevealed;
                 _gameplay.BoosterUsed += HandleBoosterUsed;
                 _gameplay.CubeUnravelled += HandleCubeUnravelled;
+                _gameplay.PullingChanged += HandlePullingChanged;
+                _gameplay.SpoolFilled += HandleSpoolFilled;
                 _gameplay.SpoolPopped += HandleSpoolPopped;
                 _gameplay.RackSlotAdded += HandleSlotAdded;
                 _gameplay.RackSlotLanded += HandleSlotLanded;
@@ -136,6 +138,8 @@ namespace ThreadPuzzle.Audio
                 _gameplay.MysteryRevealed -= HandleMysteryRevealed;
                 _gameplay.BoosterUsed -= HandleBoosterUsed;
                 _gameplay.CubeUnravelled -= HandleCubeUnravelled;
+                _gameplay.PullingChanged -= HandlePullingChanged;
+                _gameplay.SpoolFilled -= HandleSpoolFilled;
                 _gameplay.SpoolPopped -= HandleSpoolPopped;
                 _gameplay.RackSlotAdded -= HandleSlotAdded;
                 _gameplay.RackSlotLanded -= HandleSlotLanded;
@@ -225,7 +229,11 @@ namespace ThreadPuzzle.Audio
 
         private void HandleCubeUnravelled(Spool spool)
         {
-            Play(_library.CubeUnravel, ref _lastUnravel);
+            if (!HasPullLoop)
+            {
+                Play(_library.CubeUnravel, ref _lastUnravel); // the pulling loop replaces the per-cube tick
+            }
+
             if (_haptics == null)
             {
                 return;

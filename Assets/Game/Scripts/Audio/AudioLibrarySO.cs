@@ -70,6 +70,12 @@ namespace ThreadPuzzle.Audio
         [SerializeField, Tooltip("One cube's yarn winds onto a spool (~15 per second per spool): keep it quiet, use pitch variance and Min Interval.")]
         private SoundDef _cubeUnravel = new();
 
+        [SerializeField, Tooltip("Loops while any spool pulls wool (developer's 'Pulling Wool', 2026-12-18). It fades away a moment after the last pull ends and pauses with the game. Set = the per-cube Cube Unravel sound is not played any more.")]
+        private SoundDef _pullLoop = new();
+
+        [SerializeField, Tooltip("A spool's LAST cube arrives - the spool is full, a moment before it pops (developer's 'Pulling wool at last one').")]
+        private SoundDef _spoolFull = new();
+
         [SerializeField, Tooltip("A full spool pops in its socket (plays with the ring burst).")]
         private SoundDef _spoolPop = new();
 
@@ -140,6 +146,8 @@ namespace ThreadPuzzle.Audio
         public SoundDef SpoolLand => _spoolLand;
         public SoundDef TapBlocked => _tapBlocked;
         public SoundDef CubeUnravel => _cubeUnravel;
+        public SoundDef PullLoop => _pullLoop;
+        public SoundDef SpoolFull => _spoolFull;
         public SoundDef SpoolPop => _spoolPop;
         public SoundDef MysteryReveal => _mysteryReveal;
         public SoundDef BoosterUse => _boosterUse;
