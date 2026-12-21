@@ -246,6 +246,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas_OutOfLives
       objectReference: {fileID: 0}
+    - target: {fileID: 6350127822502336603, guid: 313d76140fe5fbf4a899b465ba91177b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1463,6 +1467,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88da056d3651da544b0cbbcccc3425a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Audio.GameFeedback
+  _pullLoopStopDelay: 0.15
   _library: {fileID: 11400000, guid: bd0bb7cda8350414eb23a7a92240d73a, type: 2}
   _haptics: {fileID: 11400000, guid: befa382865e27974884524ff81c0e52d, type: 2}
   _gameplay: {fileID: 447282340}

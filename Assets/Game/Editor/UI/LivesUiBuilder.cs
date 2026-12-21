@@ -122,11 +122,17 @@ namespace ThreadPuzzle.EditorTools
             row.anchorMin = Vector2.zero;
             row.anchorMax = Vector2.one;
             row.sizeDelta = Vector2.zero;
-            // Navy rectangle bar (yarn_timer_bar, no outline), the stopwatch on its left end, the time centred in the rest.
+            // Sand bar like the heart's picture box (yarn_timer_bar), the stopwatch on its left end, navy time centred in the rest.
             NewImage(row, "Pill", Yarn + "yarn_timer_bar", new Vector2(20f, -196f));
             NewImage(row, "Stopwatch", LivesArt + "stopwatch", new Vector2(-107f, -189f));
-            TMP_Text timer = Object.Instantiate(panel.Find("Footer/BuyButton/Price").gameObject, row).GetComponent<TMP_Text>();
+            TMP_Text timer = Object.Instantiate(caption.gameObject, row).GetComponent<TMP_Text>();
             timer.name = "Timer";
+            timer.color = new Color(0x1E / 255f, 0x2F / 255f, 0x5A / 255f); // navy ink: white would not read on the sand bar
+            Material emboss = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Art/Fonts/LilitaOne Ink White Emboss.mat");
+            if (emboss != null)
+            {
+                timer.fontSharedMaterial = emboss; // a thin white lip under the digits, as if pressed into the sand
+            }
             timer.text = "29:59";
             timer.fontSize = 68f;
             timer.alignment = TextAlignmentOptions.Center;

@@ -51,15 +51,14 @@ MonoBehaviour:
     pitchVariance: 0
     minInterval: 0
   _spoolFull:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: b1ed553af525d4a4884bf56609e38efb, type: 3}
     volume: 0.6
     pitch: 1
     pitchVariance: 0.04
     minInterval: 0.05
   _spoolPop:
-    clips:
-    - {fileID: 8300000, guid: 99f72b1f673fa6f479ee1e66b02f4756, type: 3}
-    - {fileID: 8300000, guid: dbe073c9209c2dd479127a40ec2ef8c2, type: 3}
+    clips: []
     volume: 0.7
     pitch: 1
     pitchVariance: 0.04
@@ -150,10 +149,7 @@ MonoBehaviour:
     pitchVariance: 0
     minInterval: 0
   _winStar:
-    clips:
-    - {fileID: 8300000, guid: dee364b4a673b2b44b376049ec1ea18b, type: 3}
-    - {fileID: 8300000, guid: 52b7d6925b4f91d47b49aee2fc6e2ac3, type: 3}
-    - {fileID: 8300000, guid: 9411d6d2ca7904041ad4377bedede627, type: 3}
+    clips: []
     volume: 0.7
     pitch: 1
     pitchVariance: 0

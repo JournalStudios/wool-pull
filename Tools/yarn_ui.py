@@ -564,8 +564,14 @@ def build():
     clock_mask = Image.new("L", (270 * 4, 92 * 4), 0)
     ImageDraw.Draw(clock_mask).rounded_rectangle((0, 0, 270 * 4 - 1, 92 * 4 - 1), radius=6 * 4, fill=255)
     clock_alpha = np.asarray(clock_mask.resize((270, 92), Image.LANCZOS), np.float32) / 255
-    clock = np.dstack([np.ones((92, 270, 3), np.float32) * np.array(PILL_FILL, np.float32), clock_alpha])
-    stitches(clock, 8, 10, 6, 2, colour=(0x9F, 0xB2, 0xD6), alpha=0.75, solid=0.3)
+    # Developer 2026-12-18: the bar takes the colour of the heart's picture box above it - the same warm sand
+    # (INSET box face #DCCCB6) with that box's soft inner shade along the top, and the panels' own sand seam, so it
+    # reads as one more sunk tray of the panel; the time on it is navy ink (white would not read on sand).
+    sand = np.array((0xDC, 0xCC, 0xB6), np.float32) / 255
+    shade = np.clip(1.0 - np.linspace(0, 1, 92) / 0.22, 0, 1)[:, None, None] * 0.07   # darker top edge, like the box
+    clock_rgb = np.ones((92, 270, 3), np.float32) * sand * (1 - shade)
+    clock = np.dstack([clock_rgb, clock_alpha])
+    stitches(clock, 8, 10, 6, 2, colour=PANEL_STITCH, alpha=0.9, solid=0.3)
     save(clock, "yarn_timer_bar")
     # "not enough coins" toast on the buy panel (rises from the bottom; senior designer + artist pick "B" of
     # Tools/ui_themes/toast_previews.py): 680x140 cream plate (the panels' cream), 12 px corners, 6 px royal rim #3A5BB0,
