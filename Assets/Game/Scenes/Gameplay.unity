@@ -1029,6 +1029,9 @@ MonoBehaviour:
   _cubePrefab: {fileID: 8744644138827335019, guid: 6ff7fef67c5785942ae4cba7711859fd, type: 3}
   _threadPrefab: {fileID: 5876367111039579932, guid: a7af8e29dfc7b71469220c34c0deba4e, type: 3}
   _slotFramePrefab: {fileID: 5350887915803445696, guid: e11d9ba7728f5f0498c21687924fd752, type: 3}
+  _trayWellPrefab: {fileID: 9202761297141200916, guid: 107360a7c9e8b6f4bb560622d93f6ca3, type: 3}
+  _trayWellPrewarm: 16
+  _trayWellBarTop: 0.09
   _slotFrameOffset: {x: 0, y: -0.26, z: 0}
   _fx: {fileID: 1165501095}
   _viewCamera: {fileID: 330585545}

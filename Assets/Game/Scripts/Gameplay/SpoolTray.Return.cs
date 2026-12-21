@@ -46,6 +46,7 @@ namespace ThreadPuzzle.Gameplay
             spool.SetTappable(false);
             Remaining++;
             RefreshDim(column);
+            RefreshWells(best);
             spool.MoveTo(GetPosition(best, column.Count - 1), _spoolRotation, jumpPower, duration, onLanded);
         }
     }

@@ -99,6 +99,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             LinkPairs(level);
+            BuildWells();
         }
 
         public int ColumnCount => _columnCount;
@@ -149,6 +150,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             RefreshDim(column);
+            RefreshWells(columnIndex);
             if (row == Front && column.Count > 0)
             {
                 column[Front].RevealMystery(revealDelay, onRevealed);
@@ -272,6 +274,7 @@ namespace ThreadPuzzle.Gameplay
         /// <summary>Releases every spool still in the tray.</summary>
         public void Clear()
         {
+            ClearWells();
             for (int c = 0; c < _baskets.Count; c++)
             {
                 if (_baskets[c] != null)

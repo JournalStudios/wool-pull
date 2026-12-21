@@ -33,6 +33,15 @@ namespace ThreadPuzzle.Gameplay
         [Tooltip("Socket shown under every rack slot.")]
         [SerializeField] private Transform _slotFramePrefab;
 
+        [Tooltip("Soft well in the tray floor under each waiting spool's place (TrayWell prefab). Empty = no wells.")]
+        [SerializeField] private TrayWell _trayWellPrefab;
+
+        [Tooltip("Wells made up front (front row + a few back rows; more are made if a level needs them).")]
+        [SerializeField, Min(0)] private int _trayWellPrewarm = 16;
+
+        [Tooltip("Screen height (0 = bottom, 1 = top) the power-up bar covers: a tray well whose centre is below this never shows (it would peek out beside a button).")]
+        [SerializeField, Range(0f, 0.5f)] private float _trayWellBarTop = 0.09f;
+
         [Tooltip("Socket offset from the slot centre, in the racked spool's own space (metres). Y down = under the spool.")]
         [SerializeField] private Vector3 _slotFrameOffset = new(0f, -0.3f, 0f);
 
@@ -114,6 +123,10 @@ namespace ThreadPuzzle.Gameplay
             _framePool = new ComponentPool<Transform>(_slotFramePrefab, _poolRoot, _config.DefaultRackSlots + 1);
             _figure = new VoxelFigure(_cubePool, _palette.Count);
             _tray = new SpoolTray(_spoolPool);
+            if (_trayWellPrefab != null)
+            {
+                _tray.SetWellPool(new ComponentPool<TrayWell>(_trayWellPrefab, _poolRoot, _trayWellPrewarm), _spoolRoot, _slotFrameOffset, _viewCamera, _trayWellBarTop);
+            }
             _viewTransform = _viewCamera.transform;
             _rotator = new FigureRotator(_config, _viewTransform);
             _onCubeArrived = OnCubeArrived;
