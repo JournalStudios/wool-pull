@@ -246,10 +246,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas_OutOfLives
       objectReference: {fileID: 0}
-    - target: {fileID: 6350127822502336603, guid: 313d76140fe5fbf4a899b465ba91177b, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
