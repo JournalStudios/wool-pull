@@ -184,6 +184,7 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _rack.Place(slot, spool);
+            spool.RackStamp = ++_rackStamp;
             spool.State = SpoolState.MovingToRack;
             spool.SetTappable(false);
             _outOfTray.Add(spool);

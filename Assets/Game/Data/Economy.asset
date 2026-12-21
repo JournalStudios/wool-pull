@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Economy
   m_EditorClassIdentifier: Assembly-CSharp::ThreadPuzzle.Economy.EconomyConfig
   _startCoins: 150
-  _winReward: 14000000280000003c000000
+  _winReward: 140000003c00000064000000
+  _revivePrice: 150
+  _revivePriceStep: 100

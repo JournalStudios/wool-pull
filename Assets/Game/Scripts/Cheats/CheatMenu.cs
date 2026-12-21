@@ -80,6 +80,12 @@ namespace ThreadPuzzle.Cheats
         [Tooltip("Lives (the 'Lives full' / 'Lives 0' cheats).")]
         [SerializeField] private Lives.LivesService _lives;
 
+        [Tooltip("Coins (the 'Coins +1000' / 'Coins 0' cheats).")]
+        [SerializeField] private Economy.CoinWallet _wallet;
+
+        [Tooltip("Coins the 'Coins +1000' cheat adds.")]
+        [SerializeField, Min(1)] private int _cheatCoins = 1000;
+
         [Tooltip("Feature intros (the 'Tutorials reset' cheat shows them all again).")]
         [SerializeField] private TutorialController _tutorials;
 
@@ -259,6 +265,46 @@ namespace ThreadPuzzle.Cheats
             _boosters.AddToAll(Amount);
             _boosters.CheatAddCoins(Coins);
             Status("Power-ups +3, coins +500");
+        }
+
+        /// <summary>QA: rack to full width, then fail - the Fail screen offers MAKE ROOM.</summary>
+        public void FailAtFullRack()
+        {
+            CloseCheats();
+            _gameplay.CheatFailAtFullRack();
+        }
+
+        /// <summary>QA: the next revive in this level costs one step more (150 -> 250 -> 350...).</summary>
+        public void BumpRevivePrice()
+        {
+            _gameplay.CheatBumpRevivePrice();
+            Status("Revive price +1 step (" + (_gameplay.RevivesUsed + 1) + ". revive next)");
+        }
+
+        /// <summary>QA: more coins (saved like real ones).</summary>
+        public void AddCoins()
+        {
+            if (_wallet == null)
+            {
+                Status("No coin wallet wired");
+                return;
+            }
+
+            _wallet.Add(_cheatCoins);
+            Status("Coins +" + _cheatCoins + " (" + _wallet.Coins + ")");
+        }
+
+        /// <summary>QA: no coins at all (to see the 'NOT ENOUGH COINS!' toast).</summary>
+        public void ClearCoins()
+        {
+            if (_wallet == null)
+            {
+                Status("No coin wallet wired");
+                return;
+            }
+
+            _wallet.TrySpend(_wallet.Coins);
+            Status("Coins 0");
         }
 
         /// <summary>QA: every life back.</summary>

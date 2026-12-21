@@ -25,7 +25,7 @@ MonoBehaviour:
   _visibilityScanInterval: 0.1
   _autoRotateSpeed: 10
   _autoRotateResumeDelay: 1.5
-  _autoRotateAfterPull: 0
+  _autoRotateAfterPull: 1
   _pullLeanSpeed: 60
   _pullLeanSmoothing: 0.35
   _pullLeanSpoolBias: 0.2
@@ -43,7 +43,9 @@ MonoBehaviour:
   _dragThresholdPixels: 12
   _rotateDegreesPerPixel: 0.35
   _tapRayDistance: 100
-  _maxRevivesPerLevel: 1
+  _maxRevivesPerLevel: 99
+  _reviveSendBackCount: 2
+  _sendBackDuration: 0.45
   _rackRelayoutDuration: 0.25
   _winScreenDelay: 0.8
   _failScreenDelay: 0.5

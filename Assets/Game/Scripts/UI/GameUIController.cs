@@ -167,9 +167,22 @@ namespace ThreadPuzzle.UI
 
         private void ShowWin() => _winScreen.Show();
 
-        private void ShowFail() => _failScreen.Show(_gameplay.CanRevive, RevivePrice, _gameplay.LastFailReason);
+        private void ShowFail()
+        {
+            bool canRevive = _gameplay.CanRevive;
+            if (!canRevive)
+            {
+                Debug.LogWarning("[GameUIController] Fail without a revive offer (no racked spool can make room, or revives are off).");
+            }
 
-        /// <summary>'+1 SLOT' costs coins (Sand Truck's road-jam offer): 150, then 100 more for each further one in the level.</summary>
+            int sendBack = _gameplay.NextReviveMode == ReviveMode.MakeRoom ? _gameplay.SendBackCountNow : 0;
+            _failScreen.Show(canRevive, RevivePrice, sendBack, _gameplay.RevivesUsed > 0, _gameplay.LastFailReason);
+        }
+
+        /// <summary>A revive was paid: its index in this level (1 = first), the coins paid and what it gave. Analytics hook.</summary>
+        public event System.Action<int, int, ReviveMode> ReviveBought;
+
+        /// <summary>The revive costs coins (approved economy): 150, then 100 more for each further one in the level, no cap.</summary>
         private int RevivePrice => _economy != null ? _economy.RevivePrice(_gameplay.RevivesUsed) : 0;
 
         /// <summary>CONTINUE: the won coins fly into the coin bar first (like Sand Truck), then the next level loads.</summary>
@@ -248,9 +261,15 @@ namespace ThreadPuzzle.UI
                 return;
             }
 
+            ReviveMode mode = _gameplay.NextReviveMode;
             if (_gameplay.Revive())
             {
                 _failScreen.Hide();
+                ReviveBought?.Invoke(_gameplay.RevivesUsed, price, mode);
+            }
+            else if (price > 0 && _wallet != null)
+            {
+                _wallet.Add(price); // the revive did not happen after all: give the coins back
             }
         }
     }

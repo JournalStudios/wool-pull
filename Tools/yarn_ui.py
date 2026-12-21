@@ -30,19 +30,26 @@ def _rgb_env(name, default):
 
 
 CREAM = _rgb_env("CREAM", [1.01, 1.0, 0.975])           # warm white panels (developer 2026-12-18: cream 1.05/1.0/0.88 too strong, soft ivory 1.03/1.0/0.94 not liked)
-INSET = _rgb_env("INSET", [0.88, 1.13, 1.48])           # clear sky-blue picture boxes (#A9C4E8, design review)
+INSET = _rgb_env("INSET", [1.1828, 1.1724, 1.0460])     # warm sand picture boxes #DCCCB6 - a darker shade of the cream
+# (developer 2026-12-18: the sky blue 0.88/1.13/1.48 "buht bura"; senior designer + artist pick B of
+# Tools/ui_themes/inset_previews.py, 3 % deeper). Multiplies the sunk box's base colour (186, 174, 174).
 THREAD = (255, 246, 226)
 TEXT_OUTLINE = (15, 26, 51, 255)   # dark outline of the white titles drawn into sprites (navy-black; plum (35, 8, 24) before)
 BUBBLE_SHADOW = (14, 20, 40)       # toast / tip bubble drop shadow (plum (30, 14, 46) before)
 PILL_OPACITY = float(os.environ.get("PILL_OPACITY", 0.95))  # the pill's middle: nearly solid, so it looks the same on any background
-# the cream panels' own dashed seam: a pale shade of the accent (raspberry = (226, 150, 176), the colour used so far)
+# (the panels' seam colour is PANEL_STITCH below; raspberry era: (226, 150, 176))
 # the toast / tip bubbles' knitted rim follows the accent too (raspberry = (240, 52, 128))
 BUBBLE_RIM = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(((ACCENT_HUE - 2.3) % 360) / 360,
                                                                    min(1.0, 0.783 * ACCENT_SAT / 0.94), min(1.0, 0.941 * ACCENT_VAL)))
 # the dark middle of the level pill / coin bar: a deep shade of the accent (raspberry = plum (0.36, 0.13, 0.25)),
 # or PILL_FILL="r,g,b" (0-1) to set it directly
 PILL_FILL = tuple(_rgb_env("PILL_FILL", colorsys.hsv_to_rgb(((ACCENT_HUE - 9) % 360) / 360, 0.64, 0.36)))
-PANEL_STITCH = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(((ACCENT_HUE + 1.5) % 360) / 360, 0.3363, 0.8863))
+# the cream panels' seam: warm sand #BCA78D, one step darker than the boxes (was a pale accent blue until 2026-12-18)
+PANEL_STITCH = (0xBC, 0xA7, 0x8D)
+# the toast / coach bubbles keep the pale accent seam: their rim is royal blue
+BUBBLE_STITCH = tuple(int(round(c * 255)) for c in colorsys.hsv_to_rgb(((ACCENT_HUE + 1.5) % 360) / 360, 0.3363, 0.8863))
+if os.environ.get("PANEL_STITCH"):                        # "r,g,b" 0-255: the panels' seam in another colour
+    PANEL_STITCH = tuple(int(v) for v in os.environ["PANEL_STITCH"].split(","))
 
 
 # ------------------------------------------------------------------ helpers
@@ -360,7 +367,7 @@ def bubble(name, w, h, tail):
     rim = flat(BUBBLE_RIM) * (1.08 - 0.26 * y) * (1 + (knit(w, h, 22)[..., None] - 0.45) * 0.22)
     over(img, np.dstack([rim, layer(4)]).astype(np.float32), 0, 0)
     over(img, np.dstack([flat((255, 246, 230)) * (1.0 - 0.05 * y), layer(12)]).astype(np.float32), 0, 0)
-    stitches(img, 18, 13, 9, 3, box=(0, 0, w, bottom), colour=PANEL_STITCH, alpha=0.85)
+    stitches(img, 18, 13, 9, 3, box=(0, 0, w, bottom), colour=BUBBLE_STITCH, alpha=0.85)
     save(img, name)
 
 

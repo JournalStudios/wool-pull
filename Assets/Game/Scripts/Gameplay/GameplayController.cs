@@ -84,7 +84,6 @@ namespace ThreadPuzzle.Gameplay
         private int _pullsInFlight;
         private int _spoolsMoving;
         private int _spoolsPopping;
-        private int _revivesUsed;
         private bool _hasFailed;
 
         public event Action LevelCompleted;
@@ -106,11 +105,6 @@ namespace ThreadPuzzle.Gameplay
 
         public bool IsPlaying { get; private set; }
 
-        /// <summary>True on a failed level that still has a revive left.</summary>
-        public bool CanRevive => _hasFailed && _level != null && _revivesUsed < _config.MaxRevivesPerLevel;
-
-        /// <summary>Revives already bought in this level (the next one costs more).</summary>
-        public int RevivesUsed => _revivesUsed;
 
         private void Awake()
         {
@@ -219,27 +213,10 @@ namespace ThreadPuzzle.Gameplay
             _spoolsMoving = 0;
             _spoolsPopping = 0;
             _revivesUsed = 0;
+            _rackStamp = 0;
             _hasFailed = false;
             _level = null;
             _rotator?.SetPivot(null);
-        }
-
-        /// <summary>Fail-screen revive: adds one rack slot, slides racked spools to the re-centred slots, play goes on.</summary>
-        public bool Revive()
-        {
-            if (!CanRevive)
-            {
-                return false;
-            }
-
-            _revivesUsed++;
-            _hasFailed = false;
-            _tray.ReviveRush(_config.RushReviveMoves);
-            AddRackSlotAndRelayout();
-            IsPlaying = true;
-            AssignPulls();
-            Evaluate();
-            return true;
         }
 
         /// <summary>Cheat: one more rack slot right now (no fail needed).</summary>

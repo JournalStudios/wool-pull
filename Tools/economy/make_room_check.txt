@@ -1,0 +1,14 @@
+MAKE ROOM revive check - sensible player, rack 6 slots, 800 games per level
+winnable = a perfect solver can still win; won = the same sensible player really wins after it
+level  fail@6   winnable 3 / 2     won 3 / 2 / 1
+L9       0 %    100 % / 100 %    100 % / 100 % / 100 %
+L15      0 %    100 % / 100 %    100 % / 100 % / 100 %
+L19      0 %    100 % / 100 %    100 % / 100 % / 100 %
+L25      4 %    100 % / 100 %    100 % / 100 % / 100 %
+L29     13 %    100 % / 100 %    100 % / 100 % / 100 %
+L35     19 %    100 % / 100 %    100 % / 94 % / 81 %
+L39     14 %    100 % / 100 %    100 % / 100 % / 100 %
+L45      2 %    100 % / 100 %    100 % / 100 % / 100 %
+L49      0 %    100 % / 100 %    100 % / 100 % / 100 %
+average really won after MAKE ROOM: 3 back 100 %, 2 back 99 %
+VERDICT: 3 is too generous (> 90 %) - use 2.

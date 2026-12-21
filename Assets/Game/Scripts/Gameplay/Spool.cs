@@ -111,6 +111,9 @@ namespace ThreadPuzzle.Gameplay
 
         public SpoolState State { get; set; }
         public int TrayColumn { get; set; }
+
+        /// <summary>Order in which spools reached the rack (higher = later). MAKE ROOM sends the newest back first. Runtime state.</summary>
+        public int RackStamp { get; set; }
         public int RackSlot { get; set; }
 
         /// <summary>The spool's single thread while it is pulling. Runtime state.</summary>

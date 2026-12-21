@@ -61,9 +61,18 @@ namespace ThreadPuzzle.Gameplay
             return _config.RackRelayoutDuration;
         }
 
-        /// <summary>Adds a rack slot: racked / incoming spools and their sockets slide to the re-centred places, the new socket drops in.</summary>
-        private void AddRackSlotAndRelayout()
+        /// <summary>
+        /// Adds a rack slot: racked / incoming spools and their sockets slide to the re-centred places, the new socket
+        /// drops in. Never past GameConfig Max Booster Rack Slots (screen width) - the +1 Slot power-up, the revive and the
+        /// cheat all go through here. False = the rack is already full width, nothing changed.
+        /// </summary>
+        private bool AddRackSlotAndRelayout()
         {
+            if (IsRackAtMax)
+            {
+                return false;
+            }
+
             _rack.AddSlot();
             LayoutSlotFrames(true);
             RackSlotAdded?.Invoke();
@@ -85,6 +94,8 @@ namespace ThreadPuzzle.Gameplay
                     spool.MoveTo(position, _rackSpoolRotation, 0f, _config.RackRelayoutDuration, () => OnSpoolArrived(spool));
                 }
             }
+
+            return true;
         }
 
         /// <summary>One socket under every rack slot. animate = sockets that exist slide over, new ones drop in from above.</summary>

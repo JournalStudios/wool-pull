@@ -872,14 +872,14 @@ RectTransform:
   m_GameObject: {fileID: 6471758149963248264}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.90277, y: 0.90277, z: 0.90277}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 325492879017678259}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 66, y: 4}
+  m_AnchoredPosition: {x: 66, y: -4}
   m_SizeDelta: {x: 110, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7422548864367416967
@@ -1073,6 +1073,14 @@ MonoBehaviour:
   - NO MOVES!
   - NOTHING CAN MOVE!
   - +1 SLOT
+  _makeRoomLabel: +{0} SPACE
+  _makeRoomFontSize: 60
+  _reviveContentWidth: 460
+  _reviveGap: 10
+  _reviveMinFontSize: 30
+  _reviveCoin: {fileID: 2693739264270937947}
+  _pricePunch: 0.25
+  _pricePunchTime: 0.4
   _rush:
   - BOOM!
   - A BOMB WENT OFF!
@@ -1197,7 +1205,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 186, y: 2}
+  m_AnchoredPosition: {x: 181.5, y: -2.5}
   m_SizeDelta: {x: 130, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8070996969702508933

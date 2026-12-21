@@ -112,8 +112,14 @@ namespace ThreadPuzzle.Core
         [SerializeField, Min(1f)] private float _tapRayDistance = 100f;
 
         [Header("Revive")]
-        [Tooltip("How many times per level the Fail screen offers '+1 Slot' revive. 0 = never.")]
+        [Tooltip("How many times per level the Fail screen offers a revive (its coin price climbs each time - EconomyConfig). 0 = never; 99 = always (developer 2026-12-18, approved economy).")]
         [SerializeField, Min(0)] private int _maxRevivesPerLevel = 1;
+
+        [Tooltip("MAKE ROOM revive (once the rack already has Max Booster Rack Slots): this many racked spools that still need cubes, newest first, fly back to the back of the tray. Economy design: 3; drop to 2 if LevelLab shows Hard / Super too easy after it.")]
+        [SerializeField, Min(1)] private int _reviveSendBackCount = 3;
+
+        [Tooltip("Seconds a MAKE ROOM spool takes to fly from the rack back to the tray.")]
+        [SerializeField, Min(0.05f)] private float _sendBackDuration = 0.45f;
 
         [Tooltip("Seconds racked spools take to slide to their new places after a slot is added.")]
         [SerializeField, Min(0.01f)] private float _rackRelayoutDuration = 0.25f;
@@ -197,6 +203,8 @@ namespace ThreadPuzzle.Core
         public float RotateDegreesPerPixel => _rotateDegreesPerPixel;
         public float TapRayDistance => _tapRayDistance;
         public int MaxRevivesPerLevel => _maxRevivesPerLevel;
+        public int ReviveSendBackCount => _reviveSendBackCount;
+        public float SendBackDuration => _sendBackDuration;
         public float AutoSendStep => _autoSendStep;
         public float RushFailDelay => _rushFailDelay;
         public int RushReviveMoves => _rushReviveMoves;

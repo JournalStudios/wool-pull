@@ -33,7 +33,7 @@ namespace ThreadPuzzle.EditorTools.Levels
     /// "sensible" player (takes a spool whose colour shows, else guesses) and by pure luck - so a tray can be picked that
     /// is really easy, normal, hard or super hard and still winnable. Editor only.
     /// </summary>
-    public sealed class LevelLab
+    public sealed partial class LevelLab
     {
         private const int Empty = -1;
         private const int ColorCount = 16;

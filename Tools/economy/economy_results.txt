@@ -1,0 +1,226 @@
+============================================================================================
+CONFIG PROPOSED: start 150, win (20, 60, 100), prices {'pick': 120, 'shuffle': 80, 'slot': 150}, free 3, revive 150 +100 cap None, lives 5 / 30 min, refill 800
+3000 players per type, levels 1-150
+============================================================================================
+
+--- CAREFUL ---
+balance after level         10      15      20      30      50      75     100     150
+  p10                      390     380     560     730     770     800     870    1097
+  median                   390     530     710     880    1220    1400    1620    2020
+  p90                      390     530     710    1030    1520    2000    2235    2770
+  share at < 150 coins       0%      0%      0%      0%      0%      0%      0%      0%
+per 10 levels (mean): earned / revives / power-ups / refills / net
+  L  1-10      240        4         0        0    +236
+  L 11-20      320       50         0        0    +270
+  L 21-30      320       63         2        0    +254
+  L 31-40      320       87        51        0    +182
+  L 41-50      320       75       115        0    +131
+  L 51-60      320       77       151        3     +89
+  L 61-70      320       73       162        1     +84
+  L 71-80      320       74       170        2     +74
+  L 81-90      320       76       173        1     +70
+  L 91-100     320       74       177        4     +65
+  L101-110     320       74       173        0     +73
+  L111-120     320       79       179        4     +57
+  L121-130     320       73       172        0     +75
+  L131-140     320       75       173        3     +69
+  L141-150     320       72       175        0     +72
+revives bought per 10 levels      0.46   (by index 1/2/3/4+: 6.8 / 0.0 / 0.0 / 0.00 per player)
+power-ups bought per player       12.5  (one per 9.7 normal wins); used 18.0 (incl. 9 free)
+hard spikes (Hard/Super, L15+): 28.0 per player; failed at least once 23 %
+  of those: could afford revive 1 at the first fail 100 %, bought a revive 100 %, RESCUED by a revive 84 %
+  every fail on a spike (retries too): revive 1 affordable 100 %; spike fails per player 6.8
+normal-level fails L15+: could afford revive 1 100 %
+fails per attempt 8.4 %, lives lost per 20 levels 1.03, sessions (20 levels) that hit 0 lives 0.5 %, refills bought 0.02
+
+--- AVERAGE ---
+balance after level         10      15      20      30      50      75     100     150
+  p10                      390     380     440     500     200     120     140     140
+  median                   390     530     710     880     770     470     350     290
+  p90                      390     530     710    1030    1370    1280    1080     750
+  share at < 150 coins       0%      2%      0%      0%      4%     12%     11%     12%
+per 10 levels (mean): earned / revives / power-ups / refills / net
+  L  1-10      240       13         0        0    +227
+  L 11-20      320       54        12        0    +254
+  L 21-30      320       59        55        0    +206
+  L 31-40      320       94       220        0      +7
+  L 41-50      320      104       298        0     -82
+  L 51-60      320      105       280        0     -64
+  L 61-70      320      115       269        0     -64
+  L 71-80      320      114       261        0     -55
+  L 81-90      320      120       250        0     -50
+  L 91-100     320      118       237        0     -35
+  L101-110     320      115       232        0     -27
+  L111-120     320      118       230        0     -28
+  L121-130     320      115       225        0     -20
+  L131-140     320      119       220        0     -19
+  L141-150     320      112       220        0     -13
+revives bought per 10 levels      0.63   (by index 1/2/3/4+: 9.0 / 0.5 / 0.0 / 0.00 per player)
+power-ups bought per player       22.4  (one per 5.4 normal wins); used 31.4 (incl. 9 free)
+hard spikes (Hard/Super, L15+): 28.0 per player; failed at least once 28 %
+  of those: could afford revive 1 at the first fail 94 %, bought a revive 94 %, RESCUED by a revive 80 %
+  every fail on a spike (retries too): revive 1 affordable 77 %; spike fails per player 9.8
+normal-level fails L15+: could afford revive 1 87 %
+fails per attempt 8.8 %, lives lost per 20 levels 0.79, sessions (20 levels) that hit 0 lives 4.2 %, refills bought 0.00
+
+--- RESCUER ---
+balance after level         10      15      20      30      50      75     100     150
+  p10                      240     290     350     340     140      90     130     130
+  median                   390     530     710     790     440     280     240     240
+  p90                      390     530     710    1030    1100     830     540     460
+  share at < 150 coins       1%      4%      1%      1%     12%     26%     19%     19%
+per 10 levels (mean): earned / revives / power-ups / refills / net
+  L  1-10      240       24         2        0    +214
+  L 11-20      320       60        28        0    +232
+  L 21-30      320       73        99        0    +148
+  L 31-40      320      119       277        0     -76
+  L 41-50      320      138       314        0    -132
+  L 51-60      320      139       259        0     -78
+  L 61-70      320      143       238        0     -60
+  L 71-80      320      152       216        0     -48
+  L 81-90      320      151       202        0     -32
+  L 91-100     320      147       191        0     -18
+  L101-110     320      152       184        0     -15
+  L111-120     320      151       182        0     -13
+  L121-130     320      154       172        0      -5
+  L131-140     320      149       174        0      -3
+  L141-150     320      148       171        0      +1
+revives bought per 10 levels      0.82   (by index 1/2/3/4+: 11.9 / 0.4 / 0.0 / 0.00 per player)
+power-ups bought per player       21.1  (one per 5.7 normal wins); used 30.1 (incl. 9 free)
+hard spikes (Hard/Super, L15+): 28.0 per player; failed at least once 36 %
+  of those: could afford revive 1 at the first fail 79 %, bought a revive 79 %, RESCUED by a revive 66 %
+  every fail on a spike (retries too): revive 1 affordable 54 %; spike fails per player 14.8
+normal-level fails L15+: could afford revive 1 77 %
+fails per attempt 12.5 %, lives lost per 20 levels 1.30, sessions (20 levels) that hit 0 lives 9.3 %, refills bought 0.00
+
+============================================================================================
+CONFIG TODAY: start 150, win (20, 40, 60), prices {'pick': 120, 'shuffle': 80, 'slot': 150}, free 3, revive 150 +100 cap 1, lives 5 / 30 min, refill 800
+3000 players per type, levels 1-150
+============================================================================================
+
+--- CAREFUL ---
+balance after level         10      15      20      30      50      75     100     150
+  p10                      370     340     480     590     510     550     490     560
+  median                   370     490     630     740     960    1000    1060    1160
+  p90                      370     490     630     890    1260    1600    1810    2060
+  share at < 150 coins       0%      0%      0%      0%      0%      0%      0%      0%
+per 10 levels (mean): earned / revives / power-ups / refills / net
+  L  1-10      220        5         0        0    +215
+  L 11-20      260       49         0        0    +211
+  L 21-30      260       65         2        0    +192
+  L 31-40      260       88        47        0    +124
+  L 41-50      260       76       109        0     +75
+  L 51-60      260       79       141        1     +39
+  L 61-70      260       72       154        0     +34
+  L 71-80      260       79       161        1     +20
+  L 81-90      260       79       163        0     +18
+  L 91-100     260       74       160        1     +25
+  L101-110     260       77       160        0     +22
+  L111-120     260       81       165        1     +13
+  L121-130     260       78       166        0     +15
+  L131-140     260       75       162        2     +22
+  L141-150     260       77       163        0     +20
+revives bought per 10 levels      0.47   (by index 1/2/3/4+: 7.0 / 0.0 / 0.0 / 0.00 per player)
+power-ups bought per player       11.8  (one per 10.3 normal wins); used 17.7 (incl. 9 free)
+hard spikes (Hard/Super, L15+): 28.0 per player; failed at least once 24 %
+  of those: could afford revive 1 at the first fail 100 %, bought a revive 100 %, RESCUED by a revive 84 %
+  every fail on a spike (retries too): revive 1 affordable 100 %; spike fails per player 7.0
+normal-level fails L15+: could afford revive 1 100 %
+fails per attempt 8.5 %, lives lost per 20 levels 1.03, sessions (20 levels) that hit 0 lives 0.7 %, refills bought 0.01
+
+--- AVERAGE ---
+balance after level         10      15      20      30      50      75     100     150
+  p10                      370     340     390     360     150      70     100      90
+  median                   370     490     630     740     510     310     230     210
+  p90                      370     490     630     890    1110     880     590     440
+  share at < 150 coins       0%      1%      0%      2%      9%     20%     25%     26%
+per 10 levels (mean): earned / revives / power-ups / refills / net
+  L  1-10      220       12         1        0    +208
+  L 11-20      260       45        14        0    +201
+  L 21-30      260       51        63        0    +146
+  L 31-40      260       82       210        0     -33
+  L 41-50      260       91       273        0    -103
+  L 51-60      260       92       243        0     -75
+  L 61-70      260       98       227        0     -65
+  L 71-80      260      103       213        0     -56
+  L 81-90      260      104       197        0     -41
+  L 91-100     260      102       187        0     -29
+  L101-110     260      104       175        0     -19
+  L111-120     260      102       170        0     -11
+  L121-130     260      103       171        0     -15
+  L131-140     260      105       162        0      -7
+  L141-150     260      103       158        0      -2
+revives bought per 10 levels      0.58   (by index 1/2/3/4+: 8.6 / 0.0 / 0.0 / 0.00 per player)
+power-ups bought per player       18.9  (one per 6.4 normal wins); used 27.9 (incl. 9 free)
+hard spikes (Hard/Super, L15+): 28.0 per player; failed at least once 31 %
+  of those: could afford revive 1 at the first fail 86 %, bought a revive 86 %, RESCUED by a revive 69 %
+  every fail on a spike (retries too): revive 1 affordable 62 %; spike fails per player 12.1
+normal-level fails L15+: could afford revive 1 75 %
+fails per attempt 10.5 %, lives lost per 20 levels 1.29, sessions (20 levels) that hit 0 lives 8.1 %, refills bought 0.00
+
+--- RESCUER ---
+balance after level         10      15      20      30      50      75     100     150
+  p10                      220     340     330     290      90      60      90      90
+  median                   370     490     630     660     270     200     190     190
+  p90                      370     490     630     890     840     490     360     330
+  share at < 150 coins       1%      2%      1%      3%     23%     36%     36%     36%
+per 10 levels (mean): earned / revives / power-ups / refills / net
+  L  1-10      220       26         1        0    +193
+  L 11-20      260       50        27        0    +183
+  L 21-30      260       56       100        0    +104
+  L 31-40      260      102       263        0    -106
+  L 41-50      260      124       275        0    -139
+  L 51-60      260      125       206        0     -71
+  L 61-70      260      131       174        0     -45
+  L 71-80      260      138       155        0     -34
+  L 81-90      260      136       139        0     -15
+  L 91-100     260      139       133        0     -11
+  L101-110     260      135       128        0      -3
+  L111-120     260      139       125        0      -4
+  L121-130     260      141       124        0      -5
+  L131-140     260      140       122        0      -2
+  L141-150     260      140       118        0      +1
+revives bought per 10 levels      0.77   (by index 1/2/3/4+: 11.5 / 0.0 / 0.0 / 0.00 per player)
+power-ups bought per player       16.7  (one per 7.2 normal wins); used 25.7 (incl. 9 free)
+hard spikes (Hard/Super, L15+): 28.0 per player; failed at least once 39 %
+  of those: could afford revive 1 at the first fail 70 %, bought a revive 70 %, RESCUED by a revive 57 %
+  every fail on a spike (retries too): revive 1 affordable 44 %; spike fails per player 17.9
+normal-level fails L15+: could afford revive 1 64 %
+fails per attempt 14.5 %, lives lost per 20 levels 1.88, sessions (20 levels) that hit 0 lives 14.3 %, refills bought 0.00
+
+============================================================================================
+SWEEP (750 players per type): key numbers per variant
+============================================================================================
+variant / type: median coins L150 | below 150 coins at L100 | revive 1 affordable at FIRST spike fail | at ANY spike fail | spike fails rescued | normal wins per power-up bought | 20-level sessions hitting 0 lives
+today's rewards 20/40/60, revive uncapped
+   careful    1160 |   0% | 100% | 100% |  84% | 10.3 |  0.5%
+   average     210 |  23% |  85% |  61% |  71% |  6.6 |  8.6%
+   rescuer     190 |  37% |  70% |  44% |  58% |  7.4 | 13.9%
+rewards 20/50/80
+   careful    1590 |   0% | 100% | 100% |  84% |  9.9 |  0.5%
+   average     250 |  19% |  91% |  70% |  76% |  6.0 |  6.0%
+   rescuer     195 |  31% |  77% |  52% |  65% |  6.5 | 10.3%
+PROPOSED 20/60/100
+   careful    1870 |   0% | 100% | 100% |  84% |  9.5 |  0.4%
+   average     295 |  10% |  94% |  76% |  81% |  5.4 |  4.7%
+   rescuer     220 |  20% |  79% |  54% |  66% |  5.7 |  9.3%
+rewards 25/50/75
+   careful    1975 |   0% | 100% | 100% |  84% |  9.5 |  0.3%
+   average     285 |  15% |  95% |  78% |  82% |  5.3 |  4.0%
+   rescuer     225 |  26% |  81% |  57% |  69% |  5.6 |  8.0%
+rewards 25/60/90
+   careful    2370 |   0% | 100% | 100% |  83% |  9.5 |  0.3%
+   average     335 |  10% |  97% |  84% |  84% |  5.0 |  2.7%
+   rescuer     245 |  21% |  85% |  62% |  72% |  5.0 |  6.5%
+PROPOSED + revive step 150
+   careful    1870 |   0% | 100% | 100% |  84% |  9.5 |  0.4%
+   average     290 |  10% |  94% |  77% |  80% |  5.4 |  4.0%
+   rescuer     210 |  19% |  79% |  54% |  66% |  5.7 |  8.8%
+PROPOSED + refill 600
+   careful    1870 |   0% | 100% | 100% |  84% |  9.5 |  0.4%
+   average     295 |  10% |  94% |  76% |  81% |  5.4 |  4.7%
+   rescuer     220 |  20% |  79% |  54% |  66% |  5.7 |  9.3%
+PROPOSED + milestone +100 every 10th level (needs code)
+   careful    3370 |   0% | 100% | 100% |  83% |  9.5 |  0.1%
+   average     835 |   0% |  98% |  92% |  90% |  4.4 |  1.0%
+   rescuer     405 |   1% |  88% |  68% |  79% |  4.1 |  4.3%
