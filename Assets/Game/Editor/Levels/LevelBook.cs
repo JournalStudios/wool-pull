@@ -48,7 +48,7 @@ namespace ThreadPuzzle.EditorTools.Levels
     /// cubes, 18 spools, all on screen) - smaller figures don't have enough spools to be hard with 5 slots.
     /// Features (developer, 2026-12-18): Mystery 5, Frozen 10, Linked ("tied") 20, Key & Lock 30, Double Colour 40; the
     /// Bomb and the Yarn Basket are out of the game. Kept: Hard on 9 / 15 / 25 / 35 / 45, Super Hard on 19 / 29 / 39 / 49,
-    /// power-ups on 3 / 8 / 16, levels 1-2 every tap by hand, every figure. Difficulty comes ONLY from the figure, the
+    /// power-ups on 3 / 8 / 14 (+1 Slot moved from 16 to 14 on 2026-12-18: the tool comes before the Hard 15 wall), levels 1-2 every tap by hand, every figure. Difficulty comes ONLY from the figure, the
     /// order of the spools and the blockers - every rack has 5 slots.
     /// </summary>
     public static class LevelBook
@@ -66,9 +66,11 @@ namespace ThreadPuzzle.EditorTools.Levels
             new() { Level = 6, Figure = "L6_Melon", Cube = 0.340f, Columns = 4, Spools = 10, Mystery = 2 },
             new() { Level = 7, Figure = "L7_Donut", Cube = 0.280f, Columns = 4, Spools = 9, Mystery = 2 },
             new() { Level = 8, Patch = new[] { 2, 6, 1, 1, 1 }, Colours = new[] { 5, 1, 6, 3 }, Columns = 4, Spools = 11, Mystery = 2 },
-            new() { Level = 9, Patch = new[] { 1, 8, 1, 1, 1 }, Colours = new[] { 5, 6, 2, 8 }, Columns = 5, Spools = 13, Tier = Tier.Hard, Mystery = 2 },
+            // L9: 2 bands (each floor's colours turned again) = the hardest shape with only Mystery open (developer 2026-12-18:
+            // "mushkil banao", 5 slots kept): ~13 % fail, below the Hard band - ice / ropes only come after level 10
+            new() { Level = 9, Patch = new[] { 1, 8, 1, 1, 2 }, Colours = new[] { 5, 6, 2, 8 }, Columns = 5, Spools = 13, Tier = Tier.Hard, Mystery = 2 },
 
-            // ---- Frozen: learn 10 (breather), reinforce 11-12, main 13, + Mystery 14, wall 15, breather 16 (+1 Slot) ----
+            // ---- Frozen: learn 10 (breather), reinforce 11-12, main 13, + Mystery 14 (+1 Slot unlocks), wall 15, breather 16 ----
             new() { Level = 10, Figure = "GiftBox", Cube = 0.267f, Columns = 4, Spools = 9, Tier = Tier.Easy, Intro = true, Frozen = new[] { 2 } },
             new() { Level = 11, Figure = "L13_Star", Cube = 0.246f, Columns = 4, Spools = 10, Tier = Tier.Easy, Frozen = new[] { 3 } },
             new() { Level = 12, Figure = "L10_Rocket", Cube = 0.245f, Columns = 5, Spools = 12, Frozen = new[] { 3 } },

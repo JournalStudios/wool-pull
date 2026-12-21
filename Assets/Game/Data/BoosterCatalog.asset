@@ -38,6 +38,6 @@ MonoBehaviour:
     _picture: {fileID: 21300000, guid: 70d7a6ae74aaefd45ad03295f38bf0c3, type: 3}
     _price: 150
     _buyAmount: 1
-    _unlockLevel: 16
+    _unlockLevel: 14
     _startCount: 3
     _introText: Gives you one more place on the rack for this whole level.
