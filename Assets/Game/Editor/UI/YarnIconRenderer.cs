@@ -14,7 +14,7 @@ namespace ThreadPuzzle.EditorTools.UI
     /// NEW FEATURE pictures). Writes Tools/ui_source/render_*.png; Tools/yarn_ui.py turns them into the final sprites.
     /// Nothing is saved in the scene. Edit mode only.
     /// </summary>
-    public static class YarnIconRenderer
+    public static partial class YarnIconRenderer
     {
         private const string OutputFolder = "Tools/ui_source";
         private const string SpoolPath = "Assets/Game/Prefabs/Spool.prefab";
