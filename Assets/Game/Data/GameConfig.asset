@@ -30,7 +30,9 @@ MonoBehaviour:
   _pullLeanSmoothing: 0.35
   _pullLeanSpoolBias: 0.2
   _forcePullDelay: 2.5
-  _maxBoosterRackSlots: 6
+  _maxBoosterRackSlots: 7
+  _tightRackSlots: 7
+  _tightRackSpacing: 0.72
   _shuffleDuration: 0.45
   _boosterJumpPower: 0.6
   _pickFlyDuration: 0.55

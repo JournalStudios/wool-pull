@@ -31,6 +31,9 @@ namespace ThreadPuzzle.Gameplay
 
         public Spool Get(int slot) => _slots[slot];
 
+        /// <summary>Metres between slot centres (the rack closes up a little once it is very wide). Callers move racked spools.</summary>
+        public void SetSpacing(float spacing) => _spacing = spacing;
+
         /// <summary>The racked spool whose thread this is, or null.</summary>
         public Spool FindByThread(ThreadLine thread)
         {

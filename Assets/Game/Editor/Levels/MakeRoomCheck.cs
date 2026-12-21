@@ -10,13 +10,13 @@ namespace ThreadPuzzle.EditorTools.Levels
     /// <summary>
     /// Thread Puzzle/Levels/Check MAKE ROOM Revive (Hard + Super): the design manager's gate for the MAKE ROOM revive
     /// (2026-12-18). Each HARD / SUPER HARD level prefab is played by LevelLab's sensible player with a full-width rack
-    /// (6 slots = after one +1 slot revive); of the lost games, how many ONE MAKE ROOM saves, sending 3 and 2 spools back.
+    /// (7 slots = the widest rack, after two slot revives); of the lost games, how many ONE MAKE ROOM saves, sending 3 and 2 spools back.
     /// Above 90 % with 3 = too generous, use 2 (GameConfig Revive Send Back Count). Writes Tools/economy/make_room_check.txt.
     /// </summary>
     public static class MakeRoomCheck
     {
         private const string Folder = "Assets/Game/Resources/Levels/Level_";
-        private const int WideSlots = 6;
+        private const int WideSlots = 7;
         private const int Games = 800;
         private const float Generous = 0.9f;
         private static readonly int[] Levels = { 9, 15, 19, 25, 29, 35, 39, 45, 49 };
@@ -27,7 +27,7 @@ namespace ThreadPuzzle.EditorTools.Levels
             StringBuilder report = new();
             report.AppendLine("MAKE ROOM revive check - sensible player, rack " + WideSlots + " slots, " + Games + " games per level");
             report.AppendLine("winnable = a perfect solver can still win; won = the same sensible player really wins after it");
-            report.AppendLine("level  fail@6   winnable 3 / 2     won 3 / 2 / 1");
+            report.AppendLine("level  fail@" + WideSlots + "   winnable 3 / 2     won 3 / 2 / 1");
             float sum3 = 0f;
             float sum2 = 0f;
             int n = 0;

@@ -69,8 +69,14 @@ namespace ThreadPuzzle.Core
         [SerializeField, Min(0.1f)] private float _forcePullDelay = 2.5f;
 
         [Header("Power-ups")]
-        [Tooltip("The +1 Slot power-up only works while the rack has fewer slots than this (more would run off the screen sides). The fail-screen revive is separate.")]
+        [Tooltip("Most rack slots (the +1 Slot power-up, the fail-screen revive and the cheat stop here; then the revive becomes MAKE ROOM). 7 since 2026-12-18 (developer: two slot revives before +2 SPACE); 7 only fits the screen with Tight Rack Spacing below.")]
         [SerializeField, Min(1)] private int _maxBoosterRackSlots = 6;
+
+        [Tooltip("From this many rack slots on, the slots stand Tight Rack Spacing apart instead of the level's spacing (0.8), so 7 sockets fit even narrow 20:9 / 21:9 phones.")]
+        [SerializeField, Min(1)] private int _tightRackSlots = 7;
+
+        [Tooltip("Metres between rack slot centres once the rack has Tight Rack Slots or more (the sockets and spools slide closer with the new slot).")]
+        [SerializeField, Min(0.1f)] private float _tightRackSpacing = 0.72f;
 
         [Tooltip("Seconds the Shuffle power-up takes (every tray spool hops to its new place).")]
         [SerializeField, Min(0.05f)] private float _shuffleDuration = 0.45f;
@@ -189,6 +195,8 @@ namespace ThreadPuzzle.Core
         public float PullLeanSmoothing => _pullLeanSmoothing;
         public float PullLeanSpoolBias => _pullLeanSpoolBias;
         public int MaxBoosterRackSlots => _maxBoosterRackSlots;
+        public int TightRackSlots => _tightRackSlots;
+        public float TightRackSpacing => _tightRackSpacing;
         public float ForcePullDelay => _forcePullDelay;
         public float ShuffleDuration => _shuffleDuration;
         public float BoosterJumpPower => _boosterJumpPower;

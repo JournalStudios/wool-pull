@@ -74,6 +74,11 @@ namespace ThreadPuzzle.Gameplay
             }
 
             _rack.AddSlot();
+            if (_rack.SlotCount >= _config.TightRackSlots)
+            {
+                _rack.SetSpacing(_config.TightRackSpacing); // 7 sockets only fit the screen a little closer together
+            }
+
             LayoutSlotFrames(true);
             RackSlotAdded?.Invoke();
             for (int slot = 0; slot < _rack.SlotCount; slot++)
